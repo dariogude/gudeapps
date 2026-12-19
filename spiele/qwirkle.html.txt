@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#E4C9A1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Qwirkle">
+    <title>Qwirkle Live Score</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B1A1E'/%3E%3Ccircle cx='50' cy='50' r='30' fill='%23E8322E'/%3E%3C/svg%3E">
+    <style>
+        /* ======================================================= */
+        /* CSS: Design-Tokens – Holztisch, schwarze Steine, Papier  */
+        /* ======================================================= */
+        :root {
+            --wood: #E4C9A1;
+            --wood-deep: #CFAD7F;
+            --wood-deeper: #BD9868;
+            --ink: #2A1F16;
+            --ink-soft: #6E5843;
+            --chip: rgba(255, 255, 255, .40);
+            --grain-a: rgba(110, 70, 25, .055);
+            --grain-b: rgba(255, 250, 240, .13);
+            --tile-hi: #37363D;
+            --tile: #1B1A1E;
+            --tile-lo: #0A0A0C;
+            --on-tile: #F5F3EE;
+            --on-tile-soft: #A9A59E;
+            --paper: #FCFCF9;
+            --paper-rule: #D7E2EE;
+            --paper-ink: #1E2F6B;
+            --paper-text: #1D1B19;
+            --paper-muted: #6F6A63;
+            --margin-red: #E26D6D;
+            --gold: #F9CF19;
+            --gold-ink: #C99700;
+            --ok: #2DB24A;
+            --danger: #E8322E;
+            --safe-b: env(safe-area-inset-bottom, 0px);
+            --safe-t: env(safe-area-inset-top, 0px);
+            --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-num: "sans-serif-condensed", "Roboto Condensed", "Arial Narrow", system-ui, -apple-system, Roboto, sans-serif;
+            --key-h: 52px;
+            --slip-h: 70px;
+            --num-big: 44px;
+        }
+        html[data-theme="dark"] {
+            --wood: #3A2A1F; --wood-deep: #2D2017; --wood-deeper: #231811;
+            --ink: #F2E7D8; --ink-soft: #C4AF98; --chip: rgba(255, 255, 255, .10);
+            --grain-a: rgba(0, 0, 0, .20); --grain-b: rgba(255, 230, 200, .035);
+            --paper: #F0EDE6;
+        }
+        @media (prefers-color-scheme: dark) {
+            html[data-theme="auto"] {
+                --wood: #3A2A1F; --wood-deep: #2D2017; --wood-deeper: #231811;
+                --ink: #F2E7D8; --ink-soft: #C4AF98; --chip: rgba(255, 255, 255, .10);
+                --grain-a: rgba(0, 0, 0, .20); --grain-b: rgba(255, 230, 200, .035);
+                --paper: #F0EDE6;
+            }
+        }
+        /* Kompakte Höhen für Standard-Handys mit wenig Höhe (z. B. Browserleiste sichtbar) */
+        @media (max-height: 720px) {
+            :root { --key-h: 46px; --slip-h: 60px; --num-big: 38px; }
+        }
+
+        /* ======================================================= */
+        /* CSS: Basis                                               */
+        /* ======================================================= */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        [hidden] { display: none !important; }
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+        body {
+            font-family: var(--font);
+            font-size: 16px;
+            line-height: 1.4;
+            color: var(--ink);
+            background-color: var(--wood);
+            background-image:
+                repeating-linear-gradient(91deg, transparent 0 22px, var(--grain-a) 22px 23px, transparent 23px 47px),
+                repeating-linear-gradient(89.4deg, transparent 0 71px, var(--grain-b) 71px 75px, transparent 75px 118px),
+                repeating-linear-gradient(90.6deg, transparent 0 9px, var(--grain-a) 9px 10px, transparent 10px 31px);
+        }
+        button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+        button:disabled { cursor: default; opacity: .4; }
+        input { font: inherit; }
+        :focus-visible { outline: 3px solid #1D7FE0; outline-offset: 2px; }
+        .ic { width: 22px; height: 22px; display: block; flex: none; }
+        .num { font-variant-numeric: tabular-nums; }
+
+        /* Views */
+        .view { position: fixed; inset: 0; display: none; grid-template-rows: auto minmax(0, 1fr) auto; }
+        .view.active { display: grid; }
+        .scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; }
+
+        /* ======================================================= */
+        /* CSS: Steine (alles, was man antippt, ist ein Stein)      */
+        /* ======================================================= */
+        .tile, .tbtn, .key, .mini-btn, .btn-start, .start-pick, .calc-key, .btn.primary {
+            background: linear-gradient(155deg, var(--tile-hi) 0%, var(--tile) 42%, var(--tile-lo) 100%);
+            color: var(--on-tile);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -2px 0 rgba(0, 0, 0, .55), 0 1px 0 rgba(0, 0, 0, .35), 0 4px 10px rgba(50, 25, 0, .22);
+        }
+        .tbtn:active, .key:active, .mini-btn:active, .btn-start:active, .start-pick:active, .calc-key:active, .btn.primary:active {
+            transform: translateY(1px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 -1px 0 rgba(0, 0, 0, .5);
+        }
+        .tile {
+            --ts: 40px;
+            width: var(--ts); height: var(--ts);
+            border-radius: calc(var(--ts) * .22);
+            display: inline-grid; place-items: center; flex: none;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -2px 0 rgba(0, 0, 0, .55), 0 1px 0 rgba(0, 0, 0, .4), 0 3px 6px rgba(50, 25, 0, .28);
+        }
+        .tile .shape { width: 72%; height: 72%; display: block; }
+        .tile.letter { font-weight: 900; font-size: calc(var(--ts) * .58); line-height: 1; }
+        .tbtn { width: 42px; height: 42px; border-radius: 12px; display: inline-grid; place-items: center; flex: none; }
+        .tbtn.sm { width: 40px; height: 40px; border-radius: 11px; }
+        .tbtn .ic { width: 22px; height: 22px; }
+
+        /* App-Leiste */
+        .appbar { display: flex; align-items: center; gap: 6px; padding: max(10px, var(--safe-t)) 12px 8px; min-width: 0; }
+        .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; flex: 1; }
+        .brand-tiles { display: flex; gap: 3px; flex: none; }
+        .brand-text { min-width: 0; }
+        .brand-title { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.015em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .brand-sub { display: block; font-size: 13px; color: var(--ink-soft); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* ======================================================= */
+        /* CSS: Setup (Papierbögen auf dem Tisch)                   */
+        /* ======================================================= */
+        .setup-scroll { padding: 4px 0 8px; }
+        .setup-inner { max-width: 640px; margin: 0 auto; }
+        .panel {
+            background: var(--paper);
+            color: var(--paper-text);
+            border-radius: 6px;
+            padding: 16px 14px 14px;
+            margin: 0 12px 14px;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 8px 20px rgba(60, 30, 0, .16);
+        }
+        .panel h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+        .panel .hint { margin: 0 0 10px; font-size: 13.5px; color: var(--paper-muted); }
+        .prow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--paper-rule); }
+        .tile-btn { border-radius: 10px; flex: none; }
+        .pname-input {
+            flex: 1; min-width: 0; height: 44px; border: 0; background: transparent;
+            font-size: 18px; font-weight: 600; color: var(--paper-ink); padding: 0 4px; outline: none; border-radius: 6px;
+        }
+        .pname-input::placeholder { color: #9DA8C0; font-weight: 500; }
+        .pname-input:focus { background: rgba(29, 127, 224, .07); }
+        .mini-btn { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+        .mini-btn .ic { width: 19px; height: 19px; }
+        .mini-btn.danger { color: #FF8F89; }
+        .mini-btn.is-saved { color: var(--ok); }
+        .add-row {
+            width: 100%; min-height: 48px; margin-top: 12px; border-radius: 10px;
+            border: 1.5px dashed #AFC0DA; color: var(--paper-ink); font-weight: 700;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .add-row .ic { width: 20px; height: 20px; }
+        .srow { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #ECE8DF; }
+        .srow:last-child { border-bottom: 0; }
+        .srow-main { flex: 1; min-width: 0; text-align: left; padding: 2px 0; }
+        .srow-main b { display: block; font-size: 16.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .srow-main small { display: block; font-size: 13px; color: var(--paper-muted); }
+        .empty { margin: 4px 0 2px; font-size: 14px; color: var(--paper-muted); }
+        .banner {
+            margin: 0 12px 14px; padding: 12px 14px; border-radius: 12px;
+            background: linear-gradient(180deg, #2B2A30, #151418); color: var(--on-tile);
+            display: grid; gap: 8px; box-shadow: 0 6px 16px rgba(50, 25, 0, .25);
+        }
+        .banner b { display: block; color: var(--gold); font-size: 15px; }
+        .banner span { display: block; font-size: 14px; color: #D9D5CD; }
+        .link-btn { justify-self: start; min-height: 40px; padding: 0 14px; border-radius: 10px; background: rgba(255, 255, 255, .12); font-weight: 700; font-size: 14.5px; }
+        .setup-footer { padding: 10px 12px calc(12px + var(--safe-b)); }
+        .setup-footer .btn-start { max-width: 616px; margin: 0 auto; }
+        .btn-start { width: 100%; height: 58px; border-radius: 14px; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 12px; }
+        .btn-start .ic { width: 24px; height: 24px; color: var(--ok); }
+
+        /* ======================================================= */
+        /* CSS: Spielansicht – Spielerleisten                       */
+        /* ======================================================= */
+        .board { padding: 2px 12px 12px; }
+        .bars { display: flex; flex-direction: column; gap: 8px; }
+        .bar {
+            display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+            width: 100%; padding: 9px 14px 9px 10px; border-radius: 14px; text-align: left; position: relative;
+            background: linear-gradient(180deg, #2C2B31 0%, #18171B 52%, #0F0E11 100%);
+            color: var(--on-tile);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 0 rgba(0, 0, 0, .35), 0 5px 12px rgba(50, 25, 0, .22);
+            transition: box-shadow .2s;
+        }
+        .bar:active { transform: translateY(1px); }
+        .bar.is-current {
+            box-shadow: 0 0 0 2.5px var(--pc), 0 0 22px color-mix(in srgb, var(--pc) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, .16);
+        }
+        .bar-main { min-width: 0; display: block; }
+        .bar-name { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; min-width: 0; }
+        .bar-name .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .turn-tag { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--pc); color: var(--pc-on); flex: none; }
+        .bar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; font-size: 12.5px; color: var(--on-tile-soft); margin-top: 2px; }
+        .bar-meta .q-count { display: inline-flex; align-items: center; gap: 3px; color: var(--gold); font-weight: 700; }
+        .mini-shape { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; }
+        .bar-track { display: block; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .08); margin-top: 7px; overflow: hidden; }
+        .bar-track i { display: block; height: 100%; border-radius: 4px; background: var(--pc); transition: width .45s ease; }
+        .bar-total { text-align: right; position: relative; min-width: 56px; }
+        .bar-total b { display: block; font-family: var(--font-num); font-size: 32px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+        .bar-total small { display: block; font-size: 11.5px; color: var(--on-tile-soft); margin-top: 3px; white-space: nowrap; }
+        .rank { display: inline-grid; place-items: center; min-width: 20px; height: 19px; padding: 0 6px; border-radius: 10px; font-size: 11.5px; font-weight: 800; color: #1A1300; }
+        .rank.r1 { background: #F9CF19; }
+        .rank.r2 { background: #D5D8DC; }
+        .rank.r3 { background: #D08A4E; }
+        .rank.rn { background: rgba(255, 255, 255, .13); color: var(--on-tile); }
+        .floater { position: absolute; right: 0; top: -10px; font-weight: 800; font-size: 18px; color: #7CF29A; animation: floatUp 1s ease-out forwards; pointer-events: none; text-shadow: 0 1px 0 #000; }
+        @keyframes floatUp { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) scale(1.05); } }
+        /* Kompakt: 4 Spieler passen auf ein Standard-Galaxy (mit Browserleiste) über den Steinhalter */
+        @media (max-height: 820px) {
+            .bar-track { display: none; }
+            .bars { gap: 6px; }
+            .bar { padding: 6px 12px 6px 8px; gap: 10px; border-radius: 13px; }
+            .bar .tile { --ts: 38px !important; }
+            .bar-name { font-size: 16px; }
+            .bar-total b { font-size: 28px; }
+            .bar-total small { margin-top: 1px; }
+        }
+
+        /* Tabelle als Spielblock */
+        .scorepad { background: var(--paper); border-radius: 6px; box-shadow: 0 8px 20px rgba(60, 30, 0, .16); overflow: hidden; }
+        .matrix-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
+        .matrix { border-collapse: separate; border-spacing: 0; min-width: 100%; color: var(--paper-ink); font-variant-numeric: tabular-nums; }
+        .matrix th, .matrix td { height: 46px; padding: 0 8px; border-bottom: 1px solid var(--paper-rule); text-align: center; white-space: nowrap; font-size: 17px; font-weight: 600; }
+        .matrix thead th { height: 34px; font-size: 12.5px; color: #8A93A6; font-weight: 700; background: var(--paper); }
+        .matrix .m-name { position: sticky; left: 0; z-index: 2; background: var(--paper); text-align: left; width: 120px; min-width: 120px; max-width: 120px; color: var(--paper-text); }
+        .matrix .m-total { position: sticky; left: 120px; z-index: 2; background: #FFF6D6; font-weight: 800; color: var(--paper-text); min-width: 54px; border-right: 2px solid var(--margin-red); }
+        .matrix thead .m-total { background: #FFF6D6; color: #8A93A6; }
+        .m-player { display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .m-player span:last-child { overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 700; }
+        .matrix tr.is-current .m-name { box-shadow: inset 4px 0 0 var(--pc); }
+        .m-cell { min-width: 46px; cursor: pointer; }
+        .m-cell:active { background: rgba(29, 127, 224, .08); }
+        .m-cell.is-next { background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(29, 127, 224, .09) 6px 12px); cursor: default; }
+        .m-cell.is-empty { cursor: default; }
+        .m-cell .qs { display: inline-block; width: 12px; height: 12px; margin-left: 2px; vertical-align: 6px; }
+        .m-cell .es { font-size: 10px; color: var(--ok); font-weight: 800; vertical-align: 7px; margin-left: 1px; }
+        .m-cell .sw .ic { width: 18px; height: 18px; margin: 0 auto; color: #9AA1AE; }
+        .matrix-hint { margin: 0; padding: 8px 12px 10px; font-size: 12.5px; color: var(--paper-muted); }
+        @media (max-height: 720px) { .matrix th, .matrix td { height: 42px; } }
+
+        /* ======================================================= */
+        /* CSS: Steinhalter (Eingabe im Daumenbereich)              */
+        /* ======================================================= */
+        .rack {
+            position: relative;
+            padding: 8px 12px calc(10px + var(--safe-b));
+            background: linear-gradient(180deg, var(--wood-deep), var(--wood-deeper));
+            border-radius: 20px 20px 0 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 -8px 24px rgba(60, 30, 0, .22);
+        }
+        .rack::before { content: ''; position: absolute; left: 24px; right: 24px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--pc, transparent); }
+        .rack-head { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 8px; touch-action: pan-x; }
+        .turn-avatar { display: flex; flex: none; }
+        .turn-who { flex: 1; min-width: 0; line-height: 1.15; }
+        .turn-who b { display: block; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .turn-who small { display: block; font-size: 13px; color: var(--ink-soft); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .timer { height: 36px; padding: 0 11px; border-radius: 18px; background: var(--chip); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink); flex: none; }
+        .rack.is-collapsed .rack-body { display: none; }
+        .rack.is-collapsed .rack-toggle .ic { transform: rotate(180deg); }
+        .slip {
+            display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 4px;
+            background: var(--paper); border-radius: 6px; padding: 4px 6px; margin-bottom: 9px; min-height: var(--slip-h);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 0 4px 10px rgba(60, 30, 0, .18);
+            background-image: linear-gradient(transparent calc(100% - 15px), var(--paper-rule) calc(100% - 15px), var(--paper-rule) calc(100% - 14px), transparent calc(100% - 14px));
+        }
+        .slip.shake { animation: shake .35s; }
+        @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+        .slip-main { text-align: center; min-width: 0; }
+        .slip-main output { display: block; font-family: var(--font-num); font-size: var(--num-big); line-height: 1.05; font-weight: 800; color: var(--paper-ink); font-variant-numeric: tabular-nums; }
+        .slip-main output.is-empty { color: #C3CAD8; }
+        .slip-main .brk { display: block; font-size: 13px; color: #5B6478; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slip-main .brk.warn { color: #B4231F; font-weight: 600; }
+        .slip-btn { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; color: #5B6478; }
+        .slip-btn:active { background: rgba(0, 0, 0, .06); }
+        .pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+        .key {
+            height: var(--key-h); border-radius: 12px; font-size: 26px; font-weight: 700;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+            font-variant-numeric: tabular-nums; position: relative; user-select: none; -webkit-user-select: none;
+        }
+        .key span { font-size: 12.5px; font-weight: 700; line-height: 1.05; }
+        .key small { font-size: 11px; color: var(--on-tile-soft); font-weight: 700; line-height: 1; }
+        .key .shape, .key .ic { width: 19px; height: 19px; }
+        .k-q { color: var(--gold); }
+        .k-q.is-on, .k-end.is-on { box-shadow: 0 0 0 2.5px currentColor, inset 0 1px 0 rgba(255, 255, 255, .16); }
+        .k-end { color: #9BE3AE; }
+        .k-swap, .k-back { color: #D9D5CD; }
+        .k-back .ic { width: 26px; height: 26px; }
+        .k-enter { grid-column: span 2; flex-direction: row; gap: 9px; color: var(--ok); }
+        .k-enter .ic { width: 26px; height: 26px; }
+        .k-enter .enter-label { font-size: 17px; color: var(--on-tile); font-weight: 800; }
+        .k-blank { visibility: hidden; }
+        @media (max-height: 720px) {
+            .key .shape, .key .ic { width: 15px; height: 15px; }
+            .k-back .ic { width: 24px; height: 24px; }
+            .k-enter .ic { width: 24px; height: 24px; }
+            .key small { font-size: 10.5px; }
+            .rack-head { margin-bottom: 6px; }
+        }
+        /* Sehr wenig Höhe (z. B. 3-Tasten-Navigation + Browserleiste) */
+        @media (max-height: 660px) {
+            :root { --key-h: 44px; --slip-h: 56px; --num-big: 34px; }
+            .rack { padding-top: 6px; }
+            .rack-head { min-height: 40px; margin-bottom: 5px; }
+            .appbar { padding-bottom: 6px; }
+        }
+        /* Rückmeldung nach dem Eintragen – erscheint im Eingabefeld statt über der Rangliste */
+        .slip-wrap { position: relative; margin-bottom: 9px; }
+        .slip-wrap .slip { margin-bottom: 0; }
+        .slip-note {
+            position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 2;
+            display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 12px;
+            background: var(--paper); border-radius: 6px; color: var(--paper-text);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 0 4px 10px rgba(60, 30, 0, .18);
+        }
+        .slip-note.in { animation: noteIn .2s ease-out; }
+        @keyframes noteIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+        .slip-note .ic { width: 24px; height: 24px; color: var(--ok); flex: none; }
+        .slip-note-text { flex: 1; min-width: 0; line-height: 1.25; }
+        .slip-note-text b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slip-note-text small { display: block; font-size: 13px; color: #5B6478; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .slip-note button { flex: none; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--paper-ink); font-weight: 800; font-size: 14.5px; }
+        .slip-note button:active { background: rgba(0, 0, 0, .06); }
+        .rack-done { padding: 4px 0 2px; }
+        .done-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .done-head .tiles { display: flex; gap: 4px; }
+        .done-head b { display: block; font-size: 19px; font-weight: 800; }
+        .done-head small { display: block; font-size: 13.5px; color: var(--ink-soft); font-weight: 600; }
+        .done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        /* Querformat & aufgeklapptes Fold: Tabelle links, Steinhalter rechts */
+        @media (min-width: 680px), (orientation: landscape) and (max-height: 540px) {
+            #scoreboard-view.active { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); grid-template-rows: auto minmax(0, 1fr); }
+            #scoreboard-view .appbar { grid-column: 1; grid-row: 1; }
+            #scoreboard-view .board { grid-column: 1; grid-row: 2; }
+            #scoreboard-view .rack {
+                grid-column: 2; grid-row: 1 / span 2; border-radius: 0; overflow-y: auto;
+                display: flex; flex-direction: column; justify-content: flex-end;
+                padding-top: max(10px, var(--safe-t));
+                box-shadow: inset 1px 0 0 rgba(255, 255, 255, .18), -8px 0 24px rgba(60, 30, 0, .2);
+            }
+            #scoreboard-view .rack::before { left: 0; right: auto; top: 24px; bottom: 24px; width: 3px; height: auto; border-radius: 0 3px 3px 0; }
+            #scoreboard-view .rack-toggle { display: none; }
+            #scoreboard-view .rack.is-collapsed .rack-body { display: block; }
+        }
+        /* Aufgeklapptes Fold / Tablet: größere Tasten, unten im Daumenbereich */
+        @media (min-width: 680px) and (min-height: 600px) {
+            :root { --key-h: 62px; --slip-h: 84px; --num-big: 50px; }
+            .key { font-size: 30px; }
+            .key .shape, .key .ic { width: 20px; height: 20px; }
+            .key small { font-size: 11.5px; }
+        }
+        @media (orientation: landscape) and (max-height: 540px) {
+            :root { --key-h: 40px; --slip-h: 52px; --num-big: 32px; }
+            .key small, .k-q .shape, .k-end .ic, .k-swap .ic { display: none; }
+            .bar-track { display: none; }
+        }
+        /* Dezenter Hinweis, dass die Liste weitergeht */
+        .board { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); }
+
+        /* ======================================================= */
+        /* CSS: Bottom-Sheets & Dialoge                             */
+        /* ======================================================= */
+        .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(20, 12, 4, 0); display: flex; align-items: flex-end; justify-content: center; transition: background .2s; }
+        .overlay.open { background: rgba(20, 12, 4, .5); }
+        .sheet {
+            width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column;
+            background: var(--paper); color: var(--paper-text); border-radius: 22px 22px 0 0;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, .35); transform: translateY(100%);
+            transition: transform .22s cubic-bezier(.2, .8, .2, 1); padding-bottom: var(--safe-b); outline: none;
+        }
+        .overlay.open .sheet { transform: none; }
+        .sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: #D4D0C8; margin: 8px auto 0; flex: none; }
+        .sheet-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px 2px 18px; flex: none; }
+        .sheet-head h2 { flex: 1; margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25; }
+        .sheet-x { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--paper-muted); flex: none; }
+        .sheet-x:active { background: rgba(0, 0, 0, .06); }
+        .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 18px 20px; }
+        .sheet-text { margin: 0 0 12px; font-size: 15px; color: #4A4640; }
+        .sheet-body h3 { margin: 20px 0 8px; font-size: 15.5px; font-weight: 800; color: var(--paper-text); }
+        .sheet-body h3:first-child { margin-top: 4px; }
+        @media (min-width: 700px) {
+            .overlay { align-items: center; }
+            .sheet { border-radius: 22px; max-height: 86vh; max-height: 86dvh; transform: translateY(24px) scale(.98); opacity: 0; transition: transform .2s, opacity .2s; }
+            .overlay.open .sheet { opacity: 1; transform: none; }
+            .sheet-grip { display: none; }
+        }
+        .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; text-align: center; line-height: 1.2; }
+        .btn .ic { width: 20px; height: 20px; }
+        .btn.primary .ic { color: var(--ok); }
+        .btn.ghost { color: var(--paper-text); box-shadow: inset 0 0 0 1.5px #D6D1C7; }
+        .btn.ghost:active { background: rgba(0, 0, 0, .05); }
+        .btn.ghost-dark { color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 35%, transparent); }
+        .btn.danger { background: var(--danger); color: #fff; }
+        .btn.danger-text { color: #B4231F; box-shadow: inset 0 0 0 1.5px #F0C4C2; }
+        .btn-col { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+        /* Menü */
+        .menu { display: flex; flex-direction: column; padding-bottom: 4px; }
+        .menu-item { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 6px; border-bottom: 1px solid #ECE8DF; text-align: left; font-size: 16.5px; font-weight: 600; }
+        .menu-item:last-child { border-bottom: 0; }
+        .menu-item .ic { width: 22px; height: 22px; color: #5F5A52; }
+        .menu-item.danger, .menu-item.danger .ic { color: #B4231F; }
+        .menu-item:active { background: rgba(0, 0, 0, .04); }
+
+        /* Startspieler, Avatar-Auswahl, Rechner */
+        .start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+        .start-pick { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 12px 8px 8px; border-radius: 14px; text-align: left; }
+        .start-pick b { font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .av-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+        .av-pick { aspect-ratio: 1; border-radius: 12px; display: grid; place-items: center; position: relative; }
+        .av-pick.is-sel { box-shadow: 0 0 0 3px #1D7FE0; }
+        .av-pick.is-used .tile { opacity: .35; }
+        .av-pick .tile { --ts: 100% !important; width: 88%; height: 88%; }
+        .calc-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .calc-key { min-height: 76px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px; }
+        .calc-key b { font-size: 15px; }
+        .calc-key small { font-size: 12px; color: var(--on-tile-soft); font-weight: 700; }
+        .calc-key.is-q { color: var(--gold); }
+        .mini-row { display: flex; gap: 2px; }
+        .mini-row i { width: 9px; height: 9px; border-radius: 2px; background: #000; position: relative; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+        .mini-row i::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: var(--dot); }
+        .calc-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 48px; margin: 14px 0 2px; padding: 8px 10px; border-radius: 10px; background: #F1EEE6; font-weight: 700; }
+        .calc-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 9px; background: #1B1A1E; color: #fff; font-weight: 700; }
+        .calc-chip.is-q { color: var(--gold); }
+        .calc-chip span { opacity: .6; }
+        .calc-total { margin-left: auto; font-size: 20px; font-weight: 800; color: var(--paper-ink); }
+        .plus { color: var(--paper-muted); }
+
+        /* Statistik */
+        .rank-list { display: flex; flex-direction: column; gap: 6px; }
+        .rank-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #ECE8DF; }
+        .rank-row:last-child { border-bottom: 0; }
+        .rank-row .rank { flex: none; }
+        .rank-row .rank.rn { background: #E7E3DA; color: var(--paper-text); }
+        .rank-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+        .rank-row .pts { font-family: var(--font-num); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .awards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        @media (min-width: 440px) { .awards { grid-template-columns: 1fr 1fr; } }
+        .award { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: #F3F0E8; }
+        .award-ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none;
+            background: linear-gradient(155deg, var(--tile-hi) 0%, var(--tile) 42%, var(--tile-lo) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 2px 4px rgba(50, 25, 0, .25); }
+        .award-ic .ic, .award-ic .mini-shape { width: 20px; height: 20px; }
+        .award-text { min-width: 0; }
+        .award-text b { display: block; font-size: 14.5px; }
+        .award-line { display: block; font-size: 13.5px; color: #4A4640; }
+        .award-line .tile { vertical-align: -4px; margin-right: 4px; }
+        .chart-box { position: relative; background: linear-gradient(180deg, #24232A, #151418); border-radius: 12px; padding: 8px 6px 4px; }
+        .chart { width: 100%; height: auto; display: block; touch-action: pan-y; }
+        .chart .grid { stroke: rgba(255, 255, 255, .09); stroke-width: 1; }
+        .chart text { fill: #A9A59E; font-size: 10px; font-family: var(--font); }
+        .chart .elabel { fill: #F5F3EE; font-size: 10.5px; font-weight: 700; }
+        .chart .xhair { stroke: rgba(255, 255, 255, .45); stroke-width: 1; opacity: 0; }
+        .chart-tip { position: absolute; top: 10px; left: 10px; opacity: 0; pointer-events: none; background: #F5F3EE; color: #1D1B19; border-radius: 10px; padding: 7px 9px; font-size: 12.5px; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); transition: opacity .12s; min-width: 120px; }
+        .chart-tip b { display: block; margin-bottom: 3px; font-size: 12px; color: #6F6A63; }
+        .chart-tip span { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+        .chart-tip em { margin-left: auto; font-style: normal; font-weight: 800; padding-left: 10px; font-variant-numeric: tabular-nums; }
+        .chart-note { margin: 6px 2px 0; font-size: 12.5px; color: var(--paper-muted); }
+        .table-scroll { overflow-x: auto; }
+        .stat-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+        .stat-table th, .stat-table td { padding: 8px 6px; border-bottom: 1px solid #ECE8DF; text-align: right; white-space: nowrap; }
+        .stat-table th { font-size: 12px; color: var(--paper-muted); font-weight: 700; }
+        .stat-table th:first-child, .stat-table td:first-child { text-align: left; }
+        .stat-table td:first-child { display: flex; align-items: center; gap: 6px; font-weight: 700; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Ergebnis */
+        .podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 6px 0 14px; }
+        .pod { flex: 1; max-width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+        .pod b { font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pod .pts { font-family: var(--font-num); font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .pod-block { width: 100%; border-radius: 10px 10px 4px 4px; display: grid; place-items: center; font-weight: 900; font-size: 22px; color: #1A1300; }
+        .pod.p1 .pod-block { height: 92px; background: linear-gradient(180deg, #FFE066, #F9CF19); }
+        .pod.p2 .pod-block { height: 66px; background: linear-gradient(180deg, #ECEEF0, #CDD1D6); }
+        .pod.p3 .pod-block { height: 48px; background: linear-gradient(180deg, #E9A86F, #C9824A); }
+        .facts { display: grid; gap: 6px; margin: 6px 0 4px; padding: 10px 12px; border-radius: 12px; background: #F3F0E8; font-size: 14px; }
+        .facts div { display: flex; justify-content: space-between; gap: 12px; }
+        .facts span:last-child { font-weight: 700; text-align: right; }
+        .saved-note { display: flex; align-items: center; gap: 8px; color: #1E7A35; font-weight: 700; font-size: 14px; margin-top: 10px; }
+        .saved-note .ic { width: 18px; height: 18px; }
+
+        /* Regeln */
+        .rules p, .rules li { font-size: 15px; color: #3F3B36; }
+        .rules ul { padding-left: 20px; margin: 6px 0 10px; }
+        .rules li { margin-bottom: 4px; }
+        .rule-example { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 8px 0 12px; padding: 10px; border-radius: 12px; background: #E9D3AF; }
+        .rule-example strong { margin-left: 8px; font-size: 14.5px; color: #2A1F16; }
+        .source { font-size: 12.5px; color: var(--paper-muted); margin-top: 14px; }
+
+        /* Verlauf & Spieler-Historie */
+        .hist-item { padding: 12px 0; border-bottom: 1px solid #ECE8DF; }
+        .hist-item:last-child { border-bottom: 0; }
+        .hist-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+        .hist-head b { font-size: 15px; }
+        .hist-head small { color: var(--paper-muted); font-size: 13px; white-space: nowrap; }
+        .hist-rank { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+        .hist-rank li { display: flex; align-items: center; gap: 8px; font-size: 14.5px; }
+        .hist-rank li span:nth-child(3) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hist-rank li em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .hist-actions { display: flex; gap: 8px; }
+        .hist-actions .btn { min-height: 40px; font-size: 14px; width: auto; flex: 1; }
+        .figs { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #ECE8DF; }
+        .fig { padding: 12px 4px; border-bottom: 1px solid #ECE8DF; }
+        .fig:nth-child(odd) { border-right: 1px solid #ECE8DF; padding-right: 10px; }
+        .fig:nth-child(even) { padding-left: 12px; }
+        .fig b { display: block; font-family: var(--font-num); font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .fig span { display: block; font-size: 13px; color: var(--paper-muted); }
+        .player-head { display: flex; align-items: center; gap: 12px; margin: 2px 0 12px; }
+        .player-head b { font-size: 20px; }
+
+        /* Einstellungen */
+        .switch-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #ECE8DF; cursor: pointer; position: relative; }
+        .switch-row > span { flex: 1; min-width: 0; }
+        .switch-row b { display: block; font-weight: 700; font-size: 15.5px; }
+        .switch-row small { display: block; color: var(--paper-muted); font-size: 13px; }
+        .switch-row input { position: absolute; opacity: 0; pointer-events: none; }
+        .switch { width: 50px; height: 30px; border-radius: 15px; background: #CFC9BD; position: relative; flex: none; transition: background .15s; }
+        .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 7px; background: #1B1A1E; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .15s; }
+        .switch-row input:checked + .switch { background: var(--ok); }
+        .switch-row input:checked + .switch::after { transform: translateX(20px); }
+        .switch-row input:focus-visible + .switch { outline: 3px solid #1D7FE0; outline-offset: 2px; }
+        .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #ECE8DF; padding: 4px; border-radius: 12px; }
+        .seg label { position: relative; }
+        .seg input { position: absolute; opacity: 0; }
+        .seg span { display: block; text-align: center; padding: 10px 4px; border-radius: 9px; font-weight: 700; font-size: 14px; color: #5F5A52; cursor: pointer; }
+        .seg input:checked + span { background: #1B1A1E; color: #fff; }
+        .seg input:focus-visible + span { outline: 3px solid #1D7FE0; }
+        .small { font-size: 13px; }
+        .muted { color: var(--paper-muted); }
+        .export-preview { width: 100%; border-radius: 10px; display: block; max-height: 46vh; object-fit: contain; background: #E4C9A1; }
+
+        /* Toast – unten über dem Steinhalter, bei offenem Sheet oben */
+        #toast-host { position: fixed; left: 0; right: 0; bottom: 16px; z-index: 400; display: flex; justify-content: center; pointer-events: none; padding: 0 12px; }
+        #toast-host.at-top { top: calc(max(10px, var(--safe-t)) + 6px); bottom: auto !important; }
+        .toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; max-width: 520px; padding: 10px 10px 10px 16px; border-radius: 14px; background: #1B1A1E; color: #F5F3EE; font-size: 14.5px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); opacity: 0; transform: translateY(6px); transition: opacity .18s, transform .18s; }
+        .toast.show { opacity: 1; transform: none; }
+        .toast > span { padding: 4px 0; }
+        .toast button { flex: none; height: 38px; padding: 0 12px; border-radius: 10px; background: rgba(255, 255, 255, .12); color: var(--gold); font-weight: 800; font-size: 14px; }
+
+        /* Qwirkle-Feier */
+        #celebrate { position: fixed; inset: 0; z-index: 300; pointer-events: none; display: none; place-items: center; }
+        #celebrate.show { display: grid; }
+        .cele-inner { position: relative; display: grid; place-items: center; animation: celeOut 1.9s forwards; isolation: isolate; }
+        .cele-inner::before { content: ''; position: absolute; left: 50%; top: 50%; width: 460px; height: 460px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(15, 8, 2, .55), rgba(15, 8, 2, 0)); z-index: -1; }
+        .cele-word { display: flex; gap: 4px; }
+        .cele-word .tile { animation: popIn .45s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: var(--d); }
+        .burst { position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -17px; animation: burst 1.3s cubic-bezier(.15, .7, .3, 1) both; animation-delay: var(--d); }
+        .cele-sub { margin-top: 12px; font-weight: 800; font-size: 17px; color: #fff; background: rgba(0, 0, 0, .65); padding: 5px 14px; border-radius: 99px; animation: popIn .4s .35s both; }
+        @keyframes burst { 0% { transform: translate(0, 0) rotate(0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); opacity: 0; } }
+        @keyframes popIn { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+        @keyframes celeOut { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Gemeinsame SVG-Definitionen (Glanz auf den Formen) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity=".38"/>
+                <stop offset=".52" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <noscript><p style="padding:20px">Diese App braucht JavaScript.</p></noscript>
+
+    <!-- ============ SETUP ============ -->
+    <section id="setup-view" class="view" aria-label="Spiel einrichten">
+        <header class="appbar">
+            <div class="brand">
+                <span class="brand-tiles" data-brand></span>
+                <div class="brand-text">
+                    <span class="brand-title">Qwirkle</span>
+                    <span class="brand-sub">Live Score</span>
+                </div>
+            </div>
+            <button class="tbtn" data-action="open-rules" data-icon="help" aria-label="Regeln und Bedienung"></button>
+            <button class="tbtn" data-action="open-history" data-icon="clock" aria-label="Verlauf gespeicherter Spiele"></button>
+            <button class="tbtn" data-action="open-settings" data-icon="sliders" aria-label="Einstellungen"></button>
+        </header>
+
+        <main class="scroll setup-scroll">
+            <div class="setup-inner">
+                <div id="resume-banner"></div>
+
+                <section class="panel">
+                    <h2>Mitspieler</h2>
+                    <p class="hint" id="players-hint">Reihenfolge wie am Tisch im Uhrzeigersinn. Tippe auf den Stein, um Farbe und Form zu wählen.</p>
+                    <div id="player-inputs"></div>
+                    <button class="add-row" data-action="add-player" id="add-player-btn"><span data-icon="plus"></span>Spieler hinzufügen</button>
+                </section>
+
+                <section class="panel">
+                    <h2>Gespeicherte Spieler</h2>
+                    <div id="saved-players-container"></div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="setup-footer">
+            <button class="btn-start" id="start-game-btn" data-action="start-game"><span data-icon="play"></span><span id="start-label">Spiel starten</span></button>
+        </footer>
+    </section>
+
+    <!-- ============ SPIEL ============ -->
+    <section id="scoreboard-view" class="view" aria-label="Spielstand">
+        <header class="appbar">
+            <div class="brand">
+                <div class="brand-text">
+                    <span class="brand-title" id="round-label">Runde 1</span>
+                    <span class="brand-sub" id="game-sub">–</span>
+                </div>
+            </div>
+            <button class="tbtn" data-action="toggle-mode" id="mode-btn" aria-label="Als Tabelle anzeigen"></button>
+            <button class="tbtn" data-action="open-stats" data-icon="stats" aria-label="Statistik und Auszeichnungen"></button>
+            <button class="tbtn" data-action="open-menu" data-icon="menu" aria-label="Menü"></button>
+        </header>
+
+        <main class="scroll board" id="table-container"></main>
+
+        <section class="rack" id="rack" aria-label="Punkte eingeben">
+            <div id="rack-play">
+                <div class="rack-head" id="rack-head">
+                    <span class="turn-avatar" id="turn-avatar"></span>
+                    <div class="turn-who"><b id="turn-name">–</b><small id="turn-sub">ist am Zug</small></div>
+                    <button class="timer" id="turn-timer" data-action="reset-timer" aria-label="Bedenkzeit neu starten">0:00</button>
+                    <button class="tbtn sm" id="undo-btn" data-action="undo" data-icon="undo" aria-label="Letzten Zug rückgängig machen"></button>
+                    <button class="tbtn sm rack-toggle" id="rack-toggle" data-action="toggle-rack" data-icon="chevDown" aria-label="Eingabe ein- oder ausklappen"></button>
+                </div>
+                <div class="rack-body" id="rack-body">
+                    <div class="slip-wrap">
+                        <div class="slip" id="slip">
+                            <button class="slip-btn" data-action="open-calc" data-icon="calc" aria-label="Linien-Rechner öffnen"></button>
+                            <div class="slip-main">
+                                <output id="disp-total" class="is-empty" aria-live="polite">0</output>
+                                <span class="brk" id="disp-break">Punkte eintippen</span>
+                            </div>
+                            <button class="slip-btn" data-action="clear-entry" data-icon="x" aria-label="Eingabe löschen"></button>
+                        </div>
+                        <div class="slip-note" id="slip-note" role="status" hidden>
+                            <span data-icon="check"></span>
+                            <span class="slip-note-text" id="slip-note-text"></span>
+                            <button type="button" id="slip-note-undo">Rückgängig</button>
+                        </div>
+                    </div>
+                    <div class="pad" id="pad"></div>
+                </div>
+            </div>
+            <div class="rack-done" id="rack-done" hidden></div>
+        </section>
+    </section>
+
+    <div id="toast-host" aria-live="polite"></div>
+    <div id="celebrate" aria-hidden="true"></div>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+
+    <script>
+    'use strict';
+    // =======================================================
+    // JAVASCRIPT: Konstanten
+    // =======================================================
+    const GAME_STATE_KEY = 'qwirkle_gameState';
+    const SAVED_PLAYERS_KEY = 'qwirkle_savedPlayers';
+    const HISTORY_KEY = 'qwirkle_history';
+    const SETTINGS_KEY = 'qwirkle_settings';
+    const APP_ID = 'qwirkle-live-score';
+    const APP_VERSION = '1.0';
+
+    const MIN_PLAYERS = 2;
+    const MAX_PLAYERS = 6;
+    const QWIRKLE_POINTS = 12;      // 6 Steine + 6 Sonderpunkte (Schmidt-Anleitung)
+    const END_BONUS = 6;            // Bonus für den, der als Erster alle Steine anlegt
+    const MAX_TURN_SECONDS = 600;   // Pausen nicht in die Bedenkzeit-Statistik rechnen
+    const CANVAS_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+
+    // Die sechs Farben und Formen der Steine
+    const COLORS = [
+        { name: 'Rot',    hex: '#E8322E', on: '#111' },
+        { name: 'Orange', hex: '#F7871E', on: '#111' },
+        { name: 'Gelb',   hex: '#F9CF19', on: '#111' },
+        { name: 'Grün',   hex: '#2DB24A', on: '#111' },
+        { name: 'Blau',   hex: '#1D7FE0', on: '#111' },
+        { name: 'Lila',   hex: '#8D3FD1', on: '#fff' }
+    ];
+    function starPath(points, rOuter, rInner, rotDeg) {
+        let d = '';
+        for (let i = 0; i < points * 2; i++) {
+            const r = i % 2 === 0 ? rOuter : rInner;
+            const a = (Math.PI / points) * i + (rotDeg - 90) * Math.PI / 180;
+            d += (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(2) + ' ' + (50 + r * Math.sin(a)).toFixed(2);
+        }
+        return d + 'Z';
+    }
+    function circlePath(cx, cy, r) {
+        return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+    }
+    const SHAPES = [
+        { name: 'Kreis',     d: circlePath(50, 50, 39) },
+        { name: 'Kreuz',     d: starPath(4, 47, 13, 45) },
+        { name: 'Raute',     d: 'M50 5L93 50L50 95L7 50Z' },
+        { name: 'Quadrat',   d: 'M15 15H85V85H15Z' },
+        { name: 'Stern',     d: starPath(8, 47, 24, 0) },
+        { name: 'Kleeblatt', d: circlePath(31, 50, 20) + circlePath(69, 50, 20) + circlePath(50, 31, 20) + circlePath(50, 69, 20) + circlePath(50, 50, 16) }
+    ];
+    const STAR = 4; // Index der Stern-Form = Qwirkle-Symbol
+
+    // Icons (SVG, folgen der Textfarbe)
+    function sv(d, w = 2.2) {
+        return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    const ICON = {
+        menu: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.1" fill="currentColor"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><circle cx="12" cy="19" r="2.1" fill="currentColor"/></svg>',
+        stats: sv('M5 20v-7M12 20V5M19 20v-10', 2.6),
+        table: sv('M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14'),
+        list: sv('M4 6.5h16M4 12h16M4 17.5h16', 2.4),
+        undo: sv('M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11'),
+        help: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.8v.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.3" fill="currentColor"/></svg>',
+        clock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5.2l3.2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        sliders: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="15.5" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9.5" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+        share: sv('M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6'),
+        image: sv('M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15 9.5h.01', 2.2),
+        download: sv('M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14'),
+        upload: sv('M12 15V4M7.5 8.5L12 4l4.5 4.5M5 20h14'),
+        copy: sv('M9 9h11v11H9zM5 15H4V4h11v1'),
+        plus: sv('M12 5v14M5 12h14', 2.6),
+        x: sv('M6.5 6.5l11 11M17.5 6.5l-11 11', 2.4),
+        up: sv('M6 14.5l6-6 6 6', 2.6),
+        chevDown: sv('M6 9.5l6 6 6-6', 2.6),
+        save: sv('M5 4h11l3 3v13H5zM8.5 4v5h6V4M8 20v-6h8v6'),
+        trash: sv('M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13'),
+        check: sv('M5 12.5l4.5 4.5L19 7.5', 2.8),
+        swap: sv('M7 7.5h12M16 4.5l3 3-3 3M17 16.5H5M8 13.5l-3 3 3 3'),
+        back: sv('M9.5 6H20v12H9.5L3.5 12zM12.5 9.5l5 5M17.5 9.5l-5 5'),
+        flag: sv('M6 21V4M6 4.5h11l-2.2 4L17 12.5H6'),
+        calc: sv('M6 3h12v18H6zM9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14.5h.01M12 14.5h.01M15 14.5h.01M9 18h.01M12 18h.01M15 18h.01', 2.2),
+        users: sv('M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a5.5 5.5 0 0 1 11 0M15.5 5.2a3 3 0 0 1 0 5.6M17 14.6a5.5 5.5 0 0 1 4 5.4'),
+        restart: sv('M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4.5H9'),
+        play: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+        dice: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+        trophy: sv('M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 3.8 4M16 6h3.5a3.5 3.5 0 0 1-3.8 4M12 13v4M8.5 20h7'),
+        fire: sv('M12 21a6 6 0 0 0 6-6c0-4-3-6.5-4.5-10.5-.9 2.6-2.1 3.8-3.6 4.9C8.3 10.6 7.5 12 7.6 14c-1-.7-1.5-1.8-1.5-3C5.4 12.3 6 13.6 6 15a6 6 0 0 0 6 6z'),
+        bolt: sv('M13.5 3L5.5 13.5h6l-1 7.5 8-10.5h-6z'),
+        crown: sv('M4 18.5h16M5 15.5L4 7.5l4.5 3.5L12 5l3.5 6L20 7.5l-1 8z'),
+        trend: sv('M4 17l5.5-5.5 4 4L20 9M15 9h5v5'),
+        hourglass: sv('M7 3.5h10M7 20.5h10M8 3.5v2a4 4 0 0 0 1.7 3.3L12 10.5l2.3-1.7A4 4 0 0 0 16 5.5v-2M8 20.5v-2a4 4 0 0 1 1.7-3.3l2.3-1.7 2.3 1.7a4 4 0 0 1 1.7 3.3v2')
+    };
+
+    // =======================================================
+    // Hilfsfunktionen
+    // =======================================================
+    const $ = id => document.getElementById(id);
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const stripTags = s => String(s).replace(/<[^>]*>/g, '');
+    const nf1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const fmt1 = x => nf1.format(Number.isFinite(x) ? x : 0);
+    const pad2 = n => String(n).padStart(2, '0');
+    const trunc = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s));
+    const prefersReducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function fmtClock(sec) {
+        sec = Math.max(0, Math.floor(sec || 0));
+        const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+        return h ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
+    }
+    function fmtMinutes(ms) {
+        const m = Math.max(0, Math.round((ms || 0) / 60000));
+        return m < 60 ? `${m} Min` : `${Math.floor(m / 60)} Std ${m % 60} Min`;
+    }
+    function fmtDate(ts) {
+        const d = new Date(ts);
+        return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}, ${pad2(d.getHours())}:${pad2(d.getMinutes())} Uhr`;
+    }
+    function stamp(ts = Date.now()) {
+        const d = new Date(ts);
+        return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+    }
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+    // Haptik & Ton
+    const VIBES = { key: 8, commit: [14, 40, 14], error: [50, 40, 50], qwirkle: [40, 60, 40, 60, 160] };
+    function buzz(type) {
+        if (!settings.vibrate || !navigator.vibrate) return;
+        try { navigator.vibrate(VIBES[type] || 8); } catch (e) { /* ignorieren */ }
+    }
+    let audioCtx = null;
+    function playChime() {
+        if (!settings.sound) return;
+        try {
+            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            const t0 = audioCtx.currentTime + .02;
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = 'triangle'; o.frequency.value = f;
+                g.gain.setValueAtTime(.0001, t0 + i * .09);
+                g.gain.exponentialRampToValueAtTime(.16, t0 + i * .09 + .02);
+                g.gain.exponentialRampToValueAtTime(.0001, t0 + i * .09 + .38);
+                o.connect(g).connect(audioCtx.destination);
+                o.start(t0 + i * .09); o.stop(t0 + i * .09 + .42);
+            });
+        } catch (e) { /* kein Audio verfügbar */ }
+    }
+
+    // =======================================================
+    // Persistenz Logik (localStorage, Fallback: Arbeitsspeicher)
+    // =======================================================
+    const memStore = {};
+    function storeGet(key, fallback) {
+        try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+        catch (e) { return key in memStore ? clone(memStore[key]) : fallback; }
+    }
+    function storeSet(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); }
+        catch (e) { memStore[key] = clone(val); }
+    }
+
+    let settings = Object.assign({ theme: 'auto', vibrate: true, wakeLock: true, timer: true, anim: true, sound: true }, storeGet(SETTINGS_KEY, {}));
+    let savedPlayers = [];   // [{ name, av }]
+    let gameHistory = [];    // gespeicherte Spiele (neueste zuerst)
+    let gameState = freshGameState();
+
+    function freshGameState() {
+        return { currentView: 'setup', draft: [], game: null, boardMode: 'list', rackCollapsed: false };
+    }
+    function defaultAvatar(i) { return { c: i % 6, s: i % 6 }; }
+    function validAv(av) {
+        return av && Number.isInteger(av.c) && Number.isInteger(av.s) && av.c >= 0 && av.c < 6 && av.s >= 0 && av.s < 6;
+    }
+    function sanitizePlayers(list) {
+        return (Array.isArray(list) ? list : []).map((p, i) => {
+            if (typeof p === 'string') return { name: p.trim(), av: defaultAvatar(i) };
+            return { name: String((p && p.name) || '').trim(), av: validAv(p && p.av) ? { c: p.av.c, s: p.av.s } : defaultAvatar(i) };
+        }).filter(p => p.name);
+    }
+    function sanitizeHistory(list) {
+        return (Array.isArray(list) ? list : []).filter(r => r && Array.isArray(r.players) && r.players.length);
+    }
+
+    function saveGameState() { storeSet(GAME_STATE_KEY, gameState); }
+    function loadGameState() {
+        const s = storeGet(GAME_STATE_KEY, null);
+        if (!s || typeof s !== 'object') return false;
+        gameState = Object.assign(freshGameState(), s);
+        if (!Array.isArray(gameState.draft)) gameState.draft = [];
+        gameState.draft = gameState.draft.filter(d => d && d.id).map((d, i) => ({ id: d.id, name: String(d.name || ''), av: validAv(d.av) ? d.av : defaultAvatar(i) }));
+        const g = gameState.game;
+        if (g && (!Array.isArray(g.players) || g.players.length < 1 || !Array.isArray(g.turns))) gameState.game = null;
+        return true;
+    }
+    function saveSavedPlayers() { storeSet(SAVED_PLAYERS_KEY, savedPlayers); }
+    function loadSavedPlayers() { savedPlayers = sanitizePlayers(storeGet(SAVED_PLAYERS_KEY, [])); }
+    function saveHistory() { storeSet(HISTORY_KEY, gameHistory); }
+    function loadHistory() { gameHistory = sanitizeHistory(storeGet(HISTORY_KEY, [])); }
+    function saveSettings() { storeSet(SETTINGS_KEY, settings); }
+
+    // =======================================================
+    // Steine & Spieler-Avatare
+    // =======================================================
+    const colorOf = av => COLORS[av.c].hex;
+    const avLabel = av => `${SHAPES[av.s].name} in ${COLORS[av.c].name}`;
+    function shapeSVG(si, color, cls = 'shape') {
+        return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path d="${SHAPES[si].d}" fill="${color}"/><path d="${SHAPES[si].d}" fill="url(#gloss)"/></svg>`;
+    }
+    function tileHTML(av, size = 40, extra = '') {
+        return `<span class="tile ${extra}" style="--ts:${size}px" aria-hidden="true">${shapeSVG(av.s, colorOf(av))}</span>`;
+    }
+    function letterTile(ch, color, size, delay) {
+        return `<span class="tile letter" style="--ts:${size}px;color:${color};--d:${delay}ms">${esc(ch)}</span>`;
+    }
+    function nextFreeAvatar(list) {
+        const used = new Set(list.map(p => p.av.c + '-' + p.av.s));
+        const usedC = new Set(list.map(p => p.av.c)), usedS = new Set(list.map(p => p.av.s));
+        for (let i = 0; i < 6; i++) if (!usedC.has(i) && !usedS.has(i)) return { c: i, s: i };
+        for (let c = 0; c < 6; c++) if (!usedC.has(c)) for (let s = 0; s < 6; s++) if (!used.has(c + '-' + s)) return { c, s };
+        for (let c = 0; c < 6; c++) for (let s = 0; s < 6; s++) if (!used.has(c + '-' + s)) return { c, s };
+        return { c: 0, s: 0 };
+    }
+    function defaultDraft() {
+        const list = [];
+        for (let i = 0; i < 2; i++) list.push({ id: uid(), name: '', av: nextFreeAvatar(list) });
+        return list;
+    }
+
+    // =======================================================
+    // Eingabe eines Zugs (Ziffern + Qwirkle + Ende-Bonus)
+    // =======================================================
+    class TurnEntry {
+        constructor() { this.reset(); }
+        reset() { this.digits = ''; this.q = 0; this.end = false; this.stack = []; }
+        get base() { return parseInt(this.digits || '0', 10); }
+        get total() { return this.base + this.q * QWIRKLE_POINTS + (this.end ? END_BONUS : 0); }
+        get isEmpty() { return this.stack.length === 0; }
+        press(k) {
+            if (/^\d$/.test(k)) {
+                if (this.digits === '0') { this.digits = k; return true; }
+                if (this.digits.length >= 3) return false;
+                this.digits += k; this.stack.push('d'); return true;
+            }
+            if (k === 'q') { if (this.q >= 4) return false; this.q++; this.stack.push('q'); return true; }
+            if (k === 'e') {
+                if (this.end) { this.end = false; this.stack = this.stack.filter(x => x !== 'e'); }
+                else { this.end = true; this.stack.push('e'); }
+                return true;
+            }
+            if (k === 'back') {
+                const last = this.stack.pop();
+                if (last === 'd') this.digits = this.digits.slice(0, -1);
+                else if (last === 'q') this.q--;
+                else if (last === 'e') this.end = false;
+                return last !== undefined;
+            }
+            return false;
+        }
+        load(t) {
+            this.reset();
+            if (!t || t.swap) return;
+            const q = t.q || 0;
+            const base = Math.max(0, t.pts - q * QWIRKLE_POINTS - (t.end ? END_BONUS : 0));
+            if (base > 0 || (!q && !t.end)) { this.digits = String(base); for (let i = 0; i < this.digits.length; i++) this.stack.push('d'); }
+            for (let i = 0; i < q; i++) { this.q++; this.stack.push('q'); }
+            if (t.end) { this.end = true; this.stack.push('e'); }
+        }
+        setFromLines(sumOthers, qwirkles) {
+            const keepEnd = this.end;
+            this.reset();
+            if (sumOthers > 0) { this.digits = String(sumOthers); for (let i = 0; i < this.digits.length; i++) this.stack.push('d'); }
+            for (let i = 0; i < qwirkles; i++) { this.q++; this.stack.push('q'); }
+            if (keepEnd) { this.end = true; this.stack.push('e'); }
+        }
+        parts() {
+            const p = [];
+            if (this.digits !== '') p.push(String(this.base));
+            if (this.q) p.push(this.q === 1 ? 'Qwirkle 12' : `${this.q}× Qwirkle ${this.q * QWIRKLE_POINTS}`);
+            if (this.end) p.push('Ende 6');
+            return p;
+        }
+    }
+    const entry = new TurnEntry();
+
+    // =======================================================
+    // Spiel-Logik (abgeleitet aus dem Zug-Protokoll)
+    // =======================================================
+    const currentGame = () => gameState.game;
+    const isFinished = g => !!g && (!!g.manualEnd || g.turns.some(t => t.end));
+    const playerById = (g, pid) => g.players.find(p => p.id === pid);
+    const turnsOf = (g, pid) => g.turns.filter(t => t.pid === pid);
+    function nextPid(g, pid) {
+        const i = g.players.findIndex(p => p.id === pid);
+        return g.players[(i + 1) % g.players.length].id;
+    }
+    function playerStats(g, pid) {
+        const ts = turnsOf(g, pid);
+        const total = ts.reduce((s, t) => s + t.pts, 0);
+        const timed = ts.filter(t => t.dur > 0);
+        return {
+            turns: ts, count: ts.length, total,
+            q: ts.reduce((s, t) => s + (t.q || 0), 0),
+            swaps: ts.filter(t => t.swap).length,
+            best: ts.reduce((m, t) => Math.max(m, t.pts), 0),
+            avg: ts.length ? total / ts.length : 0,
+            timedCount: timed.length,
+            avgDur: timed.length ? timed.reduce((s, t) => s + Math.min(t.dur, MAX_TURN_SECONDS), 0) / timed.length : 0,
+            last: ts.length ? ts[ts.length - 1] : null
+        };
+    }
+    function standings(g) {
+        const list = g.players.map(p => Object.assign({ p }, playerStats(g, p.id)));
+        const sorted = [...list].sort((a, b) => b.total - a.total);
+        let rank = 0, prev = null;
+        sorted.forEach((x, i) => { if (x.total !== prev) { rank = i + 1; prev = x.total; } x.rank = rank; });
+        return { list, sorted };
+    }
+    function leaderIds(g) {
+        const s = standings(g).sorted;
+        if (!s.length || s[0].total <= 0) return [];
+        return s.filter(x => x.total === s[0].total).map(x => x.p.id);
+    }
+    function currentRound(g) {
+        const cur = playerById(g, g.currentPid);
+        return cur ? turnsOf(g, cur.id).length + 1 : 1;
+    }
+    function allTimeBestTurn(name) {
+        const key = name.trim().toLowerCase();
+        let best = 0, found = false;
+        gameHistory.forEach(r => r.players.forEach(p => { if (String(p.name).trim().toLowerCase() === key) { found = true; best = Math.max(best, p.best || 0); } }));
+        return found ? best : null;
+    }
+    function careerStats(name) {
+        const key = name.trim().toLowerCase();
+        const games = [];
+        gameHistory.forEach(rec => { const p = rec.players.find(x => String(x.name).trim().toLowerCase() === key); if (p) games.push({ rec, p }); });
+        let wins = 0, total = 0, bestGame = 0, bestTurn = 0, q = 0;
+        games.forEach(({ p }) => { if (p.won) wins++; total += p.total; bestGame = Math.max(bestGame, p.total); bestTurn = Math.max(bestTurn, p.best || 0); q += p.q || 0; });
+        const n = games.length;
+        return { games: n, wins, total, avg: n ? total / n : 0, bestGame, bestTurn, q, winRate: n ? wins / n : 0, recent: games.slice(0, 6) };
+    }
+    // Führungswechsel und Aufholjagd – jeweils am Ende einer vollen Runde betrachtet
+    function leadAnalysis(g) {
+        const tot = {}, maxGap = {};
+        g.players.forEach(p => { tot[p.id] = 0; maxGap[p.id] = 0; });
+        let sole = null, changes = 0;
+        const n = g.players.length;
+        g.turns.forEach((t, i) => {
+            if (!(t.pid in tot)) return;
+            tot[t.pid] += t.pts;
+            if ((i + 1) % n !== 0) return;
+            const mx = Math.max(...Object.values(tot));
+            const leaders = Object.keys(tot).filter(id => tot[id] === mx);
+            if (mx > 0 && leaders.length === 1 && leaders[0] !== sole) { if (sole !== null) changes++; sole = leaders[0]; }
+            Object.keys(tot).forEach(id => { maxGap[id] = Math.max(maxGap[id], mx - tot[id]); });
+        });
+        const st = standings(g), top = st.sorted[0];
+        let comeback = null;
+        if (top && top.total > 0) st.sorted.filter(x => x.total === top.total).forEach(x => {
+            if (!comeback || maxGap[x.p.id] > comeback.gap) comeback = { p: x.p, gap: maxGap[x.p.id] };
+        });
+        return { changes, comeback };
+    }
+    function buildRecord(g) {
+        const st = standings(g);
+        const top = st.sorted.length ? st.sorted[0].total : 0;
+        return {
+            id: g.id, startedAt: g.startedAt, endedAt: g.endedAt || Date.now(), finished: isFinished(g),
+            players: g.players.map(p => {
+                const s = st.list.find(x => x.p.id === p.id);
+                return { name: p.name, av: clone(p.av), total: s.total, q: s.q, swaps: s.swaps, best: s.best, rank: s.rank,
+                    won: top > 0 && s.total === top, t: s.turns.map(t => [t.pts, t.q || 0, t.swap ? 1 : 0, t.end ? 1 : 0]) };
+            })
+        };
+    }
+    // Ein bereits gespeichertes Spiel wird bei Korrekturen wieder geöffnet
+    function unsaveIfNeeded(g) {
+        if (!g || !g.saved) return '';
+        gameHistory = gameHistory.filter(r => r.id !== g.id);
+        g.saved = false;
+        saveHistory();
+        return ' Das gespeicherte Ergebnis wurde zurückgenommen – am Ende bitte erneut speichern.';
+    }
+
+    // =======================================================
+    // View Controller (Ansicht wechseln)
+    // =======================================================
+    const views = { setup: $('setup-view'), scoreboard: $('scoreboard-view') };
+    const playerInputsContainer = $('player-inputs');
+    const savedPlayersContainer = $('saved-players-container');
+    const tableContainer = $('table-container');
+
+    function renderView() {
+        if (gameState.currentView === 'scoreboard' && !currentGame()) gameState.currentView = 'setup';
+        Object.keys(views).forEach(k => views[k].classList.toggle('active', k === gameState.currentView));
+        if (gameState.currentView === 'setup') {
+            renderSetupPlayers();
+            renderSavedPlayersList();
+            renderResumeBanner();
+        } else {
+            calculateScoresAndRenderMatrix();
+        }
+        updateWakeLock();
+    }
+
+    // =======================================================
+    // Setup-Logik
+    // =======================================================
+    function renderSetupPlayers() {
+        const list = gameState.draft;
+        playerInputsContainer.innerHTML = list.map((p, i) => {
+            const saved = p.name.trim() && savedPlayers.some(s => s.name.toLowerCase() === p.name.trim().toLowerCase());
+            return `
+            <div class="prow" data-id="${p.id}">
+                <button class="tile-btn" data-action="pick-avatar" data-id="${p.id}" aria-label="Stein wählen, aktuell ${avLabel(p.av)}">${tileHTML(p.av, 40)}</button>
+                <input class="pname-input" type="text" value="${esc(p.name)}" placeholder="Spieler ${i + 1}" data-id="${p.id}"
+                    maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="${i === list.length - 1 ? 'done' : 'next'}" aria-label="Name Spieler ${i + 1}">
+                <button class="mini-btn" data-action="move-up" data-id="${p.id}" aria-label="Eine Position nach oben" ${i === 0 ? 'disabled' : ''}>${ICON.up}</button>
+                <button class="mini-btn ${saved ? 'is-saved' : ''}" data-action="save-player" data-id="${p.id}" aria-label="${saved ? 'Gespeichert – Stein aktualisieren' : 'Spieler dauerhaft speichern'}">${saved ? ICON.check : ICON.save}</button>
+                <button class="mini-btn danger" data-action="remove-player" data-id="${p.id}" aria-label="Spieler entfernen">${ICON.x}</button>
+            </div>`;
+        }).join('');
+        $('add-player-btn').disabled = list.length >= MAX_PLAYERS;
+        $('players-hint').textContent = list.length > 4
+            ? 'Offiziell spielt man zu zweit bis zu viert – mit mehr Leuten wird es eng im Beutel. Reihenfolge wie am Tisch im Uhrzeigersinn.'
+            : 'Reihenfolge wie am Tisch im Uhrzeigersinn. Tippe auf den Stein, um Farbe und Form zu wählen.';
+    }
+
+    function addPlayerInput(name = '', av = null) {
+        if (gameState.draft.length >= MAX_PLAYERS) { toast(`Maximal ${MAX_PLAYERS} Spieler.`); return null; }
+        const used = gameState.draft.some(d => av && d.av.c === av.c && d.av.s === av.s);
+        const row = { id: uid(), name, av: av && !used ? clone(av) : nextFreeAvatar(gameState.draft) };
+        gameState.draft.push(row);
+        saveGameState();
+        renderSetupPlayers();
+        renderSavedPlayersList();
+        if (!name) {
+            const inp = playerInputsContainer.querySelector(`input[data-id="${row.id}"]`);
+            if (inp) inp.focus();
+        }
+        return row;
+    }
+    function removePlayer(id) {
+        gameState.draft = gameState.draft.filter(d => d.id !== id);
+        saveGameState();
+        renderSetupPlayers();
+        renderSavedPlayersList();
+    }
+    function movePlayerUp(id) {
+        const i = gameState.draft.findIndex(d => d.id === id);
+        if (i > 0) {
+            const l = gameState.draft;
+            [l[i - 1], l[i]] = [l[i], l[i - 1]];
+            saveGameState();
+            renderSetupPlayers();
+        }
+    }
+    // Speichert einen Teilnehmer dauerhaft in der Spielerkartei
+    function savePlayer(name, av) {
+        name = name.trim();
+        if (!name) { toast('Erst einen Namen eintragen.'); return; }
+        const ex = savedPlayers.find(s => s.name.toLowerCase() === name.toLowerCase());
+        if (ex) { ex.av = clone(av); toast(`<b>${esc(name)}</b> aktualisiert.`); }
+        else { savedPlayers.push({ name, av: clone(av) }); toast(`<b>${esc(name)}</b> gespeichert.`); }
+        saveSavedPlayers();
+        renderSetupPlayers();
+        renderSavedPlayersList();
+    }
+    function saveDraftPlayer(id) {
+        const p = gameState.draft.find(d => d.id === id);
+        if (p) savePlayer(p.name, p.av);
+    }
+    function loadPlayerToGame(name) {
+        const key = name.toLowerCase();
+        if (gameState.draft.some(d => d.name.trim().toLowerCase() === key)) { toast(`<b>${esc(name)}</b> ist schon dabei.`); return; }
+        const sp = savedPlayers.find(s => s.name.toLowerCase() === key);
+        const emptyRow = gameState.draft.find(d => !d.name.trim());
+        if (emptyRow) {
+            emptyRow.name = sp.name;
+            const clash = gameState.draft.some(d => d !== emptyRow && d.av.c === sp.av.c && d.av.s === sp.av.s);
+            if (!clash) emptyRow.av = clone(sp.av);
+            saveGameState();
+            renderSetupPlayers();
+            renderSavedPlayersList();
+        } else {
+            addPlayerInput(sp.name, sp.av);
+        }
+        buzz('key');
+    }
+    function deleteSavedPlayer(name) {
+        confirmDialog({
+            title: `${esc(name)} löschen?`,
+            text: 'Der Spieler verschwindet aus der Kartei. Gespeicherte Spiele im Verlauf bleiben erhalten.',
+            ok: 'Löschen',
+            onOk: () => {
+                savedPlayers = savedPlayers.filter(p => p.name !== name);
+                saveSavedPlayers();
+                renderSavedPlayersList();
+                renderSetupPlayers();
+            }
+        });
+    }
+    function renderSavedPlayersList() {
+        if (!savedPlayers.length) {
+            savedPlayersContainer.innerHTML = '<p class="empty">Noch niemand gespeichert. Tippe bei einem Mitspieler auf das Speichern-Symbol – oder speichere am Spielende das Ergebnis, dann landen alle automatisch hier.</p>';
+            return;
+        }
+        const inDraft = new Set(gameState.draft.map(d => d.name.trim().toLowerCase()));
+        savedPlayersContainer.innerHTML = savedPlayers.map(p => {
+            const cs = careerStats(p.name);
+            const inGame = inDraft.has(p.name.toLowerCase());
+            const full = gameState.draft.length >= MAX_PLAYERS && !gameState.draft.some(d => !d.name.trim());
+            return `
+            <div class="srow">
+                ${tileHTML(p.av, 34)}
+                <button class="srow-main" data-action="player-history" data-name="${esc(p.name)}" aria-label="Statistik von ${esc(p.name)}">
+                    <b>${esc(p.name)}</b>
+                    <small>${cs.games ? `${plural(cs.games, 'Spiel', 'Spiele')}, ${plural(cs.wins, 'Sieg', 'Siege')}, Ø ${fmt1(cs.avg)} Punkte` : 'Noch keine gespeicherte Partie'}</small>
+                </button>
+                <button class="mini-btn" data-action="load-player" data-name="${esc(p.name)}" ${inGame || full ? 'disabled' : ''} aria-label="${inGame ? 'Ist schon dabei' : 'Zum Spiel hinzufügen'}">${inGame ? ICON.check : ICON.plus}</button>
+                <button class="mini-btn danger" data-action="delete-saved" data-name="${esc(p.name)}" aria-label="${esc(p.name)} aus der Kartei löschen">${ICON.trash}</button>
+            </div>`;
+        }).join('');
+    }
+    function renderResumeBanner() {
+        const g = currentGame(), el = $('resume-banner');
+        const running = g && !isFinished(g);
+        if (running) {
+            const lead = standings(g).sorted[0];
+            el.innerHTML = `<div class="banner"><div><b>Laufendes Spiel</b><span>${g.turns.length ? `Runde ${currentRound(g)}, ${esc(lead.p.name)} führt mit ${lead.total} Punkten.` : 'Noch kein Zug eingetragen.'} Änderungen an Namen, Steinen und Reihenfolge werden beim Weiterspielen übernommen.</span></div><button class="link-btn" data-action="new-game-from-setup">Stattdessen neues Spiel</button></div>`;
+        } else if (g && !g.saved && g.turns.length) {
+            el.innerHTML = `<div class="banner"><div><b>Letztes Spiel ist beendet</b><span>Das Ergebnis ist noch nicht gespeichert.</span></div><button class="link-btn" data-action="resume-results">Ergebnis ansehen</button></div>`;
+        } else {
+            el.innerHTML = '';
+        }
+        $('start-label').textContent = running ? 'Weiterspielen' : 'Spiel starten';
+    }
+    function openAvatarPicker(id) {
+        const p = gameState.draft.find(d => d.id === id);
+        if (!p) return;
+        const used = new Map(gameState.draft.filter(d => d.id !== id).map((d, i) => [d.av.c + '-' + d.av.s, d.name.trim() || 'Mitspieler']));
+        let grid = '';
+        for (let s = 0; s < 6; s++) for (let c = 0; c < 6; c++) {
+            const k = c + '-' + s, sel = p.av.c === c && p.av.s === s, u = used.get(k);
+            grid += `<button class="av-pick${sel ? ' is-sel' : ''}${u ? ' is-used' : ''}" data-c="${c}" data-s="${s}" aria-pressed="${sel}" aria-label="${avLabel({ c, s })}${u ? ', schon vergeben an ' + esc(u) : ''}">${tileHTML({ c, s }, 40)}</button>`;
+        }
+        const ov = openSheet({
+            title: `Stein für ${esc(p.name.trim() || 'diesen Spieler')}`,
+            body: `<p class="sheet-text">Farbe und Form markieren den Spieler überall: in der Liste, im Spielblock, im Verlauf und im Ergebnis-Bild. Blasse Steine sind schon vergeben.</p><div class="av-grid">${grid}</div>`
+        });
+        ov.querySelector('.av-grid').addEventListener('click', e => {
+            const b = e.target.closest('.av-pick');
+            if (!b) return;
+            p.av = { c: +b.dataset.c, s: +b.dataset.s };
+            saveGameState();
+            renderSetupPlayers();
+            closeTopOverlay();
+            buzz('key');
+        });
+    }
+    // Namen prüfen, leere Namen automatisch vergeben
+    function validatedDraft() {
+        const rows = gameState.draft.map((d, i) => ({ id: d.id, av: clone(d.av), name: d.name.trim() || `Spieler ${i + 1}` }));
+        if (rows.length < MIN_PLAYERS) { toast(`Mindestens ${MIN_PLAYERS} Spieler eintragen.`); buzz('error'); return null; }
+        const seen = new Set();
+        for (const r of rows) {
+            const k = r.name.toLowerCase();
+            if (seen.has(k)) { toast(`Der Name <b>${esc(r.name)}</b> kommt doppelt vor.`); buzz('error'); return null; }
+            seen.add(k);
+        }
+        rows.forEach((r, i) => { gameState.draft[i].name = r.name; });
+        return rows;
+    }
+    function onStartGame() {
+        const players = validatedDraft();
+        if (!players) return;
+        const g = currentGame();
+        if (g && !isFinished(g)) applyDraftToGame(players);
+        else newGameFlow(players);
+    }
+    // Spieleränderungen in ein laufendes Spiel übernehmen (Punkte bleiben erhalten)
+    function applyDraftToGame(players) {
+        const g = currentGame();
+        const ids = new Set(players.map(p => p.id));
+        const removed = g.players.filter(p => !ids.has(p.id) && g.turns.some(t => t.pid === p.id));
+        const apply = () => {
+            g.players = players.map(p => ({ id: p.id, name: p.name, av: clone(p.av) }));
+            g.turns = g.turns.filter(t => ids.has(t.pid));
+            if (!ids.has(g.currentPid)) { g.currentPid = g.players[0].id; g.turnStart = Date.now(); }
+            gameState.currentView = 'scoreboard';
+            saveGameState();
+            renderView();
+        };
+        if (removed.length) {
+            confirmDialog({
+                title: 'Spieler mit Punkten entfernen?',
+                text: `${removed.map(p => '<b>' + esc(p.name) + '</b>').join(', ')} ${removed.length === 1 ? 'hat' : 'haben'} schon Züge eingetragen. Diese Züge werden gelöscht.`,
+                ok: 'Entfernen und weiterspielen',
+                onOk: apply
+            });
+        } else apply();
+    }
+    function editPlayers() {
+        const g = currentGame();
+        if (!g) return;
+        gameState.draft = clone(g.players);
+        gameState.currentView = 'setup';
+        saveGameState();
+        renderView();
+    }
+
+    // =======================================================
+    // Spielstart, neues Spiel (Soft Reset), Hard Reset
+    // =======================================================
+    function newGameFlow(players) {
+        const g = currentGame();
+        const go = () => pickStartPlayer(players, (pid, random) => startGame(players, pid, random));
+        if (g && g.turns.length && !g.saved) softResetPrompt(go);
+        else go();
+    }
+    function softResetPrompt(then) {
+        const g = currentGame(), fin = isFinished(g);
+        const ov = openSheet({
+            title: fin ? 'Neues Spiel starten?' : 'Laufendes Spiel beenden?',
+            body: `<p class="sheet-text">${fin ? 'Das beendete Spiel ist noch nicht gespeichert.' : `Das aktuelle Spiel läuft noch (${plural(g.turns.length, 'Zug', 'Züge')}). Beim Speichern zählt der jetzige Stand als Endstand.`}</p>
+                <div class="btn-col">
+                    <button class="btn primary" data-x="save">${ICON.save}Ergebnis speichern und neu starten</button>
+                    <button class="btn ghost" data-close>Abbrechen</button>
+                    <button class="btn danger-text" data-x="discard">Ohne Speichern neu starten</button>
+                </div>`
+        });
+        ov.addEventListener('click', e => {
+            const b = e.target.closest('[data-x]');
+            if (!b) return;
+            if (b.dataset.x === 'save') saveResult(g);
+            closeTopOverlay();
+            then();
+        });
+    }
+    function pickStartPlayer(players, cb) {
+        const ov = openSheet({
+            title: 'Wer beginnt?',
+            body: `<p class="sheet-text">Wer die meisten Steine mit gemeinsamer Farbe oder Form auslegen kann, beginnt. Bei Gleichstand der jüngste Spieler. Danach geht es im Uhrzeigersinn weiter.</p>
+                <div class="start-grid">${players.map(p => `<button class="start-pick" data-pid="${p.id}">${tileHTML(p.av, 42)}<b>${esc(p.name)}</b></button>`).join('')}</div>
+                <button class="btn ghost" data-random>${ICON.dice}Zufällig auslosen</button>`
+        });
+        ov.addEventListener('click', e => {
+            const b = e.target.closest('[data-pid]');
+            if (b) { closeTopOverlay(); cb(b.dataset.pid, false); return; }
+            if (e.target.closest('[data-random]')) {
+                const p = players[Math.floor(Math.random() * players.length)];
+                closeTopOverlay();
+                cb(p.id, true);
+            }
+        });
+    }
+    function startGame(players, pid, random) {
+        const now = Date.now();
+        gameState.game = {
+            id: uid(), startedAt: now, endedAt: null,
+            players: players.map(p => ({ id: p.id, name: p.name, av: clone(p.av) })),
+            startPid: pid, currentPid: pid, turns: [], turnStart: now, manualEnd: false, saved: false
+        };
+        gameState.draft = clone(gameState.game.players);
+        gameState.currentView = 'scoreboard';
+        gameState.rackCollapsed = false;
+        entry.reset();
+        saveGameState();
+        renderView();
+        const p = playerById(gameState.game, pid);
+        toast(`${random ? 'Das Los hat entschieden: ' : ''}<b>${esc(p.name)}</b> beginnt. Viel Spaß!`);
+    }
+    // Soft Reset: gleiche Spieler, neues Spiel
+    function softResetGame() {
+        const g = currentGame();
+        if (g) newGameFlow(clone(g.players));
+    }
+    function hardResetGame() {
+        const mode = gameState.boardMode;
+        gameState = freshGameState();
+        gameState.boardMode = mode;
+        gameState.draft = defaultDraft();
+        entry.reset();
+        saveGameState();
+        renderView();
+        toast('Spiel zurückgesetzt. Gespeicherte Spieler und Verlauf bleiben erhalten.');
+    }
+    function deleteAllData() {
+        confirmDialog({
+            title: 'Alle Daten löschen?',
+            text: 'Löscht laufendes Spiel, gespeicherte Spieler, Verlauf und Einstellungen auf diesem Gerät. Das lässt sich nicht rückgängig machen – vorher am besten ein Backup exportieren.',
+            ok: 'Alles löschen',
+            onOk: () => {
+                [GAME_STATE_KEY, SAVED_PLAYERS_KEY, HISTORY_KEY, SETTINGS_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) { delete memStore[k]; } });
+                settings = { theme: 'auto', vibrate: true, wakeLock: true, timer: true, anim: true, sound: true };
+                savedPlayers = []; gameHistory = [];
+                gameState = freshGameState(); gameState.draft = defaultDraft();
+                entry.reset();
+                closeAllOverlays();
+                applyTheme(); saveGameState(); renderView();
+                toast('Alle Daten gelöscht.');
+            }
+        });
+    }
+
+    // =======================================================
+    // Score-Logik: Züge eintragen, korrigieren, rückgängig
+    // =======================================================
+    // Rückmeldung im Eingabefeld (verschwindet beim nächsten Tastendruck)
+    let noteTimer = null;
+    function showSlipNote(title, sub) {
+        const g = currentGame();
+        const visible = g && !isFinished(g) && !gameState.rackCollapsed && $('rack-body').offsetParent !== null;
+        if (!visible) { toast(`<b>${title}</b>${sub ? ' – ' + sub : ''}`, { action: 'Rückgängig', onAction: undoLastTurn, ms: 3500 }); return; }
+        const n = $('slip-note');
+        $('slip-note-text').innerHTML = `<b>${title}</b>${sub ? `<small>${sub}</small>` : ''}`;
+        n.hidden = false;
+        n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(hideSlipNote, 3600);
+    }
+    function hideSlipNote() {
+        clearTimeout(noteTimer);
+        $('slip-note').hidden = true;
+    }
+
+    function pressKey(k) {
+        const g = currentGame();
+        if (!g || isFinished(g)) return;
+        hideSlipNote();
+        if (k === 'enter') { commitTurn(); return; }
+        if (k === 'swap') {
+            if (!entry.isEmpty) {
+                confirmDialog({ title: 'Tausch eintragen?', text: `Die Eingabe (${entry.total}) wird verworfen und für diesen Zug 0 Punkte eingetragen.`, ok: 'Tausch eintragen', okClass: 'primary', onOk: () => commitTurn({ swap: true }) });
+            } else commitTurn({ swap: true });
+            return;
+        }
+        if (entry.press(k)) { buzz('key'); renderRack(); }
+        else buzz('error');
+    }
+
+    function commitTurn(opts = {}) {
+        const g = currentGame();
+        if (!g || isFinished(g)) return;
+        const swap = !!opts.swap;
+        if (!swap && entry.isEmpty) {
+            buzz('error');
+            const slip = $('slip'); slip.classList.remove('shake'); void slip.offsetWidth; slip.classList.add('shake');
+            toast('Erst Punkte eintippen – oder <b>Tausch</b> für 0 Punkte.');
+            return;
+        }
+        const pts = swap ? 0 : entry.total;
+        if (!swap && pts >= 50 && !opts.confirmed) {
+            confirmDialog({ title: `${pts} Punkte eintragen?`, text: 'Das ist ungewöhnlich viel für einen einzelnen Zug. Kurz nachzählen lohnt sich.', ok: 'Ja, eintragen', okClass: 'primary', onOk: () => commitTurn(Object.assign({}, opts, { confirmed: true })) });
+            return;
+        }
+        const now = Date.now();
+        const pid = g.currentPid;
+        const player = playerById(g, pid);
+        const leadersBefore = leaderIds(g);
+        const prevBest = g.turns.reduce((m, t) => Math.max(m, t.pts), 0);
+        const allTime = allTimeBestTurn(player.name);
+        const turn = { pid, pts, q: swap ? 0 : entry.q, swap, end: !swap && entry.end, dur: g.turnStart ? Math.round((now - g.turnStart) / 1000) : 0, at: now };
+        g.turns.push(turn);
+        g.currentPid = nextPid(g, pid);
+        g.turnStart = now;
+        if (turn.end) g.endedAt = now;
+        entry.reset();
+        saveGameState();
+        calculateScoresAndRenderMatrix();
+
+        // Rückmeldung
+        floatScore(pid, turn);
+        const notes = [];
+        const leadersAfter = leaderIds(g);
+        if (leadersAfter.length === 1 && leadersAfter[0] === pid && !leadersBefore.includes(pid)) notes.push('übernimmt die Führung');
+        if (!swap && allTime !== null && pts > allTime) notes.push('neuer persönlicher Rekord');
+        else if (!swap && pts > prevBest && g.turns.length > g.players.length) notes.push('bester Zug des Spiels');
+        const label = swap ? 'tauscht, 0 Punkte' : `+${pts}${turn.q ? (turn.q > 1 ? ` mit ${turn.q} Qwirkles` : ' mit Qwirkle') : ''}${turn.end ? ' inkl. Ende-Bonus' : ''}`;
+        const next = playerById(g, g.currentPid);
+        const sub = notes.length ? notes.join(', ') : (turn.end ? 'Spiel beendet' : `Jetzt ist ${next.name} dran`);
+        showSlipNote(`${esc(player.name)} ${label}`, esc(sub.charAt(0).toUpperCase() + sub.slice(1)));
+        if (turn.q) celebrateQwirkle(player, turn.q);
+        else buzz(swap ? 'key' : 'commit');
+        if (turn.end) setTimeout(showResultsModal, turn.q ? 1800 : 450);
+    }
+
+    function undoLastTurn() {
+        const g = currentGame();
+        hideSlipNote();
+        if (!g || !g.turns.length) { toast('Noch kein Zug zum Rückgängigmachen.'); return; }
+        const t = g.turns.pop();
+        const p = playerById(g, t.pid);
+        g.currentPid = t.pid;
+        g.manualEnd = false;
+        g.endedAt = null;
+        g.turnStart = Date.now() - (t.dur || 0) * 1000;
+        const extra = unsaveIfNeeded(g);
+        entry.load(t);
+        gameState.rackCollapsed = false;
+        saveGameState();
+        calculateScoresAndRenderMatrix();
+        toast(`Zug von <b>${esc(p ? p.name : '?')}</b> zurückgenommen, der Wert steht wieder im Eingabefeld.${extra}`, { ms: extra ? 6000 : 3200 });
+        buzz('key');
+    }
+
+    function selectPlayer(pid) {
+        const g = currentGame();
+        if (!g || isFinished(g)) return;
+        if (g.currentPid === pid) {
+            if (gameState.rackCollapsed) { gameState.rackCollapsed = false; saveGameState(); renderRack(); }
+            return;
+        }
+        g.currentPid = pid;
+        g.turnStart = Date.now();
+        gameState.rackCollapsed = false;
+        saveGameState();
+        calculateScoresAndRenderMatrix();
+        toast(`<b>${esc(playerById(g, pid).name)}</b> ist jetzt am Zug.`);
+        buzz('key');
+    }
+    function resetTimer() {
+        const g = currentGame();
+        if (!g) return;
+        g.turnStart = Date.now();
+        saveGameState();
+        updateTimer();
+        toast('Bedenkzeit neu gestartet.');
+    }
+    function toggleRack(force) {
+        gameState.rackCollapsed = typeof force === 'boolean' ? force : !gameState.rackCollapsed;
+        saveGameState();
+        renderRack();
+    }
+    function toggleBoardMode() {
+        gameState.boardMode = gameState.boardMode === 'table' ? 'list' : 'table';
+        saveGameState();
+        calculateScoresAndRenderMatrix();
+    }
+    function endGameManually() {
+        const g = currentGame();
+        if (!g) return;
+        if (isFinished(g)) { showResultsModal(); return; }
+        confirmDialog({
+            title: 'Spiel jetzt beenden?',
+            text: 'Für den Fall, dass niemand mehr anlegen kann oder ihr abbrecht. Der Ende-Bonus wird dabei nicht vergeben – den gibt es über die Ende-Taste beim letzten Zug.',
+            ok: 'Spiel beenden', okClass: 'primary',
+            onOk: () => { g.manualEnd = true; g.endedAt = Date.now(); saveGameState(); calculateScoresAndRenderMatrix(); showResultsModal(); }
+        });
+    }
+    function reopenGame() {
+        const g = currentGame();
+        if (!g) return;
+        const extra = unsaveIfNeeded(g);
+        if (g.manualEnd) {
+            g.manualEnd = false; g.endedAt = null; g.turnStart = Date.now();
+            saveGameState(); calculateScoresAndRenderMatrix();
+            toast('Das Spiel läuft weiter.' + extra);
+            return;
+        }
+        const last = g.turns[g.turns.length - 1];
+        if (last && last.end) undoLastTurn();
+    }
+    function saveResult(g, quiet) {
+        if (!g || g.saved) return;
+        if (!g.endedAt) g.endedAt = Date.now();
+        gameHistory.unshift(buildRecord(g));
+        if (gameHistory.length > 500) gameHistory.length = 500;
+        g.players.forEach(p => {
+            if (/^Spieler \d+$/.test(p.name)) return;
+            if (!savedPlayers.some(s => s.name.toLowerCase() === p.name.toLowerCase())) savedPlayers.push({ name: p.name, av: clone(p.av) });
+        });
+        g.saved = true;
+        saveHistory(); saveSavedPlayers(); saveGameState();
+        if (!quiet) toast('Ergebnis gespeichert.');
+    }
+
+    // Korrektur eines einzelnen Zugs aus dem Spielblock
+    function openTurnEditor(pid, r) {
+        const g = currentGame();
+        if (!g) return;
+        const t = turnsOf(g, pid)[r];
+        if (!t) return;
+        const p = playerById(g, pid);
+        const ed = new TurnEntry();
+        ed.load(t);
+        const ov = openSheet({
+            title: `${esc(p.name)}, Runde ${r + 1}`,
+            body: `<div class="slip"><span></span><div class="slip-main"><output class="ed-total">0</output><span class="brk ed-break"></span></div><button class="slip-btn" data-ed="clear" aria-label="Eingabe löschen">${ICON.x}</button></div>
+                <div class="pad ed-pad">${padHTML({ noEnd: !t.end, enterLabel: 'Speichern', swapLabel: 'Tausch' })}</div>
+                <div class="btn-col"><button class="btn danger-text" data-ed="delete">${ICON.trash}Zug löschen</button></div>`
+        });
+        const draw = () => {
+            ov.querySelector('.ed-total').textContent = ed.isEmpty ? (t.swap ? 'Tausch' : '0') : ed.total;
+            ov.querySelector('.ed-total').classList.toggle('is-empty', ed.isEmpty);
+            const parts = ed.parts();
+            ov.querySelector('.ed-break').textContent = ed.isEmpty ? 'Neuen Wert eintippen' : (parts.length > 1 ? parts.join(' + ') : 'Punkte');
+            const qk = ov.querySelector('[data-key="q"]'); if (qk) qk.classList.toggle('is-on', ed.q > 0);
+            const ek = ov.querySelector('[data-key="e"]'); if (ek) ek.classList.toggle('is-on', ed.end);
+        };
+        const done = msg => {
+            const extra = unsaveIfNeeded(g);
+            saveGameState();
+            closeTopOverlay();
+            calculateScoresAndRenderMatrix();
+            toast(msg + extra, { ms: extra ? 6000 : 3000 });
+        };
+        ov.querySelector('.ed-pad').addEventListener('click', e => {
+            const b = e.target.closest('[data-key]');
+            if (!b) return;
+            const k = b.dataset.key;
+            if (k === 'enter') {
+                if (ed.isEmpty) { buzz('error'); return; }
+                t.pts = ed.total; t.q = ed.q; t.end = ed.end; t.swap = false;
+                done(`Runde ${r + 1} von <b>${esc(p.name)}</b>: ${t.pts} Punkte.`);
+                return;
+            }
+            if (k === 'swap') { t.pts = 0; t.q = 0; t.end = false; t.swap = true; done(`Runde ${r + 1} von <b>${esc(p.name)}</b>: Tausch.`); return; }
+            if (ed.press(k)) { buzz('key'); draw(); } else buzz('error');
+        });
+        ov.querySelector('[data-ed="clear"]').addEventListener('click', () => { ed.reset(); draw(); });
+        ov.querySelector('[data-ed="delete"]').addEventListener('click', () => {
+            confirmDialog({
+                title: 'Zug löschen?',
+                text: `Die folgenden Züge von <b>${esc(p.name)}</b> rücken eine Runde nach vorn.`,
+                ok: 'Zug löschen',
+                onOk: () => {
+                    g.turns = g.turns.filter(x => x !== t);
+                    const extra = unsaveIfNeeded(g);
+                    saveGameState();
+                    closeTopOverlay();
+                    calculateScoresAndRenderMatrix();
+                    toast(`Zug gelöscht.${extra}`);
+                }
+            });
+        });
+        draw();
+    }
+
+    // Linien-Rechner: Reihenlängen antippen, Qwirkle = 12
+    function openLineCalc() {
+        const g = currentGame();
+        if (!g || isFinished(g)) return;
+        const lines = [];
+        const mini = n => `<span class="mini-row">${Array.from({ length: n }, (_, i) => `<i style="--dot:${COLORS[i].hex}"></i>`).join('')}</span>`;
+        const ov = openSheet({
+            title: 'Linien-Rechner',
+            body: `<p class="sheet-text">Tippe jede Reihe an, die in diesem Zug entstanden oder gewachsen ist – mit ihrer ganzen Länge, liegende Steine zählen mit. Ein Stein in zwei Reihen zählt in beiden.</p>
+                <div class="calc-keys">${[2, 3, 4, 5, 6].map(n => `<button class="calc-key${n === 6 ? ' is-q' : ''}" data-len="${n}">${mini(n)}<b>${n === 6 ? 'Qwirkle' : n + 'er-Reihe'}</b><small>${n === 6 ? '12 Punkte' : n + ' Punkte'}</small></button>`).join('')}
+                <button class="calc-key" data-len="1">${mini(1)}<b>Startstein</b><small>nur 1. Zug</small></button></div>
+                <div class="calc-list" aria-live="polite"></div>
+                <div class="btn-col"><button class="btn primary" data-apply disabled>Übernehmen</button><button class="btn ghost" data-close>Abbrechen</button></div>`
+        });
+        const list = ov.querySelector('.calc-list'), apply = ov.querySelector('[data-apply]');
+        const sum = () => lines.reduce((s, n) => s + (n === 6 ? QWIRKLE_POINTS : n), 0);
+        const draw = () => {
+            if (!lines.length) {
+                list.innerHTML = '<span class="muted small">Noch keine Reihe gewählt. Tippe auf eine Chip-Zahl, um sie wieder zu entfernen.</span>';
+                apply.disabled = true; apply.textContent = 'Übernehmen';
+                return;
+            }
+            list.innerHTML = lines.map((n, i) => `<button class="calc-chip${n === 6 ? ' is-q' : ''}" data-rm="${i}" aria-label="Reihe ${n === 6 ? 'Qwirkle' : n} entfernen">${n === 6 ? 'Qwirkle 12' : n}<span aria-hidden="true">×</span></button>`).join('<span class="plus">+</span>') + `<span class="calc-total">= ${sum()}</span>`;
+            apply.disabled = false;
+            apply.innerHTML = `${ICON.check}${plural(sum(), 'Punkt', 'Punkte')} übernehmen`;
+        };
+        ov.addEventListener('click', e => {
+            const k = e.target.closest('[data-len]');
+            if (k) { if (lines.length < 14) { lines.push(+k.dataset.len); buzz('key'); draw(); } return; }
+            const rm = e.target.closest('[data-rm]');
+            if (rm) { lines.splice(+rm.dataset.rm, 1); draw(); return; }
+            if (e.target.closest('[data-apply]') && lines.length) {
+                const others = lines.filter(n => n !== 6).reduce((s, n) => s + n, 0);
+                entry.setFromLines(others, lines.filter(n => n === 6).length);
+                closeTopOverlay();
+                renderRack();
+                buzz('key');
+            }
+        });
+        draw();
+    }
+
+    // =======================================================
+    // Rendering der Spielansicht
+    // =======================================================
+    function padHTML(o = {}) {
+        const k = (key, inner, cls = '', label = '') => `<button class="key ${cls}" data-key="${key}"${label ? ` aria-label="${label}"` : ''}>${inner}</button>`;
+        return [
+            k('1', '1'), k('2', '2'), k('3', '3'),
+            k('q', `${shapeSVG(STAR, 'var(--gold)')}<span>Qwirkle</span><small>+12</small>`, 'k-q', 'Qwirkle, plus 12 Punkte'),
+            k('4', '4'), k('5', '5'), k('6', '6'),
+            o.noEnd ? k('none', '', 'k-blank', '') : k('e', `${ICON.flag}<span>Ende</span><small>+6</small>`, 'k-end', 'Spielende, plus 6 Punkte'),
+            k('7', '7'), k('8', '8'), k('9', '9'),
+            k('back', ICON.back, 'k-back', 'Letzte Eingabe löschen, gedrückt halten löscht alles'),
+            k('swap', `${ICON.swap}<span>${o.swapLabel || 'Tausch'}</span>`, 'k-swap', 'Steine getauscht, 0 Punkte'),
+            k('0', '0'),
+            k('enter', `${ICON.check}<span class="enter-label">${o.enterLabel || 'Eintragen'}</span>`, 'k-enter', o.enterLabel || 'Eintragen')
+        ].join('');
+    }
+    function rankBadge(rank, total) {
+        if (!total) return '';
+        return `<span class="rank ${rank <= 3 ? 'r' + rank : 'rn'}" aria-label="Platz ${rank}">${rank}</span>`;
+    }
+    function cellLabel(t) {
+        if (t.swap) return `<span class="sw" aria-label="Tausch">${ICON.swap}</span>`;
+        return `${t.pts}${t.q ? `<svg class="qs" viewBox="0 0 100 100" aria-label="Qwirkle"><path d="${SHAPES[STAR].d}" fill="${'#D9A400'}"/></svg>${t.q > 1 ? '<small>×' + t.q + '</small>' : ''}` : ''}${t.end ? '<span class="es">+6</span>' : ''}`;
+    }
+
+    // Zentrale Render-Funktion (Name wie in der Flip-7-App)
+    function calculateScoresAndRenderMatrix() {
+        renderGameHeader();
+        renderBoard();
+        renderRack();
+    }
+    function renderGameHeader() {
+        const g = currentGame();
+        if (!g) return;
+        const fin = isFinished(g);
+        $('round-label').textContent = fin ? 'Endstand' : `Runde ${currentRound(g)}`;
+        $('game-sub').textContent = `${g.players.length} Spieler, ${fmtMinutes((g.endedAt || Date.now()) - g.startedAt)}`;
+        const tableMode = gameState.boardMode === 'table';
+        $('mode-btn').innerHTML = tableMode ? ICON.list : ICON.table;
+        $('mode-btn').setAttribute('aria-label', tableMode ? 'Als Liste anzeigen' : 'Als Tabelle anzeigen');
+    }
+    function renderBoard() {
+        const g = currentGame();
+        if (!g) return;
+        const st = standings(g), fin = isFinished(g);
+        if (gameState.boardMode === 'table') {
+            tableContainer.innerHTML = renderMatrix(g, st, fin);
+            const w = tableContainer.querySelector('.matrix-wrap');
+            if (w) requestAnimationFrame(() => { w.scrollLeft = w.scrollWidth; });
+            return;
+        }
+        const leaderTotal = st.sorted.length ? st.sorted[0].total : 0;
+        const leaders = st.sorted.filter(x => x.total === leaderTotal && leaderTotal > 0).length;
+        const maxT = Math.max(1, leaderTotal);
+        const ordered = fin ? st.sorted : st.list;
+        tableContainer.innerHTML = `<div class="bars">` + ordered.map(x => {
+            const cur = !fin && x.p.id === g.currentPid;
+            const gap = leaderTotal - x.total;
+            const isLeader = x.total > 0 && x.total === leaderTotal;
+            const status = isLeader ? (leaders > 1 ? 'gleichauf' : (fin ? 'Sieg' : 'führt')) : (gap > 0 && leaderTotal > 0 ? `−${gap}` : '');
+            const col = COLORS[x.p.av.c];
+            return `
+            <button class="bar${cur ? ' is-current' : ''}" data-action="select-player" data-pid="${x.p.id}" style="--pc:${col.hex};--pc-on:${col.on}" aria-label="${esc(x.p.name)}, ${x.total} Punkte${cur ? ', am Zug' : ''}">
+                ${tileHTML(x.p.av, 42)}
+                <span class="bar-main">
+                    <span class="bar-name"><span class="nm">${esc(x.p.name)}</span>${cur ? '<span class="turn-tag">am Zug</span>' : ''}</span>
+                    <span class="bar-meta">${rankBadge(x.rank, x.total)}<span>${x.count ? 'Ø ' + fmt1(x.avg) : 'noch kein Zug'}</span>${x.q ? `<span class="q-count">${shapeSVG(STAR, 'var(--gold)', 'mini-shape')}${x.q}</span>` : ''}${x.last ? `<span>zuletzt ${x.last.swap ? 'Tausch' : '+' + x.last.pts}</span>` : ''}</span>
+                    <span class="bar-track"><i style="width:${(x.total / maxT * 100).toFixed(1)}%"></i></span>
+                </span>
+                <span class="bar-total"><b>${x.total}</b><small>${status}</small></span>
+            </button>`;
+        }).join('') + `</div>`;
+        const curEl = tableContainer.querySelector('.bar.is-current');
+        if (curEl && curEl.scrollIntoView) curEl.scrollIntoView({ block: 'nearest' });
+    }
+    function renderMatrix(g, st, fin) {
+        const rounds = Math.max(1, ...st.list.map(x => x.count + (!fin && x.p.id === g.currentPid ? 1 : 0)));
+        let h = `<div class="scorepad"><div class="matrix-wrap"><table class="matrix"><thead><tr><th class="m-name" scope="col">Spieler</th><th class="m-total" scope="col">Σ</th>`;
+        for (let r = 1; r <= rounds; r++) h += `<th scope="col">${r}</th>`;
+        h += `</tr></thead><tbody>`;
+        st.list.forEach(x => {
+            const cur = !fin && x.p.id === g.currentPid;
+            h += `<tr class="${cur ? 'is-current' : ''}" style="--pc:${colorOf(x.p.av)}"><th class="m-name" scope="row"><span class="m-player">${tileHTML(x.p.av, 24)}<span>${esc(x.p.name)}</span></span></th><td class="m-total">${x.total}</td>`;
+            for (let r = 0; r < rounds; r++) {
+                const t = x.turns[r];
+                if (t) h += `<td class="m-cell" data-action="edit-turn" data-pid="${x.p.id}" data-r="${r}">${cellLabel(t)}</td>`;
+                else if (cur && r === x.count) h += `<td class="m-cell is-next" data-action="expand-rack" aria-label="nächster Zug"></td>`;
+                else h += `<td class="m-cell is-empty"></td>`;
+            }
+            h += `</tr>`;
+        });
+        h += `</tbody></table></div><p class="matrix-hint">Tippe auf einen Wert, um ihn zu korrigieren.</p></div>`;
+        return h;
+    }
+    function renderRack() {
+        const g = currentGame();
+        if (!g) return;
+        const fin = isFinished(g);
+        const rack = $('rack');
+        $('rack-play').hidden = fin;
+        $('rack-done').hidden = !fin;
+        rack.classList.toggle('is-collapsed', !!gameState.rackCollapsed && !fin);
+        if (fin) {
+            rack.style.setProperty('--pc', 'var(--gold)');
+            renderRackDone(g);
+            return;
+        }
+        const p = playerById(g, g.currentPid) || g.players[0];
+        rack.style.setProperty('--pc', colorOf(p.av));
+        $('turn-avatar').innerHTML = tileHTML(p.av, 38);
+        $('turn-name').textContent = p.name;
+        $('turn-sub').textContent = `ist am Zug, Runde ${turnsOf(g, p.id).length + 1}`;
+        const out = $('disp-total'), brk = $('disp-break');
+        out.textContent = entry.isEmpty ? '0' : entry.total;
+        out.classList.toggle('is-empty', entry.isEmpty);
+        const parts = entry.parts();
+        const warn = !entry.isEmpty && entry.total === 1 && g.turns.length > 0;
+        brk.classList.toggle('warn', warn);
+        brk.textContent = warn ? '1 Punkt gibt es nur beim allerersten Zug'
+            : entry.isEmpty ? 'Punkte eintippen'
+            : parts.length > 1 ? parts.join(' + ')
+            : entry.q ? 'Qwirkle' : entry.end ? 'Ende-Bonus' : 'Punkte';
+        const label = document.querySelector('#pad .enter-label');
+        if (label) label.textContent = entry.isEmpty ? 'Eintragen' : `${entry.total} eintragen`;
+        document.querySelector('#pad [data-key="q"]').classList.toggle('is-on', entry.q > 0);
+        document.querySelector('#pad [data-key="e"]').classList.toggle('is-on', entry.end);
+        $('undo-btn').disabled = !g.turns.length;
+        $('rack-toggle').setAttribute('aria-label', gameState.rackCollapsed ? 'Eingabe ausklappen' : 'Eingabe einklappen');
+        updateTimer();
+    }
+    function renderRackDone(g) {
+        const st = standings(g), top = st.sorted[0];
+        const winners = st.sorted.filter(x => x.total === top.total);
+        $('rack-done').innerHTML = `
+            <div class="done-head"><span class="tiles">${winners.map(w => tileHTML(w.p.av, 40)).join('')}</span>
+                <div><b>${winners.length > 1 ? 'Gleichstand an der Spitze' : esc(top.p.name) + ' gewinnt'}</b><small>${top.total} Punkte${g.saved ? ', Ergebnis gespeichert' : ', noch nicht gespeichert'}</small></div></div>
+            <div class="done-actions">
+                <button class="btn primary" data-action="show-results">${ICON.trophy}Ergebnis</button>
+                <button class="btn ghost-dark" data-action="reopen-game">${ICON.undo}Weiterspielen</button>
+            </div>`;
+    }
+    function updateTimer() {
+        const g = currentGame(), el = $('turn-timer');
+        if (!g || isFinished(g) || !settings.timer) { el.hidden = true; return; }
+        el.hidden = false;
+        el.textContent = fmtClock((Date.now() - (g.turnStart || Date.now())) / 1000);
+    }
+    function floatScore(pid, turn) {
+        if (prefersReducedMotion()) return;
+        const target = tableContainer.querySelector(`.bar[data-pid="${pid}"] .bar-total`);
+        if (!target) return;
+        const el = document.createElement('span');
+        el.className = 'floater';
+        el.textContent = turn.swap ? '0' : '+' + turn.pts;
+        target.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+    }
+    function celebrateQwirkle(player, q) {
+        buzz('qwirkle');
+        playChime();
+        if (!settings.anim || prefersReducedMotion()) return;
+        const host = $('celebrate');
+        const word = 'Qwirkle!'.split('').map((ch, i) => letterTile(ch, COLORS[i % 6].hex, 38, i * 55)).join('');
+        let tiles = '';
+        for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2 + Math.random() * .3, dist = 130 + Math.random() * 120;
+            tiles += `<span class="burst" style="--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist).toFixed(0)}px;--rot:${(Math.random() * 540 - 270).toFixed(0)}deg;--d:${(Math.random() * 120).toFixed(0)}ms">${tileHTML({ c: i % 6, s: Math.floor(i / 3) % 6 }, 34)}</span>`;
+        }
+        host.innerHTML = `<div class="cele-inner">${tiles}<div class="cele-word">${word}</div><div class="cele-sub">${esc(player.name)}${q > 1 ? `, ${q} Qwirkles auf einmal` : ''}</div></div>`;
+        host.classList.remove('show'); void host.offsetWidth; host.classList.add('show');
+        clearTimeout(celebrateQwirkle._t);
+        celebrateQwirkle._t = setTimeout(() => { host.classList.remove('show'); host.innerHTML = ''; }, 1950);
+    }
+
+    // =======================================================
+    // Overlays: Bottom-Sheets mit Android-Zurück-Geste
+    // =======================================================
+    const overlays = [];
+    let histDepth = 0, ignorePops = 0, syncTimer = null;
+    const canHistory = (() => { try { return typeof history.pushState === 'function'; } catch (e) { return false; } })();
+
+    function openSheet({ title = '', body = '', cls = '', onClose = null, dismissible = true } = {}) {
+        $('toast-host').innerHTML = '';
+        hideSlipNote();
+        const ov = document.createElement('div');
+        ov.className = `overlay ${cls}`;
+        ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" tabindex="-1"${title ? ` aria-label="${esc(stripTags(title))}"` : ''}>
+            <div class="sheet-grip" aria-hidden="true"></div>
+            ${title ? `<div class="sheet-head"><h2>${title}</h2><button class="sheet-x" data-close aria-label="Schließen">${ICON.x}</button></div>` : ''}
+            <div class="sheet-body">${body}</div></div>`;
+        document.body.appendChild(ov);
+        const rec = { el: ov, onClose, dismissible, prevFocus: document.activeElement };
+        overlays.push(rec);
+        ov.addEventListener('click', e => {
+            if (e.target === ov && dismissible) { closeTopOverlay(); return; }
+            if (e.target.closest('[data-close]')) closeTopOverlay();
+        });
+        requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('open')));
+        if (canHistory && histDepth < overlays.length) {
+            try { history.pushState({ qwOverlay: overlays.length }, ''); histDepth++; } catch (e) { /* ohne Verlauf weiter */ }
+        }
+        try { ov.querySelector('.sheet').focus({ preventScroll: true }); } catch (e) { /* egal */ }
+        return ov;
+    }
+    function hideOverlayRec(rec) {
+        rec.el.classList.remove('open');
+        setTimeout(() => rec.el.remove(), 240);
+        if (rec.onClose) { try { rec.onClose(); } catch (e) { /* egal */ } }
+        const pf = rec.prevFocus;
+        if (pf && pf.focus && !overlays.length && pf.tagName !== 'INPUT') { try { pf.focus({ preventScroll: true }); } catch (e) { /* egal */ } }
+    }
+    function closeTopOverlay() {
+        const rec = overlays.pop();
+        if (!rec) return;
+        hideOverlayRec(rec);
+        scheduleHistorySync();
+    }
+    function closeAllOverlays() {
+        while (overlays.length) hideOverlayRec(overlays.pop());
+        scheduleHistorySync();
+    }
+    // Verlaufseinträge erst im nächsten Tick abbauen – öffnet direkt danach ein neues Sheet, wird der Eintrag weiterverwendet
+    function scheduleHistorySync() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+            if (!canHistory) return;
+            const extra = histDepth - overlays.length;
+            if (extra > 0) { histDepth -= extra; ignorePops++; try { history.go(-extra); } catch (e) { ignorePops--; } }
+        }, 0);
+    }
+    window.addEventListener('popstate', () => {
+        if (ignorePops > 0) { ignorePops--; return; }
+        if (histDepth > 0) histDepth--;
+        while (overlays.length > histDepth) hideOverlayRec(overlays.pop());
+    });
+
+    function confirmDialog({ title, text = '', ok = 'OK', okClass = 'danger', cancel = 'Abbrechen', onOk }) {
+        const ov = openSheet({ title, body: `${text ? `<p class="sheet-text">${text}</p>` : ''}<div class="btn-col"><button class="btn ${okClass}" data-ok>${ok}</button><button class="btn ghost" data-close>${cancel}</button></div>` });
+        ov.querySelector('[data-ok]').addEventListener('click', () => { closeTopOverlay(); if (onOk) onOk(); }, { once: true });
+        return ov;
+    }
+    // Toasts liegen unten über dem Steinhalter bzw. Startknopf – nie über der Rangliste
+    function positionToastHost() {
+        const host = $('toast-host');
+        host.style.right = '';
+        if (overlays.length) { host.classList.add('at-top'); host.style.bottom = ''; return; }
+        host.classList.remove('at-top');
+        let bottom = 16;
+        if (gameState.currentView === 'scoreboard' && currentGame()) {
+            const r = $('rack').getBoundingClientRect();
+            if (r.left > 40) host.style.right = (window.innerWidth - r.left) + 'px';
+            else bottom = Math.max(16, window.innerHeight - r.top + 10);
+        } else {
+            const f = document.querySelector('#setup-view .setup-footer');
+            if (f) bottom = Math.max(16, window.innerHeight - f.getBoundingClientRect().top + 8);
+        }
+        host.style.bottom = bottom + 'px';
+    }
+    function toast(msg, { action = '', onAction = null, ms = 3200 } = {}) {
+        const host = $('toast-host');
+        host.innerHTML = '';
+        positionToastHost();
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.setAttribute('role', 'status');
+        el.innerHTML = `<span>${msg}</span>${action ? `<button type="button">${esc(action)}</button>` : ''}`;
+        host.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        if (action && onAction) el.querySelector('button').addEventListener('click', () => { el.remove(); onAction(); }, { once: true });
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 250); }, ms);
+    }
+
+    // =======================================================
+    // Menü
+    // =======================================================
+    function openMenu() {
+        const g = currentGame();
+        const fin = isFinished(g);
+        openSheet({
+            title: 'Menü',
+            cls: 'menu-sheet',
+            body: `<div class="menu">
+                <button class="menu-item" data-action="share-image">${ICON.image}<span>Ergebnis als Bild teilen</span></button>
+                <button class="menu-item" data-action="open-stats">${ICON.stats}<span>Statistik und Auszeichnungen</span></button>
+                <button class="menu-item" data-action="open-rules">${ICON.help}<span>Regeln und Bedienung</span></button>
+                <button class="menu-item" data-action="edit-players">${ICON.users}<span>Spieler bearbeiten</span></button>
+                <button class="menu-item" data-action="end-game">${ICON.flag}<span>${fin ? 'Ergebnis ansehen' : 'Spiel beenden'}</span></button>
+                <button class="menu-item" data-action="new-game">${ICON.restart}<span>Neues Spiel mit denselben Spielern</span></button>
+                <button class="menu-item" data-action="open-history">${ICON.clock}<span>Verlauf gespeicherter Spiele</span></button>
+                <button class="menu-item" data-action="open-settings">${ICON.sliders}<span>Einstellungen</span></button>
+                <button class="menu-item danger" data-action="hard-reset">${ICON.x}<span>Spiel komplett zurücksetzen</span></button>
+            </div>`
+        });
+    }
+
+    // =======================================================
+    // Stats Modal (aktuelles Spiel)
+    // =======================================================
+    function computeAwards(g, st) {
+        const A = [];
+        const all = st.list;
+        let best = null;
+        g.turns.forEach(t => { if (!t.swap && (!best || t.pts > best.pts)) best = t; });
+        if (best && best.pts > 0) {
+            const p = playerById(g, best.pid);
+            if (p) A.push({ icon: ICON.fire, color: '#F7871E', title: 'Bester Zug', who: [p], text: `${best.pts} Punkte in Runde ${turnsOf(g, best.pid).indexOf(best) + 1}` });
+        }
+        const qMax = Math.max(0, ...all.map(x => x.q));
+        if (qMax > 0) A.push({ icon: shapeSVG(STAR, 'var(--gold)', 'mini-shape'), title: 'Qwirkle-König', who: all.filter(x => x.q === qMax).map(x => x.p), text: plural(qMax, 'Qwirkle', 'Qwirkles') });
+        const elig = all.filter(x => x.count >= 2);
+        if (elig.length >= 2) {
+            const m = Math.max(...elig.map(x => x.avg));
+            A.push({ icon: ICON.stats, color: '#2DB24A', title: 'Bester Schnitt', who: elig.filter(x => x.avg === m).map(x => x.p), text: `Ø ${fmt1(m)} Punkte pro Zug` });
+        }
+        const sMax = Math.max(0, ...all.map(x => x.swaps));
+        if (sMax > 0) A.push({ icon: ICON.swap, color: '#D9D5CD', title: 'Tausch-Profi', who: all.filter(x => x.swaps === sMax).map(x => x.p), text: `${sMax}× getauscht` });
+        if (settings.timer) {
+            const timed = all.filter(x => x.timedCount >= 3);
+            if (timed.length >= 2) {
+                const fast = timed.reduce((a, b) => (b.avgDur < a.avgDur ? b : a));
+                const slow = timed.reduce((a, b) => (b.avgDur > a.avgDur ? b : a));
+                A.push({ icon: ICON.bolt, color: '#F9CF19', title: 'Blitz', who: [fast.p], text: `Ø ${fmtClock(fast.avgDur)} Bedenkzeit` });
+                if (slow !== fast) A.push({ icon: ICON.hourglass, color: '#8DB8F0', title: 'Grübler', who: [slow.p], text: `Ø ${fmtClock(slow.avgDur)} Bedenkzeit` });
+            }
+        }
+        const la = leadAnalysis(g);
+        if (la.changes > 0) A.push({ icon: ICON.crown, color: '#F9CF19', title: 'Führungswechsel', who: null, text: `Die Spitze hat ${la.changes}× gewechselt` });
+        if (la.comeback && la.comeback.gap >= 10) A.push({ icon: ICON.trend, color: '#5AA6F0', title: 'Aufholjagd', who: [la.comeback.p], text: `lag schon ${la.comeback.gap} Punkte zurück` });
+        return A;
+    }
+    function awardHTML(a) {
+        const who = a.who && a.who.length ? a.who.map(p => `${tileHTML(p.av, 18)}${esc(p.name)}`).join(', ') + ': ' : '';
+        return `<div class="award"><span class="award-ic" aria-hidden="true" style="color:${a.color || 'var(--on-tile)'}">${a.icon}</span><div class="award-text"><b>${a.title}</b><span class="award-line">${who}${a.text}</span></div></div>`;
+    }
+    function progressSeries(players) {
+        // players: [{ name, av, pts: [...] }]
+        return players.map(p => { let c = 0; const v = [0]; p.pts.forEach(x => { c += x; v.push(c); }); return { name: p.name, av: p.av, values: v }; });
+    }
+    function niceStep(x) {
+        const p = Math.pow(10, Math.floor(Math.log10(Math.max(x, 1))));
+        const f = x / p;
+        return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+    }
+    // Spielverlauf als SVG: eine Linie je Spieler, Formen + Namen als Endmarken (Farbe nie allein)
+    function chartSVG(series) {
+        const rounds = Math.max(...series.map(s => s.values.length - 1));
+        if (rounds < 2) return null;
+        const w = 340, h = 200, L = 30, R = 92, T = 12, B = 24, pw = w - L - R, ph = h - T - B;
+        const maxV = Math.max(10, ...series.flatMap(s => s.values));
+        const step = niceStep(maxV / 4), yMax = Math.ceil(maxV / step) * step;
+        const X = r => L + (r / rounds) * pw, Y = v => T + ph - (v / yMax) * ph;
+        let s = `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Spielverlauf: Punkte nach jeder Runde">`;
+        for (let v = 0; v <= yMax; v += step) s += `<line class="grid" x1="${L}" x2="${w - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${L - 5}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`;
+        const xt = rounds <= 10 ? 1 : Math.ceil(rounds / 8);
+        for (let r = 0; r <= rounds; r += xt) s += `<text x="${X(r).toFixed(1)}" y="${h - 7}" text-anchor="middle">${r}</text>`;
+        series.forEach(se => {
+            const pts = se.values.map((v, r) => `${X(r).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+            s += `<polyline points="${pts}" fill="none" stroke="${colorOf(se.av)}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+        });
+        const ends = series.map(se => { const lr = se.values.length - 1; return { se, x: X(lr), y: Y(se.values[lr]), v: se.values[lr] }; }).sort((a, b) => a.y - b.y);
+        let prev = -Infinity;
+        ends.forEach(e => { e.ly = Math.max(e.y, prev + 14); prev = e.ly; });
+        const over = ends.length ? ends[ends.length - 1].ly - (T + ph) : 0;
+        if (over > 0) ends.forEach(e => { e.ly -= over; });
+        ends.forEach(e => {
+            s += `<line x1="${(e.x + 7).toFixed(1)}" y1="${e.y.toFixed(1)}" x2="${w - R + 3}" y2="${e.ly.toFixed(1)}" stroke="rgba(255,255,255,.25)" stroke-width="1"/>`;
+            s += `<svg x="${(e.x - 7).toFixed(1)}" y="${(e.y - 7).toFixed(1)}" width="14" height="14" viewBox="0 0 100 100" overflow="visible"><path d="${SHAPES[e.se.av.s].d}" fill="${colorOf(e.se.av)}" stroke="#18171B" stroke-width="12"/></svg>`;
+            s += `<text class="elabel" x="${w - R + 6}" y="${(e.ly + 3.5).toFixed(1)}">${esc(trunc(e.se.name, 9))} ${e.v}</text>`;
+        });
+        s += `<line class="xhair" x1="0" x2="0" y1="${T}" y2="${T + ph}"/></svg>`;
+        return { svg: s, geom: { w, L, pw, rounds } };
+    }
+    function attachChartTooltip(box, series, geom) {
+        const svg = box.querySelector('svg.chart'), tip = box.querySelector('.chart-tip'), line = svg.querySelector('.xhair');
+        const show = clientX => {
+            const rect = svg.getBoundingClientRect();
+            const sx = (clientX - rect.left) / rect.width * geom.w;
+            const r = Math.max(0, Math.min(geom.rounds, Math.round((sx - geom.L) / geom.pw * geom.rounds)));
+            const x = geom.L + r / geom.rounds * geom.pw;
+            line.setAttribute('x1', x); line.setAttribute('x2', x); line.style.opacity = 1;
+            const rows = series.map(s => ({ s, v: s.values[Math.min(r, s.values.length - 1)] })).sort((a, b) => b.v - a.v);
+            tip.innerHTML = `<b>${r === 0 ? 'Start' : 'nach Runde ' + r}</b>` + rows.map(o => `<span>${tileHTML(o.s.av, 16)}${esc(trunc(o.s.name, 12))}<em>${o.v}</em></span>`).join('');
+            tip.style.opacity = 1;
+            const px = x / geom.w * rect.width;
+            const left = px + 12 + tip.offsetWidth > rect.width ? px - tip.offsetWidth - 12 : px + 12;
+            tip.style.left = Math.max(4, left) + 'px';
+        };
+        const hide = () => { line.style.opacity = 0; tip.style.opacity = 0; };
+        svg.addEventListener('pointerdown', e => show(e.clientX));
+        svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e.clientX); });
+        svg.addEventListener('pointerleave', hide);
+        svg.addEventListener('pointercancel', hide);
+    }
+    function showStatsModal() {
+        const g = currentGame();
+        if (!g || !g.turns.length) {
+            openSheet({ title: 'Statistik', body: '<p class="sheet-text">Noch keine Züge eingetragen. Nach dem ersten Zug gibt es hier Rangliste, Auszeichnungen und den Spielverlauf.</p>' });
+            return;
+        }
+        const st = standings(g);
+        const awards = computeAwards(g, st);
+        const series = progressSeries(g.players.map(p => ({ name: p.name, av: p.av, pts: turnsOf(g, p.id).map(t => t.pts) })));
+        const chart = chartSVG(series);
+        const showTime = settings.timer;
+        const ov = openSheet({
+            title: isFinished(g) ? 'Statistik zum Endstand' : 'Statistik',
+            body: `
+                <h3>Rangliste</h3>
+                <div class="rank-list">${st.sorted.map(x => `<div class="rank-row">${rankBadge(x.rank, Math.max(1, x.total))}${tileHTML(x.p.av, 28)}<b>${esc(x.p.name)}</b><span class="pts">${x.total}</span></div>`).join('')}</div>
+                ${awards.length ? `<h3>Auszeichnungen</h3><div class="awards">${awards.map(awardHTML).join('')}</div>` : ''}
+                ${chart ? `<h3>Spielverlauf</h3><div class="chart-box">${chart.svg}<div class="chart-tip" aria-hidden="true"></div></div><p class="chart-note">Antippen zeigt den Stand nach jeder Runde.</p>` : ''}
+                <h3>Alle Werte</h3>
+                <div class="table-scroll"><table class="stat-table">
+                    <thead><tr><th>Spieler</th><th>Pkt</th><th>Ø</th><th>Best</th><th aria-label="Qwirkles">${shapeSVG(STAR, '#C99700', 'mini-shape')}</th><th>Tausch</th>${showTime ? '<th>Zeit</th>' : ''}</tr></thead>
+                    <tbody>${st.list.map(x => `<tr><td>${tileHTML(x.p.av, 18)}${esc(trunc(x.p.name, 12))}</td><td>${x.total}</td><td>${fmt1(x.avg)}</td><td>${x.best}</td><td>${x.q}</td><td>${x.swaps}</td>${showTime ? `<td>${x.timedCount ? fmtClock(x.avgDur) : '–'}</td>` : ''}</tr>`).join('')}</tbody>
+                </table></div>`
+        });
+        if (chart) attachChartTooltip(ov.querySelector('.chart-box'), series, chart.geom);
+    }
+
+    // =======================================================
+    // Ergebnis-Modal (Spielende)
+    // =======================================================
+    function showResultsModal() {
+        const g = currentGame();
+        if (!g) return;
+        const st = standings(g);
+        const fin = isFinished(g);
+        const top = st.sorted[0];
+        const winners = st.sorted.filter(x => x.total === top.total);
+        const order = st.sorted.length >= 3 ? [1, 0, 2] : st.sorted.length === 2 ? [1, 0] : [0];
+        const podium = order.map(i => st.sorted[i]).filter(Boolean).map(x => `
+            <div class="pod p${Math.min(3, x.rank)}">${tileHTML(x.p.av, 46)}<b>${esc(x.p.name)}</b><span class="pts">${x.total}</span><div class="pod-block">${x.rank}</div></div>`).join('');
+        const rest = st.sorted.slice(3);
+        let best = null;
+        g.turns.forEach(t => { if (!t.swap && (!best || t.pts > best.pts)) best = t; });
+        const totalQ = st.list.reduce((s, x) => s + x.q, 0);
+        const ender = g.turns.find(t => t.end);
+        const ov = openSheet({
+            title: fin ? (winners.length > 1 ? 'Gleichstand an der Spitze' : `${esc(top.p.name)} gewinnt`) : 'Zwischenstand',
+            body: `
+                <div class="podium">${podium}</div>
+                ${rest.length ? `<div class="rank-list">${rest.map(x => `<div class="rank-row">${rankBadge(x.rank, 1)}${tileHTML(x.p.av, 26)}<b>${esc(x.p.name)}</b><span class="pts">${x.total}</span></div>`).join('')}</div>` : ''}
+                <div class="facts">
+                    <div><span>Dauer</span><span>${fmtMinutes((g.endedAt || Date.now()) - g.startedAt)}, ${plural(Math.max(...st.list.map(x => x.count), 0), 'Runde', 'Runden')}</span></div>
+                    ${best ? `<div><span>Bester Zug</span><span>${esc(playerById(g, best.pid).name)}, ${best.pts} Punkte</span></div>` : ''}
+                    <div><span>Qwirkles</span><span>${totalQ}</span></div>
+                    ${ender ? `<div><span>Ende-Bonus</span><span>${esc(playerById(g, ender.pid).name)}, +6</span></div>` : ''}
+                </div>
+                ${g.saved ? `<div class="saved-note">${ICON.check}Ergebnis ist im Verlauf gespeichert</div>` : ''}
+                <div class="btn-col">
+                    ${g.saved
+                        ? `<button class="btn primary" data-r="new">${ICON.restart}Neues Spiel, gleiche Spieler</button>
+                           <button class="btn ghost" data-r="setup">${ICON.users}Spieler ändern</button>`
+                        : `<button class="btn primary" data-r="save-new">${ICON.save}Speichern und neues Spiel</button>
+                           <button class="btn ghost" data-r="save-setup">${ICON.users}Speichern und Spieler ändern</button>`}
+                    <button class="btn ghost" data-r="share">${ICON.image}Ergebnis-Bild teilen</button>
+                    ${fin ? `<button class="btn ghost" data-r="reopen">${ICON.undo}Weiterspielen (letzten Schritt zurücknehmen)</button>` : ''}
+                </div>`
+        });
+        ov.addEventListener('click', e => {
+            const b = e.target.closest('[data-r]');
+            if (!b) return;
+            const a = b.dataset.r;
+            if (a === 'share') { exportScoreboard(); return; }
+            if (a === 'save-new' || a === 'save-setup') saveResult(g);
+            closeTopOverlay();
+            if (a === 'save-new' || a === 'new') newGameFlow(clone(g.players));
+            else if (a === 'save-setup' || a === 'setup') editPlayers();
+            else if (a === 'reopen') reopenGame();
+        });
+    }
+
+    // =======================================================
+    // Regeln
+    // =======================================================
+    function showRulesModal() {
+        const row = (tiles, label) => `<div class="rule-example">${tiles.map(t => tileHTML(t, 30)).join('')}<strong>${label}</strong></div>`;
+        openSheet({
+            title: 'Regeln und Bedienung',
+            body: `<div class="rules">
+                <h3>Ziel</h3>
+                <p>Reihen bilden, in denen alle Steine dieselbe Farbe oder dieselbe Form haben – jeden Stein höchstens einmal pro Reihe.</p>
+                <h3>Start</h3>
+                <p>Jeder zieht 6 Steine. Wer die meisten Steine mit gemeinsamer Farbe oder Form hat, legt sie als erste Reihe aus und beginnt. Bei Gleichstand beginnt der jüngste Spieler, danach geht es im Uhrzeigersinn weiter.</p>
+                <h3>Dein Zug: eins von beidem</h3>
+                <ul>
+                    <li><b>Anlegen:</b> einen oder mehrere Steine in dieselbe Reihe, alle mit gemeinsamer Farbe oder Form. Danach wieder auf 6 Steine nachziehen.</li>
+                    <li><b>Tauschen:</b> 1 bis 6 Steine zurück in den Beutel und neue ziehen. Dafür gibt es keine Punkte. Wer nicht anlegen kann, muss tauschen.</li>
+                </ul>
+                <h3>Punkte</h3>
+                <ul>
+                    <li>Jede Reihe, die du bildest oder verlängerst, bringt 1 Punkt pro Stein – auch für die Steine, die schon lagen.</li>
+                    <li>Ein Stein, der in zwei Reihen liegt, zählt in beiden.</li>
+                    <li>Eine Reihe hat höchstens 6 Steine. Sechs Steine sind ein <b>Qwirkle</b>: 6 Punkte plus 6 Sonderpunkte, also 12.</li>
+                </ul>
+                ${row([{ c: 0, s: 0 }, { c: 0, s: 2 }, { c: 0, s: 3 }], 'Reihe mit 3 Steinen: 3 Punkte')}
+                ${row([0, 1, 2, 3, 4, 5].map(c => ({ c, s: 0 })), 'Qwirkle: 12 Punkte')}
+                <h3>Spielende</h3>
+                <p>Ist der Beutel leer, wird ohne Nachziehen weitergespielt. Wer als Erster seinen letzten Stein anlegt, bekommt 6 Bonuspunkte, und das Spiel endet sofort. Die meisten Punkte gewinnen.</p>
+                <h3>So bedienst du die App</h3>
+                <ul>
+                    <li>Punkte eintippen und <b>Eintragen</b> – danach ist automatisch der Nächste dran.</li>
+                    <li><b>Qwirkle</b> addiert 12. Die übrigen Punkte einfach dazutippen, zum Beispiel Qwirkle und 3 ergibt 15.</li>
+                    <li><b>Ende</b> addiert die 6 Bonuspunkte und beendet das Spiel.</li>
+                    <li><b>Tausch</b> trägt 0 Punkte ein und gibt weiter.</li>
+                    <li>Der <b>Linien-Rechner</b> (Rechner-Symbol links im Eingabefeld) zählt die Reihen eines Zugs für euch zusammen.</li>
+                    <li>Tippen auf einen Spieler macht ihn zum aktiven Spieler, etwa wenn ein Zug vergessen wurde.</li>
+                    <li><b>Rückgängig</b> holt den letzten Zug samt Wert zurück ins Eingabefeld. Gedrückt halten auf der Löschtaste leert die Eingabe.</li>
+                    <li>In der Tabelle lässt sich jeder Wert antippen und korrigieren.</li>
+                    <li>Kommt niemand mehr weiter: Menü, dann Spiel beenden (ohne Bonus).</li>
+                </ul>
+                <p class="source">Quelle der Regeln: Spielanleitung Qwirkle, Schmidt Spiele (Art.-Nr. 49014).</p>
+            </div>`
+        });
+    }
+
+    // =======================================================
+    // Verlauf gespeicherter Spiele & Spieler-Historie
+    // =======================================================
+    function showGameHistoryModal() {
+        const body = !gameHistory.length
+            ? '<p class="sheet-text">Noch keine gespeicherten Spiele. Am Spielende auf „Speichern“ tippen – dann erscheint die Partie hier, und die Spielerstatistik füllt sich.</p>'
+            : gameHistory.map(rec => {
+                const ps = [...rec.players].sort((a, b) => b.total - a.total);
+                const rounds = Math.max(0, ...rec.players.map(p => (p.t || []).length));
+                return `<div class="hist-item">
+                    <div class="hist-head"><b>${fmtDate(rec.startedAt)}</b><small>${fmtMinutes(rec.endedAt - rec.startedAt)}, ${plural(rounds, 'Runde', 'Runden')}</small></div>
+                    <ol class="hist-rank">${ps.map(p => `<li>${rankBadge(p.rank || 1, 1)}${tileHTML(p.av, 22)}<span>${esc(p.name)}${p.q ? ` <span class="muted small">(${plural(p.q, 'Qwirkle', 'Qwirkles')})</span>` : ''}</span><em>${p.total}</em></li>`).join('')}</ol>
+                    <div class="hist-actions"><button class="btn ghost" data-hshare="${esc(rec.id)}">${ICON.image}Bild</button><button class="btn danger-text" data-hdel="${esc(rec.id)}">${ICON.trash}Löschen</button></div>
+                </div>`;
+            }).join('');
+        const ov = openSheet({ title: `Verlauf${gameHistory.length ? ` (${gameHistory.length})` : ''}`, body });
+        ov.addEventListener('click', e => {
+            const sh = e.target.closest('[data-hshare]');
+            if (sh) { const rec = gameHistory.find(r => r.id === sh.dataset.hshare); if (rec) exportScoreboard(rec); return; }
+            const del = e.target.closest('[data-hdel]');
+            if (del) {
+                confirmDialog({
+                    title: 'Spiel aus dem Verlauf löschen?', text: 'Die Spielerstatistik wird neu berechnet.', ok: 'Löschen',
+                    onOk: () => {
+                        gameHistory = gameHistory.filter(r => r.id !== del.dataset.hdel);
+                        const g = currentGame();
+                        if (g && g.id === del.dataset.hdel) { g.saved = false; saveGameState(); }
+                        saveHistory();
+                        closeTopOverlay();
+                        showGameHistoryModal();
+                        if (gameState.currentView === 'setup') renderView();
+                    }
+                });
+            }
+        });
+    }
+    // Historie eines gespeicherten Spielers (wie in der Flip-7-App)
+    function showHistoryModal(name) {
+        const sp = savedPlayers.find(p => p.name === name);
+        const cs = careerStats(name);
+        const recent = cs.recent.map(({ rec, p }) => `<li>${rankBadge(p.rank || 1, 1)}<span></span><span>${fmtDate(rec.startedAt)}, Platz ${p.rank || '?'} von ${rec.players.length}</span><em>${p.total}</em></li>`).join('');
+        openSheet({
+            title: `Historie: ${esc(name)}`,
+            body: `
+                <div class="player-head">${sp ? tileHTML(sp.av, 44) : ''}<b>${esc(name)}</b></div>
+                ${cs.games ? `
+                <div class="figs">
+                    <div class="fig"><b>${cs.games}</b><span>gespielte Spiele</span></div>
+                    <div class="fig"><b>${cs.wins}</b><span>Siege (${Math.round(cs.winRate * 100)} %)</span></div>
+                    <div class="fig"><b>${fmt1(cs.avg)}</b><span>Ø Punkte pro Spiel</span></div>
+                    <div class="fig"><b>${cs.bestGame}</b><span>bestes Spiel</span></div>
+                    <div class="fig"><b>${cs.bestTurn}</b><span>bester Einzelzug</span></div>
+                    <div class="fig"><b>${cs.q}</b><span>Qwirkles gesamt (Ø ${fmt1(cs.q / cs.games)} pro Spiel)</span></div>
+                </div>
+                <h3>Letzte Spiele</h3>
+                <ol class="hist-rank">${recent}</ol>` : '<p class="sheet-text">Noch keine gespeicherte Partie. Am Spielende das Ergebnis speichern, dann füllt sich die Historie.</p>'}`
+        });
+    }
+
+    // =======================================================
+    // Einstellungen, Theme, Backup
+    // =======================================================
+    function applyTheme() {
+        document.documentElement.dataset.theme = settings.theme;
+        const dark = settings.theme === 'dark' || (settings.theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#3A2A1F' : '#E4C9A1');
+    }
+    function openSettings() {
+        const sw = (key, label, hint = '', disabled = false) => `<label class="switch-row"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span><input type="checkbox" data-setting="${key}" ${settings[key] ? 'checked' : ''} ${disabled ? 'disabled' : ''}><i class="switch" aria-hidden="true"></i></label>`;
+        const wl = 'wakeLock' in navigator;
+        const th = (val, label) => `<label><input type="radio" name="theme" value="${val}" ${settings.theme === val ? 'checked' : ''}><span>${label}</span></label>`;
+        const ov = openSheet({
+            title: 'Einstellungen',
+            body: `
+                <h3>Tisch</h3>
+                <div class="seg" role="radiogroup" aria-label="Darstellung">${th('auto', 'Automatisch')}${th('light', 'Buche')}${th('dark', 'Nussbaum')}</div>
+                <p class="sheet-text small" style="margin-top:8px">Buche ist der helle Tisch, Nussbaum der dunkle. Automatisch folgt dem Dunkelmodus des Handys.</p>
+                <h3>Während des Spiels</h3>
+                ${sw('wakeLock', 'Bildschirm anlassen', wl ? 'Das Display geht während des Spiels nicht aus.' : 'Dieser Browser unterstützt das leider nicht.', !wl)}
+                ${sw('timer', 'Bedenkzeit anzeigen', 'Läuft pro Zug mit und ist Grundlage für „Blitz“ und „Grübler“.')}
+                ${sw('vibrate', 'Vibration beim Tippen')}
+                ${sw('anim', 'Qwirkle-Animation')}
+                ${sw('sound', 'Qwirkle-Sound')}
+                <h3>Daten</h3>
+                <p class="sheet-text small">Alles bleibt lokal in diesem Browser auf diesem Gerät. Die App lädt nichts aus dem Internet und sendet nichts. Ein Backup sichert Spieler, Verlauf und das laufende Spiel als JSON-Datei.</p>
+                <div class="btn-col">
+                    <button class="btn ghost" data-s="export">${ICON.download}Backup exportieren</button>
+                    <button class="btn ghost" data-s="import">${ICON.upload}Backup importieren</button>
+                    <button class="btn danger-text" data-s="clear-history">${ICON.trash}Verlauf löschen (${gameHistory.length})</button>
+                    <button class="btn danger-text" data-s="wipe">${ICON.trash}Alle Daten löschen</button>
+                </div>
+                <p class="source">Qwirkle Live Score ${APP_VERSION}</p>`
+        });
+        ov.addEventListener('change', e => {
+            const t = e.target;
+            if (t.name === 'theme') { settings.theme = t.value; saveSettings(); applyTheme(); return; }
+            if (t.dataset.setting) {
+                settings[t.dataset.setting] = t.checked;
+                saveSettings();
+                if (t.dataset.setting === 'wakeLock') updateWakeLock();
+                if (t.dataset.setting === 'timer') updateTimer();
+                if (t.dataset.setting === 'vibrate' && t.checked) buzz('commit');
+            }
+        });
+        ov.addEventListener('click', e => {
+            const b = e.target.closest('[data-s]');
+            if (!b) return;
+            const a = b.dataset.s;
+            if (a === 'export') exportBackup();
+            if (a === 'import') $('import-file').click();
+            if (a === 'clear-history') {
+                if (!gameHistory.length) { toast('Der Verlauf ist schon leer.'); return; }
+                confirmDialog({
+                    title: 'Verlauf löschen?', text: `Löscht ${plural(gameHistory.length, 'gespeichertes Spiel', 'gespeicherte Spiele')} und damit die Spielerstatistik. Gespeicherte Spieler bleiben.`, ok: 'Verlauf löschen',
+                    onOk: () => {
+                        gameHistory = []; saveHistory();
+                        const g = currentGame(); if (g) { g.saved = false; saveGameState(); }
+                        closeAllOverlays(); renderView(); toast('Verlauf gelöscht.');
+                    }
+                });
+            }
+            if (a === 'wipe') deleteAllData();
+        });
+    }
+    function downloadBlob(blob, fileName) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    function exportBackup() {
+        const data = { app: APP_ID, version: APP_VERSION, exportedAt: new Date().toISOString(), settings, savedPlayers, history: gameHistory, gameState };
+        downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `Qwirkle_Backup_${stamp()}.json`);
+        toast('Backup erstellt.');
+    }
+    function importBackup(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+            let data;
+            try { data = JSON.parse(reader.result); } catch (e) { toast('Die Datei ist kein gültiges Backup.'); return; }
+            if (!data || data.app !== APP_ID) { toast('Die Datei ist kein Backup dieser App.'); return; }
+            const sp = sanitizePlayers(data.savedPlayers), hi = sanitizeHistory(data.history);
+            confirmDialog({
+                title: 'Backup einspielen?',
+                text: `Ersetzt auf diesem Gerät die gespeicherten Spieler (${sp.length}), den Verlauf (${plural(hi.length, 'Spiel', 'Spiele')}) und das laufende Spiel.`,
+                ok: 'Backup einspielen', okClass: 'primary',
+                onOk: () => {
+                    savedPlayers = sp; gameHistory = hi;
+                    if (data.settings && typeof data.settings === 'object') settings = Object.assign(settings, data.settings);
+                    storeSet(GAME_STATE_KEY, data.gameState || freshGameState());
+                    loadGameState();
+                    if (!gameState.draft.length) gameState.draft = defaultDraft();
+                    saveSavedPlayers(); saveHistory(); saveSettings(); saveGameState();
+                    entry.reset();
+                    closeAllOverlays(); applyTheme(); renderView();
+                    toast('Backup eingespielt.');
+                }
+            });
+        };
+        reader.readAsText(file);
+    }
+
+    // =======================================================
+    // Export Logik: Ergebnis-Bild (Canvas, ohne externe Bibliothek)
+    // =======================================================
+    function roundRectPath(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+    }
+    function drawShapeAt(c, si, x, y, size, color) {
+        c.save();
+        c.translate(x, y);
+        c.scale(size / 100, size / 100);
+        c.fillStyle = color;
+        c.fill(new Path2D(SHAPES[si].d));
+        c.restore();
+    }
+    function drawTile(c, x, y, s, av) {
+        c.save();
+        c.shadowColor = 'rgba(40,20,0,.35)'; c.shadowBlur = s * .14; c.shadowOffsetY = s * .06;
+        const g1 = c.createLinearGradient(x, y, x + s, y + s);
+        g1.addColorStop(0, '#3A3940'); g1.addColorStop(.42, '#1B1A1E'); g1.addColorStop(1, '#09090B');
+        roundRectPath(c, x, y, s, s, s * .22);
+        c.fillStyle = g1; c.fill();
+        c.restore();
+        if (!av) return;
+        c.save();
+        c.translate(x + s * .14, y + s * .14);
+        c.scale(s * .72 / 100, s * .72 / 100);
+        const path = new Path2D(SHAPES[av.s].d);
+        c.fillStyle = colorOf(av); c.fill(path);
+        const gl = c.createLinearGradient(0, 0, 0, 100);
+        gl.addColorStop(0, 'rgba(255,255,255,.38)'); gl.addColorStop(.52, 'rgba(255,255,255,0)');
+        c.fillStyle = gl; c.fill(path);
+        c.restore();
+    }
+    function drawSlab(c, x, y, w, h, r) {
+        c.save();
+        c.shadowColor = 'rgba(50,25,0,.28)'; c.shadowBlur = 22; c.shadowOffsetY = 8;
+        const g = c.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, '#2C2B31'); g.addColorStop(.52, '#18171B'); g.addColorStop(1, '#0F0E11');
+        roundRectPath(c, x, y, w, h, r);
+        c.fillStyle = g; c.fill();
+        c.restore();
+    }
+    function fitText(c, text, maxW) {
+        text = String(text);
+        if (c.measureText(text).width <= maxW) return text;
+        while (text.length > 1 && c.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+        return text + '…';
+    }
+    function drawResultCanvas(rec) {
+        const F = CANVAS_FONT;
+        const W = 1080, P = 56;
+        const players = [...rec.players].sort((a, b) => b.total - a.total);
+        const n = players.length;
+        const rounds = Math.max(0, ...rec.players.map(p => p.t.length));
+        const headH = 210, rowH = 116, rankH = n * rowH;
+        const chartH = rounds >= 2 ? 470 : 0;
+        const tRow = 50, tableH = rounds ? 100 + rounds * tRow + tRow + 18 : 0;
+        const footH = 100;
+        const H = P + headH + rankH + (chartH ? chartH + 34 : 0) + (tableH ? tableH + 34 : 0) + footH;
+        const cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        const c = cv.getContext('2d');
+
+        // Holztisch
+        c.fillStyle = '#E4C9A1'; c.fillRect(0, 0, W, H);
+        for (let x = 0; x < W; x += 23) {
+            c.fillStyle = `rgba(110,70,25,${(0.025 + 0.035 * Math.abs(Math.sin(x * 0.37))).toFixed(3)})`;
+            c.fillRect(x, 0, 1 + (x % 3), H);
+        }
+        let y = P;
+        // Kopf
+        drawTile(c, P, y, 64, { c: 0, s: 0 }); drawTile(c, P + 72, y, 64, { c: 2, s: 4 }); drawTile(c, P + 144, y, 64, { c: 4, s: 5 });
+        c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+        c.fillStyle = '#2A1F16'; c.font = `800 62px ${F}`; c.fillText('Qwirkle', P + 236, y + 52);
+        c.fillStyle = '#6E5843'; c.font = `600 30px ${F}`;
+        c.fillText(`${rec.finished ? 'Endstand' : 'Zwischenstand'} vom ${fmtDate(rec.startedAt)}`, P, y + 122);
+        c.fillText(`${fmtMinutes(rec.endedAt - rec.startedAt)}, ${plural(rounds, 'Runde', 'Runden')}`, P, y + 162);
+        y += headH;
+
+        // Rangliste als schwarze Leisten
+        const rankCol = ['#F9CF19', '#D5D8DC', '#D08A4E'];
+        players.forEach((p, i) => {
+            const top = y + i * rowH, h = rowH - 16, rk = p.rank || i + 1;
+            drawSlab(c, P, top, W - 2 * P, h, 22);
+            c.beginPath(); c.arc(P + 46, top + h / 2, 24, 0, Math.PI * 2);
+            c.fillStyle = rk <= 3 ? rankCol[rk - 1] : 'rgba(255,255,255,.14)'; c.fill();
+            c.fillStyle = rk <= 3 ? '#1A1300' : '#F5F3EE'; c.font = `800 26px ${F}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(String(rk), P + 46, top + h / 2 + 1);
+            drawTile(c, P + 86, top + (h - 64) / 2, 64, p.av);
+            c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+            c.fillStyle = '#F5F3EE'; c.font = `700 38px ${F}`;
+            c.fillText(fitText(c, p.name, 500), P + 172, top + 48);
+            const avg = p.t.length ? p.total / p.t.length : 0;
+            const bits = [`Ø ${fmt1(avg)} pro Zug`, `bester Zug ${p.best}`];
+            if (p.q) bits.unshift(plural(p.q, 'Qwirkle', 'Qwirkles'));
+            c.fillStyle = '#A9A59E'; c.font = `500 24px ${F}`;
+            c.fillText(fitText(c, bits.join('    '), 560), P + 172, top + 84);
+            c.textAlign = 'right'; c.fillStyle = '#F5F3EE'; c.font = `800 60px ${F}`;
+            c.fillText(String(p.total), W - P - 28, top + h / 2 + 21);
+        });
+        y += rankH;
+
+        if (chartH) { y += 34; drawChartCanvas(c, rec, P, y, W - 2 * P, chartH); y += chartH; }
+        if (tableH) { y += 34; drawTableCanvas(c, rec, P, y, W - 2 * P, tableH, tRow); y += tableH; }
+
+        c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        c.fillStyle = '#6E5843'; c.font = `600 24px ${F}`;
+        c.fillText('Qwirkle Live Score – Punkte zählen ohne Block', W / 2, H - 46);
+        return cv;
+    }
+    function drawChartCanvas(c, rec, x, y, w, h) {
+        const F = CANVAS_FONT;
+        drawSlab(c, x, y, w, h, 24);
+        c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+        c.fillStyle = '#F5F3EE'; c.font = `700 30px ${F}`;
+        c.fillText('Spielverlauf', x + 32, y + 54);
+        const L = x + 92, R = x + w - 236, T = y + 88, B = y + h - 58;
+        const series = rec.players.map(p => { let s = 0; const v = [0]; p.t.forEach(t => { s += t[0]; v.push(s); }); return { p, v }; });
+        const rounds = Math.max(...series.map(s => s.v.length - 1));
+        const maxV = Math.max(10, ...series.flatMap(s => s.v));
+        const step = niceStep(maxV / 4), yMax = Math.ceil(maxV / step) * step;
+        const X = r => L + (r / rounds) * (R - L), Y = v => B - (v / yMax) * (B - T);
+        c.strokeStyle = 'rgba(255,255,255,.09)'; c.lineWidth = 2;
+        c.fillStyle = '#A9A59E'; c.font = `500 22px ${F}`; c.textAlign = 'right'; c.textBaseline = 'middle';
+        for (let v = 0; v <= yMax; v += step) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(R, Y(v)); c.stroke(); c.fillText(String(v), L - 16, Y(v)); }
+        c.textAlign = 'center'; c.textBaseline = 'top';
+        const xt = rounds <= 12 ? 1 : Math.ceil(rounds / 10);
+        for (let r = 0; r <= rounds; r += xt) c.fillText(String(r), X(r), B + 16);
+        series.forEach(s => {
+            c.beginPath();
+            s.v.forEach((v, r) => { if (r) c.lineTo(X(r), Y(v)); else c.moveTo(X(r), Y(v)); });
+            c.strokeStyle = colorOf(s.p.av); c.lineWidth = 6; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
+        });
+        const ends = series.map(s => ({ s, x: X(s.v.length - 1), y: Y(s.v[s.v.length - 1]), val: s.v[s.v.length - 1] })).sort((a, b) => a.y - b.y);
+        let prev = -Infinity;
+        ends.forEach(e => { e.ly = Math.max(e.y, prev + 42); prev = e.ly; });
+        const over = ends.length ? ends[ends.length - 1].ly - B : 0;
+        if (over > 0) ends.forEach(e => { e.ly -= over; });
+        ends.forEach(e => {
+            c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2;
+            c.beginPath(); c.moveTo(e.x + 20, e.y); c.lineTo(R + 20, e.ly); c.stroke();
+            drawTile(c, e.x - 18, e.y - 18, 36, e.s.p.av);
+            c.fillStyle = '#F5F3EE'; c.font = `700 24px ${F}`; c.textAlign = 'left'; c.textBaseline = 'middle';
+            c.fillText(fitText(c, `${e.s.p.name} ${e.val}`, x + w - (R + 26) - 20), R + 26, e.ly);
+        });
+    }
+    function drawTableCanvas(c, rec, x, y, w, h, rowH) {
+        const F = CANVAS_FONT;
+        c.save();
+        c.shadowColor = 'rgba(60,30,0,.22)'; c.shadowBlur = 24; c.shadowOffsetY = 8;
+        roundRectPath(c, x, y, w, h, 10); c.fillStyle = '#FCFCF9'; c.fill();
+        c.restore();
+        const ps = rec.players, n = ps.length;
+        const rounds = Math.max(...ps.map(p => p.t.length));
+        const c0 = 110, cw = (w - c0) / n, headH = 100;
+        c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        c.fillStyle = '#8A93A6'; c.font = `700 20px ${F}`; c.fillText('Runde', x + c0 / 2, y + 84);
+        ps.forEach((p, i) => {
+            const cx = x + c0 + cw * i + cw / 2;
+            drawTile(c, cx - 20, y + 16, 40, p.av);
+            c.fillStyle = '#1D1B19'; c.font = `700 22px ${F}`;
+            c.fillText(fitText(c, p.name, cw - 14), cx, y + 84);
+        });
+        let ry = y + headH;
+        c.strokeStyle = '#D7E2EE'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(x + 10, ry); c.lineTo(x + w - 10, ry); c.stroke();
+        for (let r = 0; r < rounds; r++) {
+            const mid = ry + rowH / 2;
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillStyle = '#8A93A6'; c.font = `700 22px ${F}`; c.fillText(String(r + 1), x + c0 / 2, mid);
+            ps.forEach((p, i) => {
+                const t = p.t[r];
+                if (!t) return;
+                const cx = x + c0 + cw * i + cw / 2;
+                if (t[2]) { c.fillStyle = '#9AA1AE'; c.font = `600 22px ${F}`; c.textAlign = 'center'; c.fillText('Tausch', cx, mid); return; }
+                c.fillStyle = '#1E2F6B'; c.font = `700 26px ${F}`; c.textAlign = 'center';
+                const txt = String(t[0]);
+                c.fillText(txt, cx, mid);
+                const tw = c.measureText(txt).width;
+                if (t[1]) drawShapeAt(c, STAR, cx + tw / 2 + 4, mid - 20, 18, '#D9A400');
+                if (t[3]) { c.fillStyle = '#1E7A35'; c.font = `800 16px ${F}`; c.textAlign = 'left'; c.fillText('+6', cx + tw / 2 + (t[1] ? 26 : 5), mid - 11); }
+            });
+            ry += rowH;
+            c.strokeStyle = '#D7E2EE'; c.lineWidth = 2;
+            c.beginPath(); c.moveTo(x + 10, ry); c.lineTo(x + w - 10, ry); c.stroke();
+        }
+        c.fillStyle = '#FFF6D6'; c.fillRect(x + 2, ry + 1, w - 4, rowH);
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = '#1D1B19'; c.font = `800 24px ${F}`; c.fillText('Σ', x + c0 / 2, ry + rowH / 2);
+        c.font = `800 28px ${F}`;
+        ps.forEach((p, i) => c.fillText(String(p.total), x + c0 + cw * i + cw / 2, ry + rowH / 2));
+        c.strokeStyle = '#E26D6D'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(x + c0, y + 12); c.lineTo(x + c0, ry + rowH); c.stroke();
+    }
+    function safeName(s) {
+        return String(s).replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss').replace(/[^A-Za-z0-9-]/g, '_');
+    }
+    function exportFileName(rec) {
+        const top = [...rec.players].sort((a, b) => b.total - a.total)[0];
+        return `Qwirkle_${stamp(rec.startedAt)}_${safeName(top.name)}_${top.total}.png`;
+    }
+    function resultText(rec) {
+        const medal = r => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r + '.');
+        const ps = [...rec.players].sort((a, b) => b.total - a.total);
+        return `Qwirkle – ${rec.finished ? 'Endstand' : 'Zwischenstand'} vom ${fmtDate(rec.startedAt)}\n` +
+            ps.map(p => `${medal(p.rank || 1)} ${p.name}: ${p.total}${p.q ? ` (${plural(p.q, 'Qwirkle', 'Qwirkles')})` : ''}`).join('\n');
+    }
+    function copyText(text) {
+        const fallback = () => {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            ta.remove();
+            toast(ok ? 'Ergebnis kopiert.' : 'Kopieren hat nicht geklappt.');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('Ergebnis kopiert.'), fallback);
+        else fallback();
+    }
+    async function exportScoreboard(rec) {
+        const g = currentGame();
+        if (!rec) {
+            if (!g || !g.turns.length) { toast('Noch keine Züge – es gibt noch nichts zu teilen.'); return; }
+            rec = buildRecord(g);
+        }
+        let canvas;
+        try { canvas = drawResultCanvas(rec); } catch (e) { console.error(e); toast('Das Bild konnte nicht erstellt werden.'); return; }
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        if (!blob) { toast('Das Bild konnte nicht erstellt werden.'); return; }
+        const fileName = exportFileName(rec);
+        const url = URL.createObjectURL(blob);
+        let file = null;
+        try { file = new File([blob], fileName, { type: 'image/png' }); } catch (e) { file = null; }
+        const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+        const ov = openSheet({
+            title: 'Ergebnis-Bild',
+            onClose: () => setTimeout(() => URL.revokeObjectURL(url), 1500),
+            body: `<img class="export-preview" src="${url}" alt="Ergebnis als Bild">
+                <div class="btn-col">
+                    ${canShare ? `<button class="btn primary" data-share>${ICON.share}Teilen, z. B. per WhatsApp oder Signal</button>` : ''}
+                    <a class="btn ${canShare ? 'ghost' : 'primary'}" href="${url}" download="${esc(fileName)}">${ICON.download}Bild herunterladen</a>
+                    <button class="btn ghost" data-copy>${ICON.copy}Ergebnis als Text kopieren</button>
+                </div>
+                <p class="source">${esc(fileName)}</p>`
+        });
+        const sb = ov.querySelector('[data-share]');
+        if (sb) sb.addEventListener('click', async () => {
+            try { await navigator.share({ files: [file], title: 'Qwirkle-Ergebnis', text: resultText(rec) }); }
+            catch (e) { if (e && e.name !== 'AbortError') toast('Teilen hat nicht geklappt – lade das Bild stattdessen herunter.'); }
+        });
+        ov.querySelector('[data-copy]').addEventListener('click', () => copyText(resultText(rec)));
+    }
+
+    // =======================================================
+    // Bildschirm anlassen (Screen Wake Lock)
+    // =======================================================
+    let wakeLock = null;
+    async function updateWakeLock() {
+        const g = currentGame();
+        const want = settings.wakeLock && gameState.currentView === 'scoreboard' && g && !isFinished(g) && document.visibilityState === 'visible';
+        try {
+            if (want && !wakeLock && 'wakeLock' in navigator) {
+                wakeLock = await navigator.wakeLock.request('screen');
+                wakeLock.addEventListener('release', () => { wakeLock = null; });
+            } else if (!want && wakeLock) {
+                await wakeLock.release();
+                wakeLock = null;
+            }
+        } catch (e) { wakeLock = null; }
+    }
+    document.addEventListener('visibilitychange', () => { updateWakeLock(); if (document.visibilityState === 'visible' && gameState.currentView === 'scoreboard') renderGameHeader(); });
+
+    // =======================================================
+    // Event-Verdrahtung
+    // =======================================================
+    const ACTIONS = {
+        'add-player': () => addPlayerInput(),
+        'remove-player': el => removePlayer(el.dataset.id),
+        'move-up': el => movePlayerUp(el.dataset.id),
+        'save-player': el => saveDraftPlayer(el.dataset.id),
+        'pick-avatar': el => openAvatarPicker(el.dataset.id),
+        'load-player': el => loadPlayerToGame(el.dataset.name),
+        'delete-saved': el => deleteSavedPlayer(el.dataset.name),
+        'player-history': el => showHistoryModal(el.dataset.name),
+        'start-game': () => onStartGame(),
+        'new-game-from-setup': () => { const ps = validatedDraft(); if (ps) newGameFlow(ps); },
+        'resume-results': () => { gameState.currentView = 'scoreboard'; saveGameState(); renderView(); showResultsModal(); },
+        'open-rules': () => showRulesModal(),
+        'open-history': () => showGameHistoryModal(),
+        'open-settings': () => openSettings(),
+        'toggle-mode': () => toggleBoardMode(),
+        'open-stats': () => showStatsModal(),
+        'open-menu': () => openMenu(),
+        'select-player': el => selectPlayer(el.dataset.pid),
+        'edit-turn': el => openTurnEditor(el.dataset.pid, +el.dataset.r),
+        'expand-rack': () => toggleRack(false),
+        'undo': () => undoLastTurn(),
+        'toggle-rack': () => toggleRack(),
+        'reset-timer': () => resetTimer(),
+        'open-calc': () => openLineCalc(),
+        'clear-entry': () => { entry.reset(); renderRack(); buzz('key'); },
+        'share-image': () => exportScoreboard(),
+        'edit-players': () => editPlayers(),
+        'end-game': () => endGameManually(),
+        'new-game': () => softResetGame(),
+        'hard-reset': () => confirmDialog({ title: 'Spiel komplett zurücksetzen?', text: 'Löscht das laufende Spiel und die Teilnehmerliste. Gespeicherte Spieler und der Verlauf bleiben erhalten.', ok: 'Zurücksetzen', onOk: hardResetGame }),
+        'show-results': () => showResultsModal(),
+        'reopen-game': () => reopenGame()
+    };
+    document.addEventListener('click', e => {
+        const el = e.target.closest('[data-action]');
+        if (!el || el.disabled) return;
+        const fn = ACTIONS[el.dataset.action];
+        if (!fn) return;
+        if (el.closest('.menu-sheet')) closeTopOverlay();
+        fn(el, e);
+    });
+
+    // Tastenfeld (inkl. Gedrückthalten auf der Löschtaste)
+    const padEl = $('pad');
+    let backHold = null, backHoldFired = false;
+    padEl.addEventListener('click', e => {
+        const b = e.target.closest('[data-key]');
+        if (!b) return;
+        if (b.dataset.key === 'back' && backHoldFired) { backHoldFired = false; return; }
+        pressKey(b.dataset.key);
+    });
+    padEl.addEventListener('pointerdown', e => {
+        if (!e.target.closest('[data-key="back"]')) return;
+        backHoldFired = false;
+        clearTimeout(backHold);
+        backHold = setTimeout(() => { backHoldFired = true; entry.reset(); buzz('commit'); renderRack(); }, 550);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => padEl.addEventListener(ev, () => clearTimeout(backHold)));
+    padEl.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Steinhalter per Wischgeste ein-/ausklappen
+    (() => {
+        let y0 = null;
+        const head = $('rack-head');
+        head.addEventListener('pointerdown', e => { y0 = e.clientY; });
+        head.addEventListener('pointerup', e => {
+            if (y0 === null) return;
+            const dy = e.clientY - y0;
+            y0 = null;
+            if (dy > 34 && !gameState.rackCollapsed) toggleRack(true);
+            else if (dy < -34 && gameState.rackCollapsed) toggleRack(false);
+        });
+    })();
+
+    // Namensfelder im Setup
+    playerInputsContainer.addEventListener('input', e => {
+        const inp = e.target.closest('.pname-input');
+        if (!inp) return;
+        const p = gameState.draft.find(d => d.id === inp.dataset.id);
+        if (p) { p.name = inp.value; saveGameState(); }
+    });
+    playerInputsContainer.addEventListener('change', e => {
+        if (!e.target.closest('.pname-input')) return;
+        renderSavedPlayersList();
+        const id = e.target.dataset.id, p = gameState.draft.find(d => d.id === id);
+        const btn = playerInputsContainer.querySelector(`[data-action="save-player"][data-id="${id}"]`);
+        if (btn && p) {
+            const saved = p.name.trim() && savedPlayers.some(s => s.name.toLowerCase() === p.name.trim().toLowerCase());
+            btn.classList.toggle('is-saved', !!saved);
+            btn.innerHTML = saved ? ICON.check : ICON.save;
+        }
+    });
+    playerInputsContainer.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || !e.target.closest('.pname-input')) return;
+        e.preventDefault();
+        const inputs = [...playerInputsContainer.querySelectorAll('.pname-input')];
+        const i = inputs.indexOf(e.target);
+        if (i >= 0 && i < inputs.length - 1) inputs[i + 1].focus(); else e.target.blur();
+    });
+
+    $('import-file').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (f) importBackup(f);
+        e.target.value = '';
+    });
+
+    // Tastatur (Bluetooth-Tastatur / Desktop)
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && overlays.length) { closeTopOverlay(); return; }
+        if (overlays.length || gameState.currentView !== 'scoreboard') return;
+        if (e.target.matches && e.target.matches('input, textarea')) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLastTurn(); return; }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const map = { Enter: 'enter', Backspace: 'back', q: 'q', Q: 'q', e: 'e', E: 'e', t: 'swap', T: 'swap' };
+        const k = /^\d$/.test(e.key) ? e.key : map[e.key];
+        if (k) { e.preventDefault(); pressKey(k); }
+    });
+
+    if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.addEventListener) mq.addEventListener('change', applyTheme);
+    }
+
+    // =======================================================
+    // Initialisierung: Die App starten
+    // =======================================================
+    function init() {
+        document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', ICON[el.dataset.icon] || ''));
+        document.querySelectorAll('[data-brand]').forEach(el => { el.innerHTML = [{ c: 0, s: 0 }, { c: 2, s: 4 }, { c: 4, s: 5 }].map(av => tileHTML(av, 24)).join(''); });
+        padEl.innerHTML = padHTML();
+        $('slip-note-undo').addEventListener('click', () => undoLastTurn());
+        applyTheme();
+        loadSavedPlayers();
+        loadHistory();
+        loadGameState();
+        if (!gameState.draft.length) gameState.draft = gameState.game ? clone(gameState.game.players) : defaultDraft();
+        if (gameState.game && gameState.currentView !== 'setup') gameState.currentView = 'scoreboard';
+        renderView();
+        setInterval(() => {
+            if (gameState.currentView !== 'scoreboard' || !currentGame()) return;
+            updateTimer();
+            if (Date.now() % 30000 < 1000) renderGameHeader();
+        }, 1000);
+    }
+    init();
+    </script>
+</body>
+</html>
