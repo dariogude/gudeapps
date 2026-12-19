@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111025">
+<title>Spiele · GUDE Apps</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#f8f6ff;background:#111025;font:16px system-ui,sans-serif}
+#shell{min-height:100dvh;background:radial-gradient(ellipse at 80% 8%,#40227988,transparent 58%),radial-gradient(#ffffff0c 1px,transparent 1.5px) 0 0/14px 14px;padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right),env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom))}
+nav,main{max-width:760px;margin:auto}
+nav,nav a,button,header,.line{display:flex;align-items:center}
+nav{height:64px;justify-content:space-between}
+a,button{color:inherit;text-decoration:none;font:inherit;-webkit-tap-highlight-color:transparent}
+nav a,button{cursor:pointer;gap:7px;min-height:42px;padding:0 12px;border:1px solid #ffffff30;background:#ffffff09;border-radius:12px;font-size:14px;font-weight:650}
+button{justify-content:center;width:44px;padding:0}
+svg{display:block}
+nav svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a:focus-visible,button:focus-visible{outline:3px solid #ffbd52;outline-offset:4px}
+header{position:relative;justify-content:space-between;padding:clamp(12px,4vh,46px) 2% clamp(18px,4vh,46px)}
+small,.line,.num{font:bold 12px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+small{color:#c1fa63}
+h1{font-size:clamp(46px,12vw,92px);font-weight:1000;font-style:italic;line-height:1;letter-spacing:-.07em;margin:4px 0 0;text-shadow:0 .065em #794cea}
+header svg{width:36%;max-width:202px;filter:drop-shadow(0 6px 0 #09091f)}
+.line{color:#c6bddf;gap:14px;font-size:11px;margin:0 2px 14px}
+.line:after{content:'';height:1px;flex:1;background:#ffffff25}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,2.4vw,18px)}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(6px,1.3vh,14px);height:clamp(105px,min(18dvh,34vw),189px);background:linear-gradient(145deg,#2c2849,#1c1b35);border:1px solid #474263;border-radius:clamp(13px,3vw,23px);box-shadow:0 4px #09091c,inset 0 1px #ffffff0f;color:#c0bbd7;font-weight:700;font-size:clamp(14px,3vw,20px)}
+.num{position:absolute;top:9%;left:10%;color:#948bad;font-size:11px}
+.tile svg{height:38%;max-width:65%;margin-top:8%;color:var(--ink);opacity:.72}
+a.tile{background:#c1fa63;color:#141824;border-color:#dcff9e;box-shadow:0 4px #72ad30,0 6px 28px #bcfa601a;font-weight:900;transition:transform .15s}
+a.tile .num{color:#364e15}
+a.tile svg{opacity:1;height:45%;margin-top:5%}
+a.tile:after{content:'';position:absolute;top:10%;right:10%;border:5px solid transparent;border-left:8px solid}
+@media(hover:hover){a.tile:hover{transform:translateY(-3px)}}
+a.tile:active{transform:translateY(3px)}
+#status{text-align:center;padding:32px 8px;line-height:1.55}
+#status a{text-decoration:underline;color:#c1fa63}
+#shell.play{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#111025}
+.play nav{width:100%;max-width:none;padding:0 12px;height:53px;flex:none}
+iframe{width:100%;flex:1;min-height:0;border:0;background:white}
+@media(max-height:500px) and (orientation:landscape){header{padding:6px 0 14px}header svg{width:100px}h1{font-size:40px}.tile{height:90px;gap:2px}.tile svg{margin:0}}
+</style>
+<div id="shell">
+<nav><a id="back" href="../"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>GUDE Apps</span></a>
+<strong id="name"></strong>
+<button id="full" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></nav>
+<div id="status" role="status">Freigabe wird geprüft …</div>
+<main hidden>
+<header><div><small>GUDE / Arcade</small><h1>Spiele</h1></div>
+<svg viewBox="0 0 156 90" aria-hidden="true">
+<path fill="#8a60fe" d="M43 14h10v10H43zm60 0h10v10h-10zM53 24h50v10h10v10h10v10h10v19h-10V54h-10v19h-10V63H53v10H43V54H33v19H23V54h10V44h10V34h10zM53 73h20v9H53zm30 0h20v9H83z"/>
+<path fill="#cdadff" d="M53 24h50v5H53zM43 34h10v5H43zm60 0h10v5h-10z"/>
+<path fill="#111025" d="M53 43h14v11H53zm36 0h14v11H89z"/>
+<path fill="#c1fa63" d="M53 43h10v7H53zm36 0h10v7H89zM9 21h5v6h6v5h-6v6H9v-6H3v-5h6zm126 58h4v4h-4zM71 4h4v4h-4z"/>
+<path fill="#ff91c4" d="M133 10h6v8h8v6h-8v8h-6v-8h-8v-6h8zM8 67h5v5H8z"/>
+</svg></header>
+<div class="line">Spiel auswählen</div><div id="grid"></div>
+</main>
+</div>
+<script src="../shared/config.js"></script>
+<script src="../shared/supabase-2.118.0.js"></script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),shell=$('#shell'),back=$('#back'),statusBox=$('#status'),full=$('#full');
+const games=[{id:'flip7',title:'Flip 7',file:'flip7.html.txt',keys:['flip7_gameState','flip7_savedPlayers']}];
+const motifs=[
+'M2 2h3v1H2zm1 1h2v2H3zm6-1h3v1H9zm0 1h2v2H9zM2 5h10v6H2zM1 6h1v4H1zm11 0h1v4h-1zM4 7v2h2V7zm4 0v2h2V7zM3 11h2v2H3zm6 0h2v2H9z',
+'M2 3h2V2h2v1h2V2h2v1h2v2h1v3h-2v2H9v2H7v1H5v-2H4V9H2V7H1V4h1z',
+'M6 1h2v2h2v2h2v4h-2V7H9v4H5V7H4v2H2V5h2V3h2zM6 5v2h2V5zm0 7h2v2H6z',
+'M2 2h10v10H2zM4 4v2h2V4zm4 0v2h2V4zM4 8v2h2V8zm4 0v2h2V8z',
+'M6 1h2v3h2v1h3v2h-2v2h-1v3H8v-1H6v1H4V9H3V7H1V5h3V4h2z',
+'M2 2h2v2h2V2h2v2h2V2h2v6h-1v2H3V8H2zm1 9h8v2H3z',
+'M4 2h6v1h2v2h1v7h-2v-2H9v2H6v-2H4v2H2V5h1V3h1zm0 3v2h2V5zm4 0v2h2V5z',
+'M7 1h4v2H9v2H8v1h4v1h-2v2H8v2H6v2H4v-2h1V9h1V8H2V7h1V5h2V3h2z'];
+const colors=['#ab99ff','#ff9bcf','#72e9fa','#ffbd77'];
+for(let i=0;i<Math.max(9,games.length);i++){
+ const game=games[i],tile=document.createElement(game?'a':'div');
+ tile.className='tile';
+ if(game){tile.href='#'+game.id;tile.setAttribute('aria-label',game.title+' öffnen')}
+ else tile.setAttribute('aria-disabled','true');
+ tile.style.setProperty('--ink',colors[(i-1)%4]);
+ tile.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(game?
+ '<svg viewBox="0 0 60 48" aria-hidden="true"><g stroke="#19172b" stroke-width="2.6"><rect x="8" y="7" width="27" height="36" rx="4" fill="#9469ff" transform="rotate(-16 21 25)"/><g transform="rotate(10 37 23)"><rect x="22" y="3" width="29" height="39" rx="4" fill="#fffdf3"/><path d="M29 14h14l-9 18" fill="none" stroke-width="5"/></g></g></svg>':
+ '<svg viewBox="0 0 14 14" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="'+motifs[i-1]+'"/></svg>');
+ tile.append(game?game.title:'Spiel '+(i+1));$('#grid').append(tile);
+}
+full.hidden=!document.fullscreenEnabled;
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
+document.onfullscreenchange=()=>full.setAttribute('aria-label',document.fullscreenElement?'Vollbild beenden':'Vollbild');
+let client,user,frame,revision=0;
+function closeGame(){
+ frame?.remove();frame=null;shell.classList.remove('play');$('#name').textContent='';
+ back.href='../';back.querySelector('span').textContent='GUDE Apps';
+}
+function fail(message){
+ closeGame();$('main').hidden=true;statusBox.hidden=false;statusBox.textContent=message+' ';
+ const link=document.createElement('a');link.href='../';link.textContent='Zur Startseite';statusBox.append(link);
+}
+const storageKey=(id,game,key)=>'gude.games.'+id+'.'+game.id+'.'+key;
+// Das Spiel erhält nur seine eigenen lokalen Daten, keine Sitzung der Plattform.
+// html2canvas braucht ein gleichursprüngliches Dokument. Nur Text und
+// Formatierung der Ergebnistabelle verlassen die isolierte Spielansicht.
+function gameExport(){
+ document.addEventListener('DOMContentLoaded',()=>{window.downloadLink=document.getElementById('download-link')});
+ window.html2canvas=table=>new Promise((resolve,reject)=>{
+  const channel=new MessageChannel();
+  channel.port1.onmessage=({data})=>{
+   channel.port1.close();
+   if(data)resolve({toDataURL:()=>data});
+   else{window.alert('Bildexport nicht möglich. Prüfe deine Internetverbindung.');reject(Error('PNG'))}
+  };
+  function copy(node){
+   if(node.nodeType===3)return node.data;
+   return [node.tagName,node.className,node.style.backgroundColor,node.style.width,Array.from(node.childNodes,copy)];
+  }
+  parent.postMessage({table:copy(table)},'*',[channel.port2]);
+ });
+}
+let canvasLibrary;
+async function exportTable(tree,port,css){
+ const paper=document.createElement('iframe');
+ try{
+  if(!canvasLibrary)canvasLibrary=new Promise((resolve,reject)=>{
+   const lib=document.createElement('script');
+   lib.crossOrigin='anonymous';
+   lib.integrity='sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H';
+   lib.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+   lib.onload=resolve;lib.onerror=()=>{canvasLibrary=null;reject(Error('Bibliothek'))};
+   document.head.append(lib);
+  });
+  await canvasLibrary;
+  paper.style.cssText='position:fixed;left:-20000px;top:0;width:100vw;height:100vh';
+  paper.setAttribute('aria-hidden','true');document.body.append(paper);
+  const doc=paper.contentDocument;
+  const style=doc.createElement('style');style.textContent=css;doc.head.append(style);
+  function build(item){
+   if(typeof item==='string')return doc.createTextNode(item);
+   const [tag,cls,bg,width,children]=item;
+   if(!['TABLE','THEAD','TBODY','TR','TH','TD','DIV','SPAN'].includes(tag))return doc.createTextNode('');
+   const el=doc.createElement(tag);el.className=cls;el.style.backgroundColor=bg;el.style.width=width;
+   for(const child of children)el.append(build(child));
+   return el;
+  }
+  doc.body.className='export-mode';
+  const table=build(tree);doc.body.append(table);
+  const canvas=await html2canvas(table,{scale:2,logging:false,width:table.offsetWidth,height:table.offsetHeight});
+  port.postMessage(canvas.toDataURL('image/png'));
+ }catch(error){console.error(error);port.postMessage(null)}finally{paper.remove();port.close()}
+}
+function mount(game,html){
+ const css=html.match(/<style>([\s\S]*?)<\/style>/i)?.[1]||'';
+ html=html.replace(/<script src="https:\/\/cdnjs.cloudflare.com\/ajax\/libs\/html2canvas\/1.4.1\/html2canvas.min.js"><\/script>/,'');
+
+ const values=Object.fromEntries(game.keys.map(k=>[k,localStorage.getItem(storageKey(user,game,k))]));
+ const data=JSON.stringify(values).replaceAll('<','\\u003c');
+ const bridge='<script>('+gameExport.toString()+')();(()=>{const values='+data+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>values[k]??null,setItem:(key,value)=>{values[key]=String(value);parent.postMessage({key,value:values[key]},"*")}}});window.alert=message=>parent.postMessage({message},"*")})();<\/script>';
+ frame=document.createElement('iframe');frame.title=game.title;frame.exportCSS=css;
+ frame.setAttribute('sandbox','allow-scripts allow-downloads');
+ frame.srcdoc=html.replace(/<head>/i,head=>head+bridge);
+ shell.classList.add('play');$('#name').textContent=game.title;back.href='./';back.querySelector('span').textContent='Spiele';
+ shell.append(frame);
+}
+addEventListener('message',e=>{
+ if(!frame||e.source!==frame.contentWindow||e.origin!=='null'||!e.data)return;
+ const game=games.find(g=>g.id===location.hash.slice(1)),{key,value,message}=e.data;
+ if(e.data.table&&e.ports[0])return exportTable(e.data.table,e.ports[0],frame.exportCSS);
+ if(typeof message==='string')return alert(message);
+ if(!game?.keys.includes(key)||typeof value!=='string')return;
+ try{localStorage.setItem(storageKey(user,game,key),value)}catch{fail('Spielstand konnte nicht gespeichert werden.')}
+});
+back.onclick=e=>{if(frame){e.preventDefault();if(history.state?.game)history.back();else{history.replaceState(null,'','./');render()}}};
+$('#grid').onclick=e=>{const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();history.pushState({game:true},'',a.hash);render()};
+async function render(){
+ const rev=++revision;closeGame();$('main').hidden=true;statusBox.hidden=false;statusBox.textContent='Freigabe wird geprüft …';
+ try{
+ const {data:{session}}=await client.auth.getSession();
+ if(rev!==revision)return;
+ if(!session)return fail('Bitte melde dich bei GUDE Apps an.');
+ const {data,error}=await client.rpc('has_app',{p_app:'spiele'});
+ if(rev!==revision)return;
+ if(error)throw error;
+ if(!data)return fail('Für Spiele fehlt dir die Freigabe.');
+ user=session.user.id;
+ const game=games.find(g=>g.id===location.hash.slice(1));
+ if(game){
+ const response=await fetch(game.file);if(!response.ok)throw Error();
+ const html=await response.text();if(rev!==revision)return;
+ mount(game,html);
+ }else $('main').hidden=false;
+ statusBox.hidden=true;scrollTo(0,0);
+ }catch{if(rev===revision)fail('Spiele konnten nicht geladen werden. Prüfe deine Verbindung.')}
+}
+try{
+ client=supabase.createClient(GUDE_APPS.supabaseUrl,GUDE_APPS.supabaseKey);
+ client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(user&&session&&session.user.id!==user)){revision++;fail('Bitte melde dich erneut an.')}});
+ addEventListener('popstate',render);addEventListener('pageshow',e=>{if(e.persisted)render()});render();
+}catch{fail('Die Anmeldung ist gerade nicht verfügbar.')}
+</script>
+</html>

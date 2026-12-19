@@ -3,13 +3,13 @@
    - Versionierte Bibliothek, Icons: aus dem Cache
    - Supabase und alle fremden Adressen: nie abfangen
    Neue App: Ordner in PRECACHE ergänzen und CACHE hochzählen (dann sofort offline verfügbar). */
-const CACHE = 'gude-apps-v1';
+const CACHE = 'gude-apps-v2';
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest',
   './shared/config.js', './shared/supabase-2.118.0.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png',
   './icons/gude-wortmarke.webp', './icons/gude-wortmarke-dunkel.webp',
-  './kochbuch/', './fitness/', './listen/'
+  './kochbuch/', './fitness/', './listen/', './spiele/', './spiele/flip7.html.txt'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
@@ -31,7 +31,7 @@ self.addEventListener('fetch', e => {
   const scope = new URL(self.registration.scope).pathname;
   if (!url.pathname.startsWith(scope)) return;                                 // andere Repos (z. B. /Kochbuch/) nicht anfassen
   const p = url.pathname;
-  const networkFirst = req.mode === 'navigate' || p.endsWith('/') || p.endsWith('.html') || p.endsWith('.webmanifest') || p.endsWith('/config.js');
+  const networkFirst = req.mode === 'navigate' || p.endsWith('/') || p.endsWith('.html') || p.endsWith('.webmanifest') || p.endsWith('/config.js') || p.endsWith('.html.txt');
   if (networkFirst){
     e.respondWith(fetch(req).then(res => keep(req, res))
       .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./'))));

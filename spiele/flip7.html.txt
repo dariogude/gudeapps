@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flip 7 Live Score Matrix</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* ======================================================= */
+        /* CSS: Mobile First Styling und Matrix-Layout */
+        /* ======================================================= */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+        .app-container {
+            max-width: 600px;
+            margin: 0 auto;
+            /* NEU: Erhöhter Padding unten, um Platz für die Fixed Bottom Bar zu schaffen */
+            padding: 20px 10px 80px 10px; 
+            position: relative; 
+        }
+
+        /* Variablen und Basis-Stile */
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --card-bg: #ffffff;
+            --border-radius: 12px;
+            --player-col-width: 150px; 
+            --total-col-width: 65px;   
+        }
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Allgemeine Komponenten */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn:active {
+            transform: translateY(1px);
+        }
+        /* NEU: Speichern-Button für Soft Reset */
+        .btn-save-round { background-color: var(--success-color); color: white; }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-secondary { background-color: #ccc; color: #333; }
+        
+        /* Setup spezifisch */
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        
+        /* ANPASSUNG: Spieler Input Liste */
+        .player-list-item { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 10px; 
+            gap: 5px; 
+        }
+        .player-list-item input { flex-grow: 1; padding: 8px; border-radius: 6px; }
+        .player-list-item .remove-btn { 
+            background: var(--danger-color); color: white; padding: 8px 10px; 
+            border: none; border-radius: 6px; cursor: pointer; flex-shrink: 0; 
+        }
+        /* Styling für die kleinen Buttons (Speichern, Laden, Löschen) */
+        .player-list-item .action-btn {
+            background: #eee; 
+            color: #333; 
+            padding: 8px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            flex-shrink: 0;
+            line-height: 1; 
+        }
+        .player-list-item .save-btn { background-color: #007bff; color: white; }
+        .player-list-item .load-btn { background-color: var(--success-color); color: white; }
+        .player-list-item .delete-btn { background-color: var(--danger-color); color: white; }
+        
+        /* Gespeicherte Spieler Liste */
+        #saved-players-list {
+            margin-top: 30px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+        .saved-player-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 8px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .saved-player-item .name {
+            flex-grow: 1;
+            font-weight: 500;
+            padding-left: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px; /* Abstand zwischen Name und Historie-Icon */
+        }
+        .saved-player-item .action-btn {
+            margin-left: 5px;
+            padding: 6px 10px;
+            font-size: 0.9em;
+        }
+        /* NEU: Statistik-Icon in der Gespeichert-Liste */
+        .stats-icon {
+            cursor: pointer;
+            color: orange;
+            font-size: 1.2em;
+        }
+
+
+        /* Top Action Bar (Rechts) */
+        #top-action-bar {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+            z-index: 50;
+        }
+        /* Top Left Action Bar für Statistiken */
+        #top-left-action-bar {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 5px;
+            z-index: 50;
+        }
+        .icon-btn {
+            width: 35px; 
+            height: 35px; 
+            padding: 0;
+            margin: 0;
+            border-radius: 50%; 
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-stats { background-color: var(--primary-color); color: white; } 
+        .btn-export { background-color: #00aaff; color: white; } 
+        .btn-settings { background-color: #333; color: white; }
+        .btn-soft-reset { background-color: var(--success-color); color: white; } 
+        .btn-reset { background-color: var(--danger-color); color: white; } 
+        
+        /* Fixed Bottom Action Bar */
+        #bottom-action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 600px;
+            background: #f4f7f9;
+            padding: 10px 20px;
+            box-sizing: border-box;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 40;
+            display: none; 
+        }
+        #bottom-action-bar .btn {
+            margin: 0;
+        }
+
+        /* Matrix Styling für die reguläre Ansicht */
+        #scoreboard-view {
+            overflow-x: auto; /* Scrollen ermöglichen */
+            padding-bottom: 15px;
+        }
+        .score-matrix {
+            min-width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .score-matrix th, .score-matrix td {
+            padding: 10px 8px;
+            border: 1px solid #e0e0e0;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .score-matrix th {
+            background-color: #e9ecef;
+            font-weight: bold;
+            text-align: center;
+        }
+        .score-matrix .player-name-cell {
+            background-color: #f8f9fa;
+            position: sticky; /* Sticky für die Ansicht */
+            left: 0;
+            z-index: 2;
+            text-align: left;
+            border-right: 1px solid #ccc;
+            width: var(--player-col-width); 
+            min-width: var(--player-col-width);
+        }
+        .score-matrix .total-score-cell {
+            background-color: #fff3cd; 
+            font-weight: bold;
+            position: sticky; /* Sticky für die Ansicht */
+            left: var(--player-col-width); 
+            z-index: 2; 
+            text-align: right;
+            border-left: 2px solid #ccc;
+            width: var(--total-col-width); 
+            min-width: var(--total-col-width);
+        }
+        .score-matrix th.sticky-header {
+             position: sticky; /* Sticky für die Ansicht */
+             z-index: 3;
+             background-color: #e9ecef;
+             top: 0;
+        }
+        .score-matrix th.player-name-cell { left: 0; }
+        .score-matrix th.total-score-cell { left: var(--player-col-width); }
+
+        .rank-info { display: flex; align-items: center; font-weight: bold; line-height: 1.2; }
+        .medal { font-size: 1.2em; margin-right: 5px; }
+        .progress-container { font-size: 0.75em; font-weight: normal; margin-top: 3px; }
+        .progress-bar-container { background-color: #e9ecef; border-radius: 5px; overflow: hidden; height: 5px; margin-top: 3px; }
+        .progress-bar { height: 100%; background-color: var(--success-color); transition: width 0.5s ease; }
+        .score-input-cell input {
+            width: 50px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; 
+            text-align: center; font-size: 1em; box-sizing: border-box; background-color: transparent;
+        }
+        
+        /* NEU: Export-spezifische Stile, um Sticky-Effekte zu entfernen und volle Breite zu ermöglichen */
+        .export-mode .score-matrix .player-name-cell,
+        .export-mode .score-matrix .total-score-cell,
+        .export-mode .score-matrix th.sticky-header {
+             position: static !important;
+             left: auto !important;
+             top: auto !important;
+        }
+        /* NEU: Export-Container unsichtbar machen */
+        #export-temp-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: -100;
+            opacity: 0;
+            overflow: visible; /* Muss sichtbar sein, um volle Größe zu erfassen */
+            width: fit-content; /* Passt sich dem Inhalt an */
+            height: fit-content;
+        }
+
+
+        /* Modals: Stellt sicher, dass das Modal die gesamte Seite überlagert */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8); 
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 1000; 
+            padding: 20px;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            max-width: 90%;
+            width: 450px; 
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            max-height: 90vh; 
+            overflow-y: auto; 
+        }
+        .stats-award {
+            text-align: left;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            background-color: #f0f7ff;
+            border-left: 5px solid var(--primary-color);
+        }
+        .stats-award h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+        }
+        .stats-award span {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+        .stats-award .result {
+            font-weight: bold;
+            color: #333;
+            margin-top: 5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div id="top-left-action-bar" style="display: none;">
+            <button id="stats-icon-btn" class="icon-btn btn-stats">📈</button>
+            <button id="export-icon-btn" class="icon-btn btn-export" style="display: none;">📸</button> 
+        </div>
+        
+        <div id="top-action-bar" style="display: none;">
+            <button id="edit-score-icon-btn" class="icon-btn btn-settings">⚙️</button>
+            <button id="soft-reset-icon-btn" class="icon-btn btn-soft-reset">↺</button> 
+            <button id="reset-game-icon-btn" class="icon-btn btn-reset">❌</button> 
+        </div>
+
+        <div id="setup-view">
+            <h1>🎲 Flip 7 – Spiel einrichten</h1>
+            
+            <div class="input-group">
+                <label for="target-score">Zielpunktzahl (Gewinn)</label>
+                <input type="number" id="target-score" value="200" min="50">
+            </div>
+
+            <h2>Aktuelle Teilnehmer</h2>
+            <div id="player-inputs">
+                </div>
+
+            <button id="add-player-btn" class="btn btn-secondary" style="width: auto; margin-top: 5px;">➕ Spieler hinzufügen</button>
+            
+            <div id="saved-players-list">
+                <h2>Gespeicherte Spieler</h2>
+                <div id="saved-players-container">
+                    <p id="no-saved-players" style="font-style: italic; color: #666;">Noch keine Spieler gespeichert. Füge welche über das 💾-Symbol hinzu.</p>
+                </div>
+            </div>
+
+            <button id="start-game-btn" class="btn btn-primary" style="margin-top: 30px;">
+                ▶️ Spiel starten
+            </button>
+        </div>
+
+        
+        <div id="scoreboard-view" style="display: none;">
+            <h1 id="scoreboard-title" style="margin-top: 45px;">📊 Flip 7 Live Score</h1>
+            
+            <div id="table-container">
+                </div>
+        </div>
+        
+    </div> <div id="bottom-action-bar" style="display: none;">
+        <button id="add-round-btn" class="btn btn-primary">➕ Neue Runde hinzufügen</button>
+    </div>
+
+    <div id="export-temp-container"></div>
+    
+    
+    <div id="soft-reset-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="soft-reset-title">Neue Runde starten?</h2>
+            <p id="soft-reset-message">Möchtest du die aktuellen Ergebnisse speichern (falls jemand gewonnen hat) oder verwerfen?</p>
+            <div class="modal-actions" style="display: flex; flex-direction: column; gap: 10px;">
+                <button id="soft-reset-save-and-start" class="btn btn-save-round">
+                    ✅ Ergebnisse Speichern + Neue Runde
+                </button>
+                <button id="soft-reset-cancel" class="btn btn-secondary">
+                    Abbrechen
+                </button>
+                <button id="soft-reset-discard-and-start" class="btn btn-danger" style="margin-top: 20px;">
+                    ❌ Neue Runde + Ergebnisse Löschen
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="confirmation-modal" class="modal-overlay">
+        <div class="modal-content">
+            <p id="modal-message"></p>
+            <div class="modal-actions">
+                <button id="modal-confirm-yes" class="btn btn-danger"></button>
+                <button id="modal-confirm-no" class="btn btn-secondary">Nein, abbrechen</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="stats-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Statistiken und Auszeichnungen</h2>
+            <div id="stats-content">
+                </div>
+            <div class="modal-actions">
+                <button id="close-stats-modal" class="btn btn-primary" style="width: 100%;">Schließen</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="history-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="history-title">Spieler-Historie</h2>
+            <div id="history-content">
+                </div>
+            <div class="modal-actions">
+                <button id="close-history-modal" class="btn btn-primary" style="width: 100%;">Schließen</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="export-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>📸 Screenshot Export</h2>
+            <p>Dein Spielstand wurde erfolgreich als Bild gespeichert.</p>
+            <a id="download-link" download="flip7_scoreboard.png" class="btn btn-success" style="width: auto; margin-bottom: 15px;">Bild herunterladen</a>
+            <div class="modal-actions">
+                <button id="close-export-modal" class="btn btn-secondary" style="width: 100%;">Schließen</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // =======================================================
+        // JAVASCRIPT: Logik und State Management
+        // =======================================================
+        
+        // --- Globale Konstanten für localStorage ---
+        const GAME_STATE_KEY = 'flip7_gameState';
+        const SAVED_PLAYERS_KEY = 'flip7_savedPlayers';
+
+        let gameState = {
+            targetScore: 200,
+            players: [], 
+            roundCount: 0,
+            currentView: 'setup' 
+        };
+        // ANPASSUNG: savedPlayers speichert nun Objekte mit Statistiken
+        let savedPlayers = []; 
+        
+        let playerIdCounter = 0;
+        let currentModalAction = null; 
+
+        // --- DOM-Elemente
+        const views = {
+            setup: document.getElementById('setup-view'),
+            scoreboard: document.getElementById('scoreboard-view')
+        };
+        const playerInputsContainer = document.getElementById('player-inputs');
+        const savedPlayersContainer = document.getElementById('saved-players-container'); 
+        const targetScoreInput = document.getElementById('target-score');
+        const confirmationModal = document.getElementById('confirmation-modal'); // Hard Reset
+        const modalMessage = document.getElementById('modal-message');
+        const modalConfirmYes = document.getElementById('modal-confirm-yes');
+        const softResetModal = document.getElementById('soft-reset-modal'); // NEU: Soft Reset Modal
+        const historyModal = document.getElementById('history-modal'); // NEU: Historie Modal
+        const historyTitle = document.getElementById('history-title');
+        const historyContent = document.getElementById('history-content');
+        const topActionBar = document.getElementById('top-action-bar');
+        const topLeftActionBar = document.getElementById('top-left-action-bar'); 
+        const bottomActionBar = document.getElementById('bottom-action-bar'); 
+        const editScoreIconBtn = document.getElementById('edit-score-icon-btn');
+        const resetGameIconBtn = document.getElementById('reset-game-icon-btn');
+        const softResetIconBtn = document.getElementById('soft-reset-icon-btn');
+        const addRoundBtn = document.getElementById('add-round-btn');
+        const statsIconBtn = document.getElementById('stats-icon-btn'); 
+        const exportIconBtn = document.getElementById('export-icon-btn'); 
+        const exportTempContainer = document.getElementById('export-temp-container'); 
+        const tableContainer = document.getElementById('table-container'); // Hinzugefügt, falls nicht vorhanden
+
+        // --- Persistenz Logik (localStorage) ---
+
+        // Speichert den aktuellen Zustand des Spiels
+        function saveGameState() {
+            localStorage.setItem(GAME_STATE_KEY, JSON.stringify(gameState));
+        }
+
+        // Lädt den Zustand des Spiels
+        function loadGameState() {
+            const savedState = localStorage.getItem(GAME_STATE_KEY);
+            if (savedState) {
+                gameState = JSON.parse(savedState);
+                if (gameState.players.length > 0 && gameState.roundCount > 0) {
+                     // Der View wird später in renderView() basierend auf gameState.currentView gesetzt
+                     // Hier nur sicherstellen, dass roundCount >= 1 ist, wenn Spieler da sind,
+                     // damit der Scoreboard-Modus Sinn macht.
+                     gameState.roundCount = Math.max(1, gameState.roundCount);
+                }
+                return true; 
+            }
+            return false;
+        }
+
+        // Speichert die Liste der dauerhaften Spieler (inkl. Stats)
+        function saveSavedPlayers() {
+            localStorage.setItem(SAVED_PLAYERS_KEY, JSON.stringify(savedPlayers));
+        }
+
+        // Lädt die Liste der dauerhaften Spieler
+        function loadSavedPlayers() {
+            const saved = localStorage.getItem(SAVED_PLAYERS_KEY);
+            if (saved) {
+                const loadedPlayers = JSON.parse(saved);
+                // Sicherstellen, dass die Statistiken initialisiert sind, falls alter (nur Name) State geladen wird
+                savedPlayers = loadedPlayers.map(p => {
+                    // Wenn es nur ein String (alter State) oder das Objekt keine Stats hat
+                    if (typeof p === 'string' || !p.hasOwnProperty('totalWins')) {
+                        return { 
+                            name: typeof p === 'string' ? p : p.name,
+                            totalWins: 0,
+                            totalScore: 0,
+                            gamesPlayed: 0
+                        };
+                    }
+                    return p;
+                });
+            }
+        }
+        
+        // --- Statistik Logik für gespeicherte Spieler ---
+        
+        // NEU: Aktualisiert die Statistiken eines Spielers im permanenten Speicher
+        function updateSavedPlayerStats(player, isWinner, isGamePlayed) {
+            const index = savedPlayers.findIndex(p => p.name === player.name);
+            
+            if (index > -1) {
+                const stats = savedPlayers[index];
+                
+                if (isWinner) {
+                    stats.totalWins += 1;
+                }
+                if (isGamePlayed) {
+                    stats.gamesPlayed += 1;
+                    stats.totalScore += player.totalScore;
+                }
+                
+                saveSavedPlayers();
+                renderSavedPlayersList();
+            } else {
+                // Füge Spieler hinzu, falls er im Spiel war, aber nicht gespeichert wurde
+                 savePlayer(player.name, isWinner, isGamePlayed, player.totalScore);
+            }
+        }
+        
+        // Erweiterte Speichern-Funktion, die auch Stats setzen kann
+        function savePlayer(name, isWinner = false, isGamePlayed = false, finalScore = 0) {
+            let playerIndex = savedPlayers.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+            
+            if (playerIndex === -1) {
+                // NEU: Spieler wird mit Start-Stats hinzugefügt
+                const newPlayer = { 
+                    name: name,
+                    totalWins: isWinner ? 1 : 0,
+                    totalScore: isGamePlayed ? finalScore : 0,
+                    gamesPlayed: isGamePlayed ? 1 : 0
+                };
+                savedPlayers.push(newPlayer);
+            } else {
+                // Bestehenden Spieler nur aktualisieren (falls er gespeichert wird)
+                if (isGamePlayed) {
+                    savedPlayers[playerIndex].totalWins += isWinner ? 1 : 0;
+                    savedPlayers[playerIndex].totalScore += finalScore;
+                    savedPlayers[playerIndex].gamesPlayed += 1;
+                }
+            }
+            
+            saveSavedPlayers();
+            renderSavedPlayersList();
+        }
+
+
+        // --- View Controller (Ansicht wechseln) ---
+        function renderView() {
+            Object.keys(views).forEach(viewKey => {
+                views[viewKey].style.display = 'none';
+            });
+            views[gameState.currentView].style.display = 'block';
+            
+            topActionBar.style.display = gameState.currentView === 'scoreboard' ? 'flex' : 'none';
+            topLeftActionBar.style.display = gameState.currentView === 'scoreboard' ? 'flex' : 'none'; 
+            bottomActionBar.style.display = gameState.currentView === 'scoreboard' ? 'flex' : 'none';
+
+            if (gameState.currentView === 'setup') {
+                renderSetupPlayers();
+                renderSavedPlayersList(); 
+            } else if (gameState.currentView === 'scoreboard') {
+                calculateScoresAndRenderMatrix(false); 
+            }
+        }
+
+        // --- Setup-Logik ---
+        
+        // **FEHLERBEHEBUNG 1: Player ID Zuweisung korrigiert**
+        function addPlayerInput(name = "", id = null) {
+            // Finden der höchsten ID, um eine neue eindeutige ID zu generieren, 
+            // falls keine übergeben wurde.
+            let maxId = 0;
+            // Höchste ID aus den aktuellen Spielern im GameState
+            if (gameState.players.length > 0) {
+                maxId = gameState.players.reduce((max, p) => Math.max(max, p.id), 0);
+            }
+            // Höchste ID aus den bereits gerenderten Inputs (für neue, ungespeicherte Spieler)
+            const currentMaxInputId = Array.from(playerInputsContainer.querySelectorAll('input[type="text"]'))
+                                          .reduce((max, input) => Math.max(max, parseInt(input.dataset.playerId) || 0), 0);
+            
+            const playerId = id === null ? Math.max(maxId, currentMaxInputId) + 1 : id;
+            playerIdCounter = Math.max(playerIdCounter, playerId); // Sicherstellen, dass der Counter aktuell ist
+            
+            const item = document.createElement('div');
+            item.className = 'player-list-item';
+            
+            item.innerHTML = `
+                <input type="text" value="${name}" placeholder="Spielername" data-player-id="${playerId}" required>
+                <button class="action-btn save-btn" data-player-id="${playerId}" title="Spieler dauerhaft speichern">💾</button>
+                <button class="action-btn remove-btn" data-player-id="${playerId}" title="Spieler entfernen">❌</button>
+            `;
+
+            // Event Listener für "Entfernen"
+            item.querySelector('.remove-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                item.closest('.player-list-item').remove(); // Verwenden von closest, um sicherzustellen, dass das richtige Element entfernt wird
+            });
+
+            // Event Listener für "Speichern" (ANPASSUNG: Ruft die neue savePlayer Funktion auf)
+            item.querySelector('.save-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                const inputElement = item.querySelector('input[type="text"]');
+                const playerName = inputElement.value.trim();
+                if (playerName) {
+                    savePlayer(playerName);
+                }
+            });
+
+            playerInputsContainer.appendChild(item);
+            return item; // Gebe das erstellte Element zurück
+        }
+
+        
+        // Lädt einen gespeicherten Spieler in die aktuelle Teilnehmerliste
+        function loadPlayerToGame(name) {
+            const playerInputElements = playerInputsContainer.querySelectorAll('input[type="text"]');
+            const currentNames = Array.from(playerInputElements).map(input => input.value.trim().toLowerCase());
+
+            if (currentNames.includes(name.toLowerCase())) {
+                alert(`Spieler "${name}" ist bereits ein aktiver Teilnehmer.`);
+                return;
+            }
+
+            addPlayerInput(name);
+        }
+        
+        // Löscht einen dauerhaft gespeicherten Spieler
+        function deleteSavedPlayer(name) {
+            savedPlayers = savedPlayers.filter(p => p.name !== name);
+            saveSavedPlayers();
+            renderSavedPlayersList();
+        }
+        
+        // NEU: Zeigt das Historie-Modal
+        function showHistoryModal(playerName) {
+            const playerStats = savedPlayers.find(p => p.name === playerName);
+            
+            if (!playerStats) return;
+            
+            historyTitle.textContent = `Historie: ${playerName}`;
+            
+            let avgScore = playerStats.gamesPlayed > 0 ? (playerStats.totalScore / playerStats.gamesPlayed).toFixed(1) : 0;
+
+            let contentHTML = `
+                <div style="text-align: left; margin-top: 10px;">
+                    <div class="stats-award" style="border-left-color: #007bff;">
+                        <h3><span>🎮</span> Gespielte Spiele</h3>
+                        <div class="result">${playerStats.gamesPlayed}</div>
+                    </div>
+                    <div class="stats-award" style="border-left-color: #28a745;">
+                        <h3><span>🏆</span> Gesamt-Siege</h3>
+                        <div class="result">${playerStats.totalWins}</div>
+                    </div>
+                    <div class="stats-award" style="border-left-color: #ffc107;">
+                        <h3><span>💰</span> Gesamtpunkte gesammelt</h3>
+                        <div class="result">${playerStats.totalScore}</div>
+                    </div>
+                    <div class="stats-award" style="border-left-color: #9c27b0;">
+                        <h3><span>⚖️</span> Ø Punkte pro Spiel</h3>
+                        <div class="result">${avgScore}</div>
+                    </div>
+                </div>
+            `;
+            
+            historyContent.innerHTML = contentHTML;
+            historyModal.style.display = 'flex';
+        }
+
+
+        // Rendert die Liste der dauerhaft gespeicherten Spieler
+        function renderSavedPlayersList() {
+            savedPlayersContainer.innerHTML = ''; 
+            
+            if (savedPlayers.length === 0) {
+                 savedPlayersContainer.innerHTML = '<p id="no-saved-players" style="font-style: italic; color: #666;">Noch keine Spieler gespeichert. Füge welche über das 💾-Symbol hinzu.</p>';
+                return;
+            }
+
+            savedPlayers.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'saved-player-item';
+                
+                item.innerHTML = `
+                    <span class="name">
+                        ${p.name}
+                        <span class="stats-icon" data-player-name="${p.name}" title="Statistiken anzeigen">🏆</span>
+                    </span>
+                    <button class="action-btn load-btn" data-player-name="${p.name}" title="Als Teilnehmer hinzufügen">⬆️</button>
+                    <button class="action-btn delete-btn" data-player-name="${p.name}" title="Dauerhaft löschen">❌</button>
+                `;
+
+                // Event Listener für "Laden"
+                item.querySelector('.load-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const playerName = e.target.dataset.playerName;
+                    loadPlayerToGame(playerName);
+                });
+                
+                // NEU: Event Listener für "Historie"
+                item.querySelector('.stats-icon').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const playerName = e.target.dataset.playerName;
+                    showHistoryModal(playerName);
+                });
+
+                // Event Listener für "Löschen"
+                item.querySelector('.delete-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const playerName = e.target.dataset.playerName;
+                    deleteSavedPlayer(playerName);
+                });
+
+                savedPlayersContainer.appendChild(item);
+            });
+        }
+
+        // **FEHLERBEHEBUNG 2: Korrektes Rendern der Setup-Spieler**
+        function renderSetupPlayers() {
+            targetScoreInput.value = gameState.targetScore;
+            
+            // Lösche bestehende Inputs, um Duplikate zu vermeiden
+            playerInputsContainer.innerHTML = '';
+            
+            if (gameState.players.length > 0) {
+                // Füge Spieler aus dem GameState hinzu, wenn welche vorhanden sind
+                gameState.players.forEach(p => addPlayerInput(p.name, p.id));
+            } 
+            
+            // Sicherstellen, dass immer mindestens zwei Input-Felder existieren, wenn das Feld leer ist.
+            if (playerInputsContainer.children.length === 0) {
+                addPlayerInput("Spieler A"); 
+                addPlayerInput("Spieler B"); 
+            }
+        }
+
+        document.getElementById('add-player-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            addPlayerInput("");
+        });
+        
+        editScoreIconBtn.addEventListener('click', () => {
+             gameState.currentView = 'setup';
+             saveGameState(); 
+             renderView();
+        });
+
+
+        document.getElementById('start-game-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            gameState.targetScore = parseInt(targetScoreInput.value) || 200;
+
+            const newPlayers = [];
+            const playerInputElements = playerInputsContainer.querySelectorAll('input[type="text"]');
+            
+            playerInputElements.forEach(input => {
+                const name = input.value.trim();
+                let playerId = parseInt(input.dataset.playerId) || 0;
+                
+                if (name) {
+                    // Generiere neue ID nur, wenn keine vorhanden ist (sollte durch addPlayerInput korrigiert sein, 
+                    // aber als zusätzliche Sicherheit)
+                    if (playerId === 0) {
+                         playerId = ++playerIdCounter;
+                         input.dataset.playerId = playerId; 
+                    }
+
+                    // Finde den Spieler im alten GameState, um die Historie zu behalten (Soft Reset Logik)
+                    const existingPlayer = gameState.players.find(p => p.id === playerId); 
+                    
+                    newPlayers.push({
+                        id: playerId,
+                        name: name,
+                        // **FEHLERBEHEBUNG 3: Zustand beibehalten, wenn es ein Soft Reset aus dem Scoreboard ist**
+                        totalScore: existingPlayer ? existingPlayer.totalScore : 0, 
+                        roundHistory: existingPlayer ? existingPlayer.roundHistory : [], 
+                        isWinner: existingPlayer ? existingPlayer.isWinner : false
+                    });
+                }
+            });
+
+            if (newPlayers.length < 2) {
+                alert("Bitte mindestens 2 Spieler eingeben, um zu starten.");
+                return;
+            }
+            
+            // Setze den GameState auf die neuen Spieler und behalte den aktuellen Status
+            gameState.players = newPlayers;
+            
+            playerIdCounter = gameState.players.reduce((max, p) => Math.max(max, p.id), 0);
+
+            // roundCount aus der Historie übernehmen oder auf 1 setzen
+            gameState.roundCount = gameState.players.reduce((max, p) => Math.max(max, p.roundHistory.length), 0);
+            if (gameState.roundCount === 0) { gameState.roundCount = 1; }
+
+            gameState.currentView = 'scoreboard';
+            saveGameState(); 
+            renderView(); // Wechsel zur Scoreboard-Ansicht
+        });
+        
+        // --- Score Matrix Logik ---
+        function getMedal(rank) {
+            if (rank === 1) return '🥇';
+            if (rank === 2) return '🥈';
+            if (rank === 3) return '🥉';
+            return rank + '.';
+        }
+        
+        function calculateScoresAndRenderMatrix(isExport = false) {
+            gameState.players.forEach(player => {
+                // Sicherstellen, dass scores als Zahlen behandelt werden
+                player.totalScore = player.roundHistory.reduce((sum, score) => sum + (parseInt(score) || 0), 0);
+                player.isWinner = player.totalScore >= gameState.targetScore;
+            });
+
+            const rankedPlayers = [...gameState.players].sort((a, b) => b.totalScore - a.totalScore);
+            const playerRankMap = {};
+            rankedPlayers.forEach((p, index) => {
+                playerRankMap[p.id] = index + 1;
+            });
+            const winnerFound = gameState.players.some(p => p.isWinner);
+            
+            exportIconBtn.style.display = winnerFound ? 'flex' : 'none';
+
+
+            let tableHTML = `
+                <table class="score-matrix">
+                    <thead>
+                        <tr>
+                            <th class="player-name-cell sticky-header">Spieler</th>
+                            <th class="total-score-cell sticky-header">GESAMT</th>
+            `;
+
+            for (let r = 1; r <= gameState.roundCount; r++) {
+                tableHTML += `<th>Runde ${r}</th>`;
+            }
+            tableHTML += `</tr></thead><tbody>`;
+
+            gameState.players.forEach((player) => {
+                const rank = playerRankMap[player.id];
+                const progressWidth = Math.min(100, (player.totalScore / gameState.targetScore) * 100);
+                const neededScore = gameState.targetScore - player.totalScore;
+                
+                tableHTML += `
+                    <tr>
+                        <td class="player-name-cell" style="background-color: ${player.isWinner ? '#d4edda' : '#f8f9fa'};">
+                            <div class="rank-info">
+                                <span class="medal">${getMedal(rank)}</span>
+                                ${player.name}
+                            </div>
+                            <div class="progress-container">
+                                ${winnerFound ? 'Gewinner!' : `Fehlend: ${neededScore} Pkt`} (${progressWidth.toFixed(0)}%)
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" style="width: ${progressWidth}%; background-color: ${player.isWinner ? '#28a745' : '#007bff'};"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="total-score-cell">${player.totalScore}</td>
+                `;
+
+                for (let r = 0; r < gameState.roundCount; r++) {
+                    // Sicherstellen, dass undefined Scores als leere Strings behandelt werden
+                    const score = player.roundHistory[r] !== undefined ? player.roundHistory[r] : ''; 
+                    
+                    if (isExport) {
+                        tableHTML += `
+                            <td class="score-input-cell">
+                                ${score}
+                            </td>
+                        `;
+                    } else {
+                        tableHTML += `
+                            <td class="score-input-cell">
+                                <input type="number" 
+                                    inputmode="numeric" 
+                                    pattern="[0-9]*"
+                                    value="${score}" 
+                                    data-player-id="${player.id}" 
+                                    data-round-index="${r}" 
+                                    min="0" 
+                                    class="round-score-input">
+                            </td>
+                        `;
+                    }
+                }
+                tableHTML += `</tr>`;
+            });
+
+            tableHTML += `</tbody></table>`;
+            
+            if (isExport) {
+                return tableHTML; 
+            } else {
+                tableContainer.innerHTML = tableHTML;
+                
+                tableContainer.querySelectorAll('.round-score-input').forEach(input => {
+                    input.addEventListener('change', handleScoreInput);
+                });
+                
+                document.getElementById('scoreboard-title').textContent = `📊 Flip 7 Live Score (Ziel: ${gameState.targetScore}) ${winnerFound ? '🎉 ENDE!' : ''}`;
+                
+                const matrixView = document.getElementById('scoreboard-view');
+                // Scrollen zum Ende (neueste Runde), wenn die Matrix gerendert wird
+                setTimeout(() => {
+                    matrixView.scrollLeft = matrixView.scrollWidth;
+                }, 100); 
+                
+                saveGameState(); 
+            }
+        }
+
+        function handleScoreInput(e) {
+            const input = e.target;
+            const playerId = parseInt(input.dataset.playerId);
+            const roundIndex = parseInt(input.dataset.roundIndex);
+            // Verwenden von parseInt() mit einem Fallback auf 0
+            const newScore = parseInt(input.value) || 0; 
+            
+            const player = gameState.players.find(p => p.id === playerId);
+            if (player) {
+                player.roundHistory[roundIndex] = newScore;
+                calculateScoresAndRenderMatrix(false);
+            }
+        }
+        
+        addRoundBtn.addEventListener('click', () => {
+            gameState.roundCount++;
+            calculateScoresAndRenderMatrix(false);
+        });
+
+        // --- Export Logik ---
+        
+        statsIconBtn.addEventListener('click', showStatsModal); // Hinzugefügt, falls die Funktion existiert
+        exportIconBtn.addEventListener('click', exportScoreboard);
+        
+        function getFormattedDateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            return `_${year}${month}${day}_${hours}${minutes}${seconds}`;
+        }
+        
+        function getWinnerInfo() {
+            const winners = gameState.players.filter(p => p.isWinner);
+            
+            if (winners.length > 0) {
+                const bestWinner = winners.sort((a, b) => b.totalScore - a.totalScore)[0];
+                const safeName = bestWinner.name.replace(/[^a-zA-Z0-9]/g, '_');
+                return `${safeName}_${bestWinner.totalScore}`;
+            }
+            
+            if (gameState.players.length > 0) {
+                const rankedPlayers = [...gameState.players].sort((a, b) => b.totalScore - a.totalScore);
+                const bestPlayer = rankedPlayers[0];
+                
+                const safeName = bestPlayer.name.replace(/[^a-zA-Z0-9]/g, '_');
+                 return `Fuehrender_${safeName}_${bestPlayer.totalScore}`;
+            }
+            
+            return 'kein_Spielstand';
+        }
+
+
+        function exportScoreboard() {
+            const tableHTML = calculateScoresAndRenderMatrix(true);
+            
+            exportTempContainer.innerHTML = tableHTML;
+            exportTempContainer.classList.add('export-mode');
+            
+            const scoreboardElement = exportTempContainer.querySelector('.score-matrix');
+            
+            // Verzögerung, um das Rendern des DOM-Elements sicherzustellen
+            setTimeout(() => {
+                html2canvas(scoreboardElement, {
+                    scale: 2, 
+                    useCORS: true,
+                    logging: false,
+                    // Breite und Höhe korrekt setzen
+                    width: scoreboardElement.offsetWidth, 
+                    height: scoreboardElement.offsetHeight
+                }).then(canvas => {
+                    const imageURL = canvas.toDataURL('image/png');
+                    
+                    const winnerInfo = getWinnerInfo();
+                    const dateTime = getFormattedDateTime();
+                    const fileName = `Screenshot${dateTime}_Flip7_${winnerInfo}.png`;
+                    
+                    exportTempContainer.innerHTML = '';
+                    exportTempContainer.classList.remove('export-mode');
+
+                    downloadLink.href = imageURL;
+                    downloadLink.download = fileName; 
+                    downloadLink.textContent = `Bild herunterladen (${fileName})`;
+
+                    document.getElementById('export-modal').style.display = 'flex';
+                }).catch(error => {
+                    console.error("Export fehlgeschlagen:", error);
+                    
+                    exportTempContainer.innerHTML = '';
+                    exportTempContainer.classList.remove('export-mode');
+                });
+            }, 50); // Eine kleine Verzögerung hinzugefügt
+        }
+        
+        document.getElementById('close-export-modal').addEventListener('click', () => {
+            document.getElementById('export-modal').style.display = 'none';
+        });
+
+        // --- Stats Modal ---
+        function showStatsModal() {
+            const statsContent = document.getElementById('stats-content');
+            statsContent.innerHTML = ''; 
+
+            if (gameState.players.length === 0) {
+                statsContent.innerHTML = '<p>Keine Spieler im aktuellen Spiel.</p>';
+            } else {
+                calculateScoresAndRenderMatrix(false); // Sicherstellen, dass die Scores aktuell sind
+
+                const rankedPlayers = [...gameState.players].sort((a, b) => b.totalScore - a.totalScore);
+                const winnerFound = gameState.players.some(p => p.isWinner);
+                const totalRounds = gameState.roundCount > 0 ? gameState.roundCount : 1;
+                
+                // Beste Performance ermitteln
+                let bestRoundScore = 0;
+                let bestRoundPlayer = '';
+                let worstRoundScore = Infinity;
+                let worstRoundPlayer = '';
+
+                gameState.players.forEach(player => {
+                    player.roundHistory.forEach(score => {
+                        const s = parseInt(score) || 0;
+                        if (s > bestRoundScore) {
+                            bestRoundScore = s;
+                            bestRoundPlayer = player.name;
+                        }
+                        // Nur wenn es eine Runde gab
+                        if (s < worstRoundScore && totalRounds > 0) {
+                             worstRoundScore = s;
+                             worstRoundPlayer = player.name;
+                        }
+                    });
+                });
+                
+                // Anzeige der Auszeichnungen
+                let statsHTML = '<h3>Aktuelle Spiel-Auszeichnungen</h3>';
+                
+                // Platzierungen
+                rankedPlayers.forEach((player, index) => {
+                    if (index < 3) {
+                         const medal = getMedal(index + 1);
+                         statsHTML += `
+                             <div class="stats-award" style="border-left-color: ${index === 0 ? '#ffc107' : index === 1 ? '#adb5bd' : '#cd7f32'};">
+                                 <h3><span>${medal}</span> Platz ${index + 1}</h3>
+                                 <div class="result">${player.name} (${player.totalScore} Punkte)</div>
+                             </div>
+                         `;
+                    }
+                });
+
+                // Höchste Runde
+                if (bestRoundScore > 0) {
+                    statsHTML += `
+                         <div class="stats-award" style="border-left-color: #28a745;">
+                             <h3><span>🔥</span> Höchste Einzelpunktzahl</h3>
+                             <div class="result">${bestRoundPlayer} mit ${bestRoundScore} Punkten</div>
+                         </div>
+                    `;
+                }
+                
+                // Tiefste Runde (vermeide 0, wenn kein Spiel gespielt wurde)
+                 if (worstRoundScore < Infinity || (worstRoundScore === 0 && totalRounds > 0)) {
+                    statsHTML += `
+                         <div class="stats-award" style="border-left-color: #dc3545;">
+                             <h3><span>🥶</span> Tiefste Einzelpunktzahl</h3>
+                             <div class="result">${worstRoundPlayer} mit ${worstRoundScore} Punkten</div>
+                         </div>
+                    `;
+                }
+
+                statsContent.innerHTML = statsHTML;
+            }
+            
+            document.getElementById('stats-modal').style.display = 'flex';
+        }
+        
+        document.getElementById('close-stats-modal').addEventListener('click', () => {
+            document.getElementById('stats-modal').style.display = 'none';
+        });
+
+        // --- Reset / Modal Logik ANPASSUNG ---
+
+        // Hard Reset (alte Logik)
+        resetGameIconBtn.addEventListener('click', () => {
+            showConfirmationModal("Bist du sicher, dass du das Spiel komplett löschen und neu starten willst? Zielpunktzahl und alle Namen werden zurückgesetzt.", "Ja, alles löschen", 'hard-reset');
+        });
+        
+        function showConfirmationModal(message, confirmText, action) {
+            modalMessage.textContent = message;
+            modalConfirmYes.textContent = confirmText;
+            currentModalAction = action;
+            confirmationModal.style.display = 'flex';
+        }
+
+        document.getElementById('modal-confirm-yes').addEventListener('click', () => {
+            if (currentModalAction === 'hard-reset') {
+                hardResetGame();
+            } 
+            confirmationModal.style.display = 'none';
+        });
+
+        document.getElementById('modal-confirm-no').addEventListener('click', () => {
+            confirmationModal.style.display = 'none';
+        });
+        
+        // NEU: Soft Reset (Zwei-Klick)
+        softResetIconBtn.addEventListener('click', () => {
+            // Text im Modal aktualisieren, je nachdem, ob ein Gewinner gefunden wurde
+            const winnerFound = gameState.players.some(p => p.isWinner);
+            document.getElementById('soft-reset-title').textContent = winnerFound ? "Spiel beenden und neu starten?" : "Neue Runde starten?";
+            document.getElementById('soft-reset-message').textContent = winnerFound 
+                ? "Möchtest du die Ergebnisse speichern, bevor du das Spiel zurücksetzt und eine neue Runde beginnst?"
+                : "Möchtest du die aktuellen Ergebnisse (ohne Siegeszählung) speichern oder verwerfen?";
+            
+            // Button-Text anpassen
+             document.getElementById('soft-reset-save-and-start').textContent = winnerFound 
+                ? '🏆 Ergebnisse Speichern + Neue Runde'
+                : '✅ Spielstand Speichern + Neue Runde (Zählung ohne Sieg)';
+
+            softResetModal.style.display = 'flex';
+        });
+        
+        document.getElementById('soft-reset-cancel').addEventListener('click', () => {
+            softResetModal.style.display = 'none';
+        });
+
+        // Soft Reset OPTION 1: Speichern und neu starten
+        document.getElementById('soft-reset-save-and-start').addEventListener('click', () => {
+            const winnerFound = gameState.players.some(p => p.isWinner);
+            
+            // 1. Statistiken für alle Spieler aktualisieren (die am Spiel teilgenommen haben)
+             gameState.players.forEach(player => {
+                const isWinner = winnerFound ? player.isWinner : false; // Nur als Sieger zählen, wenn es einen Gewinner gibt
+                // Nur Spiele zählen, die mindestens eine Runde hatten
+                const isGamePlayed = gameState.roundCount > 0; 
+                updateSavedPlayerStats(player, isWinner, isGamePlayed);
+             });
+             
+             // 2. Soft Reset durchführen
+             softResetGame(false); // Spieler behalten, Scores resetten
+             
+             // 3. Modal schließen
+             softResetModal.style.display = 'none';
+        });
+
+        // Soft Reset OPTION 2: Löschen und neu starten (keine Statistikspeicherung)
+        document.getElementById('soft-reset-discard-and-start').addEventListener('click', () => {
+            softResetGame(false); // Spieler behalten, Scores resetten
+            softResetModal.style.display = 'none';
+        });
+        
+        document.getElementById('close-history-modal').addEventListener('click', () => {
+            historyModal.style.display = 'none';
+        });
+
+
+        // **FEHLERBEHEBUNG 4: Soft Reset Logik verbessert**
+        function softResetGame() {
+            gameState.players.forEach(player => {
+                player.totalScore = 0;
+                player.roundHistory = [];
+                player.isWinner = false;
+            });
+            // roundCount auf 1 zurücksetzen
+            gameState.roundCount = 1; 
+            gameState.currentView = 'scoreboard'; 
+            calculateScoresAndRenderMatrix(false);
+            saveGameState(); 
+        }
+
+        function hardResetGame() {
+            gameState = {
+                targetScore: 200,
+                players: [],
+                roundCount: 0,
+                currentView: 'setup' 
+            };
+            playerIdCounter = 0;
+            saveGameState(); 
+            renderView();
+        }
+
+        // Initialisierung: Die App starten
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedPlayers(); 
+            const stateLoaded = loadGameState(); 
+
+            // Falls kein State geladen wurde ODER der geladene State keine Spieler hat, starte im Setup
+            if (!stateLoaded || gameState.players.length === 0) {
+                 gameState.currentView = 'setup';
+            } else if (gameState.players.length > 0) {
+                 // Wenn Spieler und ein State da sind, zur Scoreboard-Ansicht springen (auch wenn roundCount 0 ist)
+                 gameState.currentView = 'scoreboard';
+            }
+            
+            // Sicherstellen, dass roundCount mindestens 1 ist, wenn im Scoreboard
+             if (gameState.currentView === 'scoreboard' && gameState.roundCount === 0) {
+                gameState.roundCount = 1;
+            }
+            
+            renderView(); 
+        });
+
+    </script>
+</body>
+</html>
