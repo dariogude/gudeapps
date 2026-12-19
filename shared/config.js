@@ -12,5 +12,5 @@
    ===================================================================== */
 window.GUDE_APPS = {
   supabaseUrl: 'https://bjcxsnkeahymlalpwugl.supabase.co',
-  supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqY3hzbmtlYWh5bWxhbHB3dWdsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0NjE2MjMsImV4cCI6MjEwMzAzNzYyM30.xqdsthYQvEGOGd-FJ1A8EkAesh9jAbNM7NcA9sNsLWs'
+  supabaseKey: 'sb_publishable_abId2p7VCDx2fpxXngHW5Q_2wf_PNwM'
 };
