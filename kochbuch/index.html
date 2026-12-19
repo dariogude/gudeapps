@@ -1,0 +1,4499 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1410">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mein Kochbuch</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Kochbuch">
+<meta name="apple-mobile-web-app-title" content="Kochbuch">
+<link rel="apple-touch-icon" href="../icons/icon-maskable-192.png">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAKD0lEQVR42u3dW2wU1wHG8XOZ6+56fWGxsbnEsYkNFNyUyG2BmEgEESq1BFU8tEmJ1EvUh1ZKUikJL6hSFanhuVKVRrQgoqYVTUElChSkFKSCCYkJRDUYCJeAjY3XBl/We5udc04ftqKtig2is7N7rO8vXrJ58OzOb8+ZM7O7Q5sSNQShh43hJUAAhAAIARACIIQACAEQAiAEQAgBEAIgBEAIgBACIARACIAQACEEQAiAEAAhAEIAhBAAIQBCAIQACCEAQgCEAAgBEEIAhAAIARACIIQACAWTEcLfkFJJqXwh8XKHNzAwyhnlnOkNSEjl+2JuXbQhUfWVZfMpxZ4NI87otYGxK9dvD41MSqVMg2sJqOCLRG1049r2jV3tNXHHNg0CQGFV8GXe83t6B/Yf6b1wJUkZZaV5+9JS/MyvUsQr+J0rFv7sB131dbGCL6RSSmG3hhql1DSZ78v9R3p37+uRUpViRuNVESdgPYRIKb+/pfPH3/l6LGJ7vgCdciWEIoQub5vXsaTxbN9QKpNnjFY6IM8Tq1Y+8pPnV1NKhISd8ielWtRUE43Y3Z9ep5TQQOeygAH5vmxZWLf9p+sNg0noqaRDoscenVsoiLMXBo1AJ7KAJ0Wp1Ob1X6qNu9BTedOZ/Oa6pfVzYsFOC0Guwnwh25oTXZ2P5j1xv6NsSRROCwV53EkJpYzPDKh+TuwbTy3Zs/80Z7wSAQkhFzcnqqJOLl+YmY7pxJ2qBkIwSgW24CrkprKpYaIkZcYM88OKtnk80GOgIAFxxp5YvkDIaYcWJX3LrWlc8nRVYrHpVgNQYIAI9f1cdmIoefn4+K3zjJvTvcOb59c2NsSHkpNBLekDPpEYda2Z9bR8bWukZoESBSV97PgApzDGzapES7R24fWz++70f8q4da/hnzi2YZlMVeYIRAiZ7nShUtKK1LZ0fi9S3ST9vC47hjGDMKakUFJUPCIlRYFS9sjj3yaE3Bk4y+41lylFgj0tF9LVeErooo7NkZr5UhT0ObBgt/tP3+w9NDV6lTKuxTYrJSlli768OVLdFA76MAApKZx4QzTRrJGeoqDRG6cHeg+mRq5QynXZaqUkN5zapuUqlHVuKICUqK5v49zW7qiZMYMZli7Dz3++4PH6Nm5YIbzgYU1hzCAozNGTGSSUDz+E9olErNjDX5mR2QQIzc4ACAEQAiAEQOjh45wzxgAIPaSe0dHR4eFhHQ0BUJmjlDLOX37plb7zfaZpAlDwr6/jOI7rOo5T/DDvgzyiUZZlvfXrtw4fOlzwfWq62m2/UeF68vn8+wfez+ZyruNseGaD4zi5XG7mR2zb1uU7RI7rnv6kZ8ebOxhnb//m7Ww2+9RTa6urq6WUABTE8MhYOp1+7dVtyeHh+oaGNU+uicVi933EdV0hhBZjz/lz51780Yu5XC4SiZzsPtl9vPvY34/W1dUBUJCDkOs6bsR13X9PWPd9RINDB8ay+fwbv3jj2rUvIpGIUsowDMMwtJvCcBBdpuHHtnf88s2DBw9FIhGtnwgAlUfPsaPHdv12l+u6uj8XACrP/NV/40YqldL05CEAlT99Tz0DEAIgBEAIgBACIARACIAQAIUV5/zuJTDOOXYhAD1QxSumzIolk8l0Ol28UJ9MJpkV0+ga6uxLgy+M+r5PKS1+ZiMSjX5+8VImkzEMI5PJvP7qtsfa2zLpdDqdJor4BfxkDAD9z4TV2tra29ubz+ff+9N7SinOuWVZhBDDME6dOtXd3U0ptSxrbn2ipaV1dlwfwBQWTEKIeDz+x71/aGhoSKVSSt3j58qLD47dmXzu+ef+8sGBeDyuxafJMAKFlFLKsqztP98+OTHBGDNN6+TJk+/seceyLM/ztr6wddWqVYWC5/t+R0eHkvjhTgC6V5s2fYsUD5O5SynZvWt3cXxavXrVlu++QESWEOIXCn6hoPv+0G4K1mNzc7lcLpvNZbNEZD3Pu/u453lEZIv/y/f1PoKmlGYymRMnTjDDACD0kOvNocEhvU5JAFAF5TjO8hXL9TqSA6Ay53lecdmolLJte+nSpVKrVSQAlZOO53ldXV0rn1hZKBSKhrQ7BwFA5UlK2dn51Z2/27l337729nZ9VwD47ctyjD35/Lqn1216dlM8HieMar1+xAhUnuEnkUgUv9VPNL+fI0agshmaHU8EIxACIARACIAQACEEQAiAEAAhAEIIgBAAIQBCAIQQACEAQgCEAAghAEIAhAAIARACIIQACAEQAiAEQAgBEAIgBEAIgBACIARACIAQACEEQAiAEAAhAEIAhBAAIQBCAIQACCEAQgCEAAgBEEIzpt/9woo3Fi2mNL9bWzEpZfHp6HXDby0BFW9tfPd2f7Zt625IKRWLxRKJhG3bhmEwxgCohHn5/IZnNqx5cg2lVCkVjUa9fF5rQF4+//q2115+5aXi8BOPx4t3cAagEo5AruveHfxnxwhUVVVV/E/tbvut6zHQbDoO1fr+qViFIQBCAIQACAEQQgCEAAgB0H9HKaSGWmgveDh/huYzd5TS8XSZIkTHM93Uy4wpKWYJIMr45MgV30sT7cYhyijlRLeL5JSy8Vt9UhYIKfmWG+E8Hy8zPvrFqcb29VIUdHlPKykWdTwrlm00rKgU2lzgZNxMj/ePDf6DMTOEP2eE9az40MW/MW42LF4rha+LIcutIZQqJYkml2wZNzPjg9c+fld4Wcq4foD4tB9noZSSm+f+Sgipb+2ilCopiSYzA6Ws0jdVEUIpZSwz1n/1k3e97Bhl996zjNFgP7YWJCCp1NX+248va5reELt5/nBq5Ep147JYXbOex6cVatzLjE/c6hsf7PW9zAx6BpOp8cksY7QSASmlLl4boTM+T0roZPLSZPIS4xb2e7BHbFL6jBkzzFycs5vDE3cmspbJKxGQafDP+gb7h8Yb6+NCyOlXNgYhRCmBvR7wRMvvc9Qspfyw+3LlLuMZo7fHMh8c7bOtBwFO8S/Qf/fJtowLV0Y+OnPdNHiFAiKEmCY/cuLzU5/1B7uV6P9/b4+nsrv39Xi+CPasFgt8Q6cy+V/tOT4xlbMtA3uuQvQ4tvH7A2d6egcCf2PzqogT+Ep+YirXd3l4/rzqBfOqhcBSq5zZlpFK53fu/fjg0QuGyQM/HUGbEjWl2G7P86vj7g+3dK7tbIlGLCmVL2TxfAV2aghrMsYY51RKdeHqyO4/95zuHXBssxSXZEoFiBBSRNO6aM6mdcuaF9Q2z6/V8ZuXms5Zw7enbg5PfNh9+aMz1z1flO6QtISAivlCSqkskzfVxymlOHkYyoqejk1mxyayhBDTYCV935Yc0L+GVEWEzt9+0m8QojTA080zZIT1niAGx2fKZqNUvAQIgBAAIQBCAIQQACEAQgCEAAghAEIAhAAIARBCAIQACAEQAiCEAAgBEAIgBEAIgBACIBR2/wSf0+65xCsW6AAAAABJRU5ErkJggg==">
+<!-- GUDE Apps: Server und Supabase-Bibliothek kommen zentral aus ../shared/
+     (Projekt und Schlüssel nur in shared/config.js pflegen) -->
+<script src="../shared/config.js"></script>
+<script>
+  window.SUPABASE_CONFIG = {
+    url:     (window.GUDE_APPS || {}).supabaseUrl || '',
+    anonKey: (window.GUDE_APPS || {}).supabaseKey || ''
+  };
+</script>
+<script src="../shared/supabase-2.118.0.js"></script>
+
+<style>
+  :root {
+    --ink: #1a1410;
+    --ink-soft: #3a3028;
+    --surface: #f7f3ec;
+    --surface-card: #ffffff;
+    --accent: #c8a96e;
+    --accent-dark: #a8884e;
+    --muted: #8a7d6a;
+    --line: #e8e2d9;
+    --line-soft: #f0ece4;
+    --error: #c0392b;
+    --warn: #d4900b;
+    --ok: #27ae60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background: var(--surface);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+  }
+
+  /* ── App shell ── */
+  #app {
+    max-width: 600px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: var(--surface);
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    background: var(--ink);
+    padding: env(safe-area-inset-top, 16px) 20px 16px;
+    padding-top: max(env(safe-area-inset-top), 44px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    gap: 12px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+  .topbar-back {
+    color: var(--accent);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .topbar-back:active { opacity: 0.6; }
+  .topbar-title {
+    color: var(--surface);
+    font-size: 19px;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .topbar-actions { display: flex; gap: 16px; align-items: center; }
+  .icon-btn {
+    color: var(--accent);
+    font-size: 22px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    line-height: 1;
+    padding: 4px;
+  }
+  .icon-btn:active { opacity: 0.6; }
+  .icon-btn.text { font-size: 14px; font-family: 'Courier New', monospace; letter-spacing: 0.04em; }
+
+  /* ── Views ── */
+  .view { display: none; flex-direction: column; flex: 1; }
+  .view.active { display: flex; }
+
+  /* ── Search + categories ── */
+  .search-bar {
+    margin: 14px 16px 10px;
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .search-bar input {
+    border: none;
+    outline: none;
+    flex: 1;
+    font-size: 14px;
+    color: var(--ink);
+    background: none;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-clear {
+    border: none;
+    background: var(--line-soft);
+    color: var(--muted);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .search-clear:active { background: var(--line); }
+
+  .search-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px 12px;
+    margin-top: -2px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .search-toggle input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+  .thermomix-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    padding: 4px 2px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .thermomix-toggle input { accent-color: var(--accent); width: 18px; height: 18px; cursor: pointer; }
+  .thermomix-toggle .tmx-icon { font-size: 16px; }
+  .tmx-hint {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 2px;
+  }
+
+  .category-row {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .category-row::-webkit-scrollbar { display: none; }
+
+  /* Time quick-filter row */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    align-items: center;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-label {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    margin-right: 2px;
+  }
+  .time-chip {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: all 0.15s;
+  }
+  .time-chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .total-hint {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--accent-dark);
+    margin-top: -8px;
+    padding-left: 2px;
+  }
+  .cat-chip {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: all 0.15s;
+  }
+  .cat-chip.active {
+    background: var(--ink);
+    color: var(--accent);
+    border-color: var(--ink);
+  }
+
+  /* ── Recipe list ── */
+  .recipe-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .recipe-card {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .recipe-card:active { transform: scale(0.985); }
+  .recipe-thumb {
+    width: 88px;
+    min-height: 88px;
+    background: var(--line);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    background-size: cover;
+    background-position: center;
+  }
+  .recipe-info { padding: 12px 14px; flex: 1; min-width: 0; }
+  .recipe-name {
+    font-size: 15px;
+    color: var(--ink);
+    font-weight: 600;
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .recipe-meta {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .recipe-tag {
+    background: var(--line-soft);
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-top: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    letter-spacing: 0.02em;
+  }
+  .recipe-tag .tag-icon { font-size: 13px; font-weight: 400; }
+
+  /* category + thermomix marker row in list cards */
+  .tag-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  .tag-row .recipe-tag { margin-top: 0; }
+  .tmx-marker {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 8px;
+    background: #e8f0e0;
+    border: 1px solid #cdddbf;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    color: #4a6b32;
+  }
+
+  /* thermomix chip in detail meta row */
+  .meta-chip.tmx-chip {
+    background: #e8f0e0;
+    border-radius: 12px;
+    padding: 3px 10px;
+    color: #4a6b32;
+    font-weight: 700;
+  }
+
+  /* clickable Cookidoo link in detail */
+  .thermomix-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #f0f6ea;
+    border: 1px solid #cdddbf;
+    border-radius: 12px;
+    padding: 14px;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  .thermomix-link:active { background: #e4eed9; }
+  .tmx-link-icon { font-size: 18px; flex-shrink: 0; line-height: 1.3; }
+  .tmx-link-text { font-size: 14px; color: var(--ink); line-height: 1.5; word-break: break-word; }
+  .tmx-link-url {
+    display: block;
+    margin-top: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: #3a7a1f;
+    text-decoration: underline;
+    word-break: break-all;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 32px;
+    text-align: center;
+    gap: 8px;
+  }
+  .empty-state .empty-icon { font-size: 48px; opacity: 0.4; margin-bottom: 8px; }
+  .empty-state h3 { font-size: 18px; font-weight: 400; color: var(--ink); }
+  .empty-state p {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 280px;
+  }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+    right: max(20px, calc((100vw - 600px)/2 + 20px));
+    width: 56px;
+    height: 56px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(200,169,110,0.45);
+    border: none;
+    z-index: 65;
+    transition: transform 0.15s;
+  }
+  .fab:active { transform: scale(0.92); }
+
+  /* ── Detail view ── */
+  .detail-hero {
+    height: 220px;
+    background: linear-gradient(160deg, #2c2418 0%, var(--ink) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 72px;
+    flex-shrink: 0;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+  }
+  .detail-body { flex: 1; overflow-y: auto; padding: 22px 18px 60px; }
+  .detail-title {
+    font-size: 26px;
+    color: var(--ink);
+    font-weight: 400;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .detail-meta-row { display: flex; gap: 18px; margin-bottom: 22px; flex-wrap: wrap; }
+  .meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .section-label {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--accent-dark);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .servings-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .scale-readout { min-width: 90px; text-align: center; color: var(--ink); }
+  .scale-note {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: var(--accent-dark);
+    background: rgba(200,169,110,0.08);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .ingredient-fixed { color: var(--line); font-size: 11px; }
+  .servings-btn {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface-card);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .servings-btn:active { background: var(--line); }
+  .ingredient-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 14px;
+    color: var(--ink);
+    gap: 12px;
+  }
+  .ingredient-amount {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .step-item { display: flex; gap: 14px; margin-bottom: 16px; }
+  .step-num {
+    width: 26px; height: 26px;
+    background: var(--ink);
+    border-radius: 50%;
+    color: var(--accent);
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-text { font-size: 14px; color: var(--ink-soft); line-height: 1.6; flex: 1; }
+  .detail-notes {
+    margin-top: 8px;
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+
+  /* ── Form (add/edit) ── */
+  .form-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ai-upload-area {
+    border: 2px dashed var(--accent);
+    border-radius: 16px;
+    padding: 26px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(200,169,110,0.06);
+    transition: background 0.2s;
+  }
+  .ai-upload-area:active { background: rgba(200,169,110,0.14); }
+  .ai-upload-area .upload-icon { font-size: 38px; margin-bottom: 8px; }
+  .ai-upload-area h3 { font-size: 15px; color: var(--ink); margin-bottom: 5px; font-weight: 600; }
+  .ai-upload-area p {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .divider-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .divider-or::before, .divider-or::after {
+    content: ''; flex: 1; height: 1px; background: var(--line);
+  }
+  .field-group { display: flex; flex-direction: column; gap: 7px; }
+  .field-label {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .field-input {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    color: var(--ink);
+    font-family: Georgia, serif;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+  .field-input:focus { border-color: var(--accent); }
+  .field-input::placeholder {
+    color: #b8ae9e;
+    font-style: italic;
+    opacity: 1;
+  }
+  textarea.field-input::placeholder { line-height: 1.5; }
+  textarea.field-input { min-height: 100px; resize: vertical; line-height: 1.5; }
+  .field-row { display: flex; gap: 12px; }
+  .field-row > .field-group { flex: 1; }
+
+  .photo-preview-wrap { position: relative; }
+  .photo-preview {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    display: block;
+  }
+  .photo-remove {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: rgba(26,20,16,0.8);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 30px; height: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .save-btn {
+    background: var(--ink);
+    color: var(--accent);
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    text-align: center;
+    margin-top: 4px;
+    transition: opacity 0.2s;
+  }
+  .save-btn:active { opacity: 0.8; }
+  .save-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .delete-link {
+    text-align: center;
+    color: var(--error);
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 10px;
+    margin-top: 4px;
+  }
+
+  /* ── AI processing overlay ── */
+  .ai-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--ink);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px;
+    text-align: center;
+  }
+  .ai-overlay.active { display: flex; }
+  .ai-spinner {
+    width: 64px; height: 64px;
+    border: 3px solid #2c2418;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-title { font-size: 21px; color: var(--surface); margin-bottom: 8px; }
+  .ai-sub {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 32px;
+    max-width: 280px;
+  }
+  .ai-step-list { text-align: left; width: 100%; max-width: 280px; display: flex; flex-direction: column; gap: 13px; }
+  .ai-step {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #5a5248;
+    transition: color 0.3s;
+  }
+  .ai-step.done { color: var(--accent); }
+  .ai-step.active { color: var(--surface); }
+  .ai-step-icon { font-size: 16px; width: 20px; text-align: center; }
+  .ai-error {
+    color: var(--error);
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    margin-top: 24px;
+    line-height: 1.6;
+    max-width: 300px;
+  }
+  .ai-error-btn {
+    margin-top: 16px;
+    background: none;
+    border: 1px solid #5a5248;
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  /* ── Settings / Sync ── */
+  .settings-body { flex: 1; overflow-y: auto; padding: 20px 16px 60px; display: flex; flex-direction: column; gap: 24px; }
+  .settings-section h3 {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--accent-dark);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .settings-card {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .settings-card p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .settings-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 13px;
+  }
+  .settings-stat:last-child { border-bottom: none; }
+  .settings-stat .label { color: var(--muted); font-family: 'Courier New', monospace; font-size: 12px; }
+  .settings-stat .value { color: var(--ink); font-weight: 600; }
+
+  /* ── Statistik ── */
+  .stat-big-row { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat-big {
+    flex: 1;
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-big .num { font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+  .stat-big .lbl { font-family: 'Courier New', monospace; font-size: 10px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-bar-row { margin-bottom: 11px; }
+  .stat-bar-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 5px; }
+  .stat-bar-head .name { color: var(--ink); display: flex; align-items: center; gap: 6px; overflow: hidden; }
+  .stat-bar-head .name .e { font-size: 15px; flex-shrink: 0; }
+  .stat-bar-head .cnt { color: var(--accent-dark); font-weight: 700; font-family: 'Courier New', monospace; flex-shrink: 0; margin-left: 8px; }
+  .stat-bar-track { height: 8px; background: var(--line-soft); border-radius: 4px; overflow: hidden; }
+  .stat-bar-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+  .stat-empty { color: var(--muted); font-size: 13px; font-style: italic; text-align: center; padding: 20px; }
+  .stat-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 16px;
+    background: var(--line-soft);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink);
+    max-width: 100%;
+  }
+  .stat-chip .e { font-size: 13px; flex-shrink: 0; }
+  .stat-chip .chip-cnt {
+    color: var(--accent-dark);
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    margin-left: 2px;
+  }
+  .stat-chip.never {
+    background: var(--surface-card);
+    color: var(--ink-soft);
+    border-style: dashed;
+  }
+  .action-btn {
+    width: 100%;
+    background: var(--ink);
+    color: var(--accent);
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .action-btn:active { opacity: 0.8; }
+  .action-btn.outline {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+  .merge-radio { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .merge-option {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    cursor: pointer;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    transition: border-color 0.15s;
+  }
+  .merge-option.selected { border-color: var(--accent); background: rgba(200,169,110,0.05); }
+  .merge-option input { margin-top: 3px; accent-color: var(--accent); }
+  .merge-option .opt-title { font-size: 13px; color: var(--ink); font-weight: 600; }
+  .merge-option .opt-desc { font-family: 'Courier New', monospace; font-size: 10px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+
+  /* ── Confidence (AI review) ── */
+  .confidence-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .confidence-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--surface);
+    padding: 12px 22px;
+    border-radius: 24px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    white-space: nowrap;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--error); }
+  .toast.success { background: var(--ok); }
+
+  /* ── Modal ── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,20,16,0.6);
+    z-index: 150;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 24px;
+    max-width: 340px;
+    width: 100%;
+  }
+  .modal h3 { font-size: 18px; font-weight: 400; margin-bottom: 10px; }
+  .modal p { font-size: 13px; color: var(--ink-soft); line-height: 1.6; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    border: none;
+  }
+  .modal-btn.cancel { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  .modal-btn.confirm { background: var(--error); color: #fff; }
+  .modal-btn.save-confirm { background: var(--ink); color: var(--accent); }
+  .note-holiday-line {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--error);
+    background: rgba(192,57,43,0.07);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(200,169,110,0.3); border-radius: 2px; }
+
+  .hidden-input { display: none; }
+
+  /* ════ TAB BAR ════ */
+  .tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    background: var(--ink);
+    display: flex;
+    z-index: 60;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    border-top: 1px solid rgba(200,169,110,0.2);
+  }
+  .tab-item {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 10px 0 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    color: #6a6256;
+    transition: color 0.15s;
+  }
+  .tab-item.active { color: var(--accent); }
+  .tab-icon { font-size: 21px; line-height: 1; filter: grayscale(1) opacity(0.6); transition: filter 0.15s; }
+  .tab-item.active .tab-icon { filter: none; }
+  .tab-text { font-family: 'Courier New', monospace; font-size: 10px; letter-spacing: 0.04em; }
+
+  /* leave room above the tab bar in scrollable areas */
+  .recipe-list { padding-bottom: 150px !important; }
+  .detail-body, .form-body, .settings-body { padding-bottom: 90px; }
+
+  /* ════ WEEK NAVIGATION ════ */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
+  }
+  .week-arrow {
+    background: var(--ink);
+    color: var(--accent);
+    border: none;
+    border-radius: 12px;
+    width: 48px;
+    height: 44px;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+  .week-arrow:active { opacity: 0.7; }
+  .week-label {
+    flex: 1;
+    text-align: center;
+    font-size: 16px;
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .week-label:active { background: var(--line-soft); }
+
+  /* ════ PLAN TABLE ════ */
+  .plan-scroll { flex: 1; overflow-y: auto; padding: 0 12px 150px; }
+  .plan-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface-card);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .plan-table th {
+    background: var(--line-soft);
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding: 12px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  .col-day { width: 58px; text-align: center !important; }
+  .col-food { width: 42%; }
+  .col-info { width: 38%; }
+
+  .plan-table td {
+    padding: 0;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+  }
+  .plan-row:last-child td { border-bottom: none; }
+
+  /* Day cell (colored) */
+  .day-cell {
+    text-align: center;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 14px 4px !important;
+    color: var(--ink);
+    position: relative;
+  }
+  .day-cell.draggable {
+    cursor: grab;
+    touch-action: none; /* let pointer events drive the drag, not the scroller */
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .drag-grip {
+    display: block;
+    font-size: 12px;
+    color: rgba(26,20,16,0.35);
+    line-height: 1;
+    margin-bottom: 3px;
+    letter-spacing: -1px;
+  }
+  .day-sub { font-family: 'Courier New', monospace; font-size: 9px; font-weight: 400; color: rgba(26,20,16,0.55); margin-top: 2px; }
+
+  /* drag states */
+  .plan-row.drag-source { opacity: 0.4; }
+  .plan-row.drag-source .food-cell,
+  .plan-row.drag-source .info-cell { background: var(--line-soft); }
+  .plan-row.drag-over {
+    outline: 2px dashed var(--accent);
+    outline-offset: -3px;
+  }
+  .plan-row.drag-over .food-cell,
+  .plan-row.drag-over .info-cell { background: rgba(200,169,110,0.14); }
+
+  .drag-ghost {
+    position: fixed;
+    transform: translate(-50%, -140%);
+    background: var(--ink);
+    color: var(--accent);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 300;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    white-space: nowrap;
+  }
+
+  /* weekday colors (like the photo) */
+  .d-so { background: #ffe0e0; }
+  .d-mo { background: #ffe2c4; }
+  .d-di { background: #ffc9cf; }
+  .d-mi { background: #ffe08a; }
+  .d-do { background: #e3c4ff; }
+  .d-fr { background: #aee9ff; }
+  .d-sa { background: #c4f5c4; }
+  .d-next { background: #f7f3ec; color: var(--muted); }
+  .d-next .day-sub { color: var(--muted); }
+
+  /* holiday hatch overlay on the whole row */
+  .plan-row.holiday .food-cell,
+  .plan-row.holiday .info-cell {
+    background-image: repeating-linear-gradient(
+      45deg,
+      rgba(192,57,43,0.07),
+      rgba(192,57,43,0.07) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+  }
+
+  .food-cell { padding: 12px 10px !important; cursor: pointer; min-height: 56px; }
+  .food-cell:active { background: var(--line-soft); }
+  .food-entry {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink);
+    padding: 3px 0;
+    line-height: 1.3;
+  }
+  .food-entry .entry-emoji { font-size: 14px; flex-shrink: 0; }
+  .food-entry .entry-name { overflow-wrap: anywhere; }
+  .food-entry.linked { color: var(--ink); }
+  .food-entry.linked .entry-name { border-bottom: 1px dotted var(--accent-dark); }
+  .food-entry.freetext { color: var(--ink-soft); font-style: italic; }
+  .food-entry.special { color: var(--ink-soft); }
+  .food-empty { color: var(--muted); font-size: 13px; font-style: italic; opacity: 0.6; }
+
+  .info-cell {
+    padding: 12px 10px !important;
+    font-size: 12px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .info-cell:active { background: var(--line-soft); }
+  .info-holiday { color: var(--error); font-weight: 600; font-size: 11px; }
+  .info-note { font-family: Georgia, serif; }
+  .info-placeholder { color: var(--muted); opacity: 0.4; font-size: 16px; }
+
+  /* ════ PLAN FOOTER ════ */
+  .plan-footer {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 58px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: linear-gradient(to top, var(--surface) 70%, transparent);
+  }
+  .plan-btn {
+    flex: 1;
+    border-radius: 10px;
+    padding: 12px 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    border: none;
+    letter-spacing: 0.02em;
+  }
+  .plan-btn.outline { background: var(--surface-card); border: 1px solid var(--line); color: var(--ink-soft); }
+  .plan-btn.danger-outline { background: var(--surface-card); border: 1px solid var(--error); color: var(--error); flex: 0 0 auto; padding: 12px 14px; }
+  .plan-btn:active { opacity: 0.75; }
+
+  /* ════ DAY ACTION SHEET ════ */
+  #day-sheet.modal-backdrop { align-items: flex-end; }
+  .sheet {
+    background: var(--surface);
+    border-radius: 22px 22px 0 0;
+    padding: 12px 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
+    width: 100%;
+    max-width: 600px;
+    animation: sheetUp 0.22s ease;
+  }
+  @keyframes sheetUp { from { transform: translateY(40px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+  .sheet-handle { width: 40px; height: 4px; background: var(--line); border-radius: 2px; margin: 0 auto 14px; }
+  .sheet-title { font-size: 19px; margin-bottom: 14px; text-align: center; }
+  .sheet-entries { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .sheet-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .sheet-entry-name { flex: 1; font-size: 14px; color: var(--ink); }
+  .sheet-entry-name.linked { cursor: pointer; }
+  .sheet-entry-name.linked b { border-bottom: 1px dotted var(--accent-dark); }
+  .sheet-entry-sub { font-family: 'Courier New', monospace; font-size: 10px; color: var(--muted); }
+  .sheet-entry-del {
+    background: none; border: none; color: var(--error);
+    font-size: 20px; cursor: pointer; padding: 2px 6px; flex-shrink: 0;
+  }
+  .sheet-btn {
+    width: 100%;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    margin-top: 8px;
+    letter-spacing: 0.04em;
+  }
+  .sheet-btn.add { background: var(--ink); color: var(--accent); }
+  .sheet-btn.cancel { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  .sheet-btn:active { opacity: 0.8; }
+  .sheet-quick {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .sheet-quick-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sheet-quick-btn:active { background: var(--line-soft); }
+  .sheet-quick-btn span { font-size: 15px; }
+  .sheet-eatingout { margin: 8px 0 4px; }
+  .sheet-entries:empty::after {
+    content: 'Noch nichts geplant.';
+    color: var(--muted); font-family: 'Courier New', monospace; font-size: 12px;
+    display: block; text-align: center; padding: 8px;
+  }
+
+  /* ════ PICKER ════ */
+  .picker-freetext { padding: 4px 16px 0; }
+  .picker-special {
+    display: flex;
+    gap: 10px;
+    padding: 8px 16px 4px;
+  }
+  .special-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-card);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .special-btn:active { background: var(--line-soft); }
+  .special-btn .special-icon { font-size: 16px; }
+  .picker-eatingout { padding: 6px 16px 4px; }
+  .picker-cat-row {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 8px 16px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .picker-cat-row::-webkit-scrollbar { display: none; }
+  .picker-cat-chip {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface-card);
+    font-size: 12px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .picker-cat-chip.active {
+    background: var(--ink);
+    color: var(--accent);
+    border-color: var(--ink);
+  }
+  #picker-list { padding-bottom: 120px !important; }
+
+  /* ── Auth / Login-Screen (gleicher navy/gold Stil) ── */
+  #auth-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--surface);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+  #auth-screen.show { display: flex; }
+  .auth-box {
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+  }
+  .auth-logo {
+    font-size: 52px;
+    margin-bottom: 14px;
+  }
+  .auth-title {
+    font-family: Georgia, serif;
+    font-size: 26px;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .auth-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .auth-field {
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-card);
+    font-size: 16px;
+    color: var(--ink);
+    outline: none;
+  }
+  .auth-field:focus { border-color: var(--accent); }
+  .auth-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 6px;
+    border: none;
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .auth-btn:active { opacity: 0.85; }
+  .auth-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .auth-toggle {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .auth-toggle a {
+    color: var(--accent-dark);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .auth-msg {
+    min-height: 20px;
+    margin: 10px 0 4px;
+    font-size: 14px;
+  }
+  .auth-msg.error { color: var(--error); }
+  .auth-msg.ok    { color: var(--ok); }
+  .auth-offline-note {
+    margin-top: 26px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════ AUTH / LOGIN ════ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">🍲</div>
+    <div class="auth-title">Mein Kochbuch</div>
+    <div class="auth-sub" id="auth-sub">Anmelden, um deine Rezepte zu synchronisieren</div>
+
+    <input type="email" id="auth-email" class="auth-field" placeholder="E-Mail" autocomplete="email">
+    <input type="password" id="auth-password" class="auth-field" placeholder="Passwort" autocomplete="current-password">
+
+    <div class="auth-msg" id="auth-msg"></div>
+
+    <button class="auth-btn" id="auth-submit" onclick="handleAuthSubmit()">Anmelden</button>
+
+    <div class="auth-toggle" id="auth-toggle" style="display:none">
+      Noch kein Konto? <a onclick="toggleAuthMode()">Registrieren</a>
+    </div>
+
+    <div class="auth-offline-note" id="auth-offline-note" style="display:none;">
+      Kein Cloud-Sync konfiguriert — die App läuft lokal auf diesem Gerät.
+    </div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- ════ VIEW: LIST ════ -->
+  <div id="view-list" class="view active">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-back" onclick="location.href='../'" aria-label="Zurück zu GUDE Apps">← Apps</button>
+        <span class="topbar-title">Mein Kochbuch</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="showView('settings')" title="Einstellungen & Sync">⚙</button>
+      </div>
+    </div>
+    <div class="search-bar">
+      🔍 <input type="text" id="search-input" placeholder="Titel suchen …" oninput="onSearchInput()">
+      <button class="search-clear" id="search-clear" onclick="clearSearch()" style="display:none;" aria-label="Suche leeren">✕</button>
+    </div>
+    <label class="search-toggle">
+      <input type="checkbox" id="search-extended" onchange="renderList()">
+      <span>Erweiterte Suche (auch Zutaten &amp; Notizen)</span>
+    </label>
+    <div class="category-row" id="category-row"></div>
+    <div class="filter-row" id="time-filter-row">
+      <span class="filter-label">Zeit:</span>
+      <div class="time-chip" data-kind="work" data-max="20" onclick="toggleTimeFilter(this)">Arbeit ≤20</div>
+      <div class="time-chip" data-kind="work" data-max="45" onclick="toggleTimeFilter(this)">Arbeit ≤45</div>
+      <div class="time-chip" data-kind="total" data-max="45" onclick="toggleTimeFilter(this)">Gesamt ≤45</div>
+      <div class="time-chip" data-kind="total" data-max="90" onclick="toggleTimeFilter(this)">Gesamt ≤90</div>
+    </div>
+    <div class="recipe-list" id="recipe-list"></div>
+    <button class="fab" onclick="openAdd()">＋</button>
+  </div>
+
+  <!-- ════ VIEW: DETAIL ════ -->
+  <div id="view-detail" class="view">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-back" onclick="detailBack()">← Zurück</button>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="planFromDetail()" title="Auf Tag legen">🗓</button>
+        <button class="icon-btn" onclick="editCurrent()" title="Bearbeiten">✎</button>
+      </div>
+    </div>
+    <div class="detail-hero" id="detail-hero"></div>
+    <div class="detail-body" id="detail-body"></div>
+  </div>
+
+  <!-- ════ VIEW: FORM (add/edit) ════ -->
+  <div id="view-form" class="view">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-back" onclick="cancelForm()">← Abbrechen</button>
+      </div>
+      <div class="topbar-title" id="form-title" style="font-size:17px;">Neues Rezept</div>
+      <div class="topbar-actions"></div>
+    </div>
+    <div class="form-body">
+      <div id="ai-upload-block" style="display:none;">
+        <div class="ai-upload-area" onclick="document.getElementById('ai-photo-input').click()">
+          <div class="upload-icon">📸</div>
+          <h3>Foto → Rezept per AI</h3>
+          <p>Foto von Rezept, Kochbuchseite oder<br>handgeschriebenem Zettel. Claude erkennt<br>und strukturiert alles automatisch.</p>
+        </div>
+        <input type="file" id="ai-photo-input" class="hidden-input" accept="image/*" onchange="handleAiPhoto(event)">
+        <div class="divider-or" style="margin-top:16px;">oder manuell eingeben</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Titelfoto (Thumbnail)</div>
+        <div id="photo-slot">
+          <button class="action-btn outline" onclick="document.getElementById('cover-photo-input').click()">📷 Foto wählen</button>
+        </div>
+        <input type="file" id="cover-photo-input" class="hidden-input" accept="image/*" onchange="handleCoverPhoto(event)">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Rezeptname *</div>
+        <input type="text" class="field-input" id="f-name" placeholder="Name des Gerichts">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Kategorie</div>
+        <select class="field-input" id="f-category">
+          <option>Pasta</option>
+          <option>Reis</option>
+          <option>Kartoffeln</option>
+          <option>Teig</option>
+          <option>Hülsenfrüchte</option>
+          <option>Salat</option>
+          <option>Dessert</option>
+          <option>Sonstige</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">Arbeitszeit (Min.)</div>
+          <input type="number" class="field-input" id="f-work" placeholder="z.B. 15" inputmode="numeric" oninput="updateTotalHint()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Kochzeit (Min.)</div>
+          <input type="number" class="field-input" id="f-cook" placeholder="z.B. 30" inputmode="numeric" oninput="updateTotalHint()">
+        </div>
+      </div>
+      <div class="total-hint" id="total-hint">Gesamtzeit: –</div>
+
+      <div class="field-group">
+        <div class="field-label">Portionen</div>
+        <input type="number" class="field-input" id="f-servings" placeholder="z.B. 4" inputmode="numeric">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Zutaten (eine pro Zeile)</div>
+        <textarea class="field-input" id="f-ingredients" placeholder="Menge + Zutat, z.B.&#10;200 g Mehl&#10;1 Prise Salz&#10;…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Zubereitung (ein Schritt pro Zeile)</div>
+        <textarea class="field-input" id="f-steps" placeholder="Ein Arbeitsschritt pro Zeile, z.B.&#10;Zutaten vermengen&#10;…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Notizen (optional)</div>
+        <textarea class="field-input" id="f-notes" placeholder="Tipps, Variationen, Herkunft …" style="min-height:60px;"></textarea>
+      </div>
+
+      <label class="thermomix-toggle">
+        <input type="checkbox" id="f-thermomix" onchange="toggleThermomixField()">
+        <span><span class="tmx-icon">™️</span> Thermomix-Rezept (Cookidoo®-Link)</span>
+      </label>
+      <div class="field-group" id="thermomix-field" style="display:none;">
+        <div class="field-label">Cookidoo®-Link</div>
+        <textarea class="field-input" id="f-thermomix-link" placeholder="Link hier einfügen, z.B.&#10;Schau dir dieses köstliche Rezept an … https://cookidoo.de/recipes/recipe/de-DE/r443666" style="min-height:60px;"></textarea>
+        <div class="tmx-hint">Du kannst den ganzen Teilen-Text einfügen — der Link wird automatisch erkannt.</div>
+      </div>
+
+      <button class="save-btn" id="save-btn" onclick="saveRecipe()">REZEPT SPEICHERN</button>
+      <div class="delete-link" id="delete-link" style="display:none;" onclick="confirmDelete()">Rezept löschen</div>
+    </div>
+  </div>
+
+  <!-- ════ VIEW: SETTINGS / SYNC ════ -->
+  <div id="view-settings" class="view">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-back" onclick="showView('list')">← Zurück</button>
+      </div>
+      <div class="topbar-title" style="font-size:17px;">Einstellungen & Sync</div>
+      <div class="topbar-actions"></div>
+    </div>
+    <div class="settings-body">
+
+      <div class="settings-section" id="account-section" style="display:none;">
+        <h3>Konto</h3>
+        <div class="settings-card">
+          <div class="settings-stat"><span class="label">Angemeldet als</span><span class="value" id="account-email" style="font-size:13px;">–</span></div>
+          <div class="settings-stat"><span class="label">Sync</span><span class="value" style="color:var(--ok);">Cloud aktiv</span></div>
+          <button class="action-btn outline" style="margin-top:12px;" onclick="handleLogout()">Abmelden</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <button class="action-btn" onclick="openStats()">📊 Statistik anzeigen</button>
+      </div>
+
+      <div class="settings-section">
+        <h3>Übersicht</h3>
+        <div class="settings-card">
+          <div class="settings-stat"><span class="label">Rezepte</span><span class="value" id="stat-count">0</span></div>
+          <div class="settings-stat"><span class="label">Speicher belegt</span><span class="value" id="stat-size">0 KB</span></div>
+          <div class="settings-stat"><span class="label">Zuletzt geändert</span><span class="value" id="stat-modified">–</span></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Sync — Export</h3>
+        <div class="settings-card">
+          <p>Exportiert alle Rezepte samt Fotos als Backup-Datei. Diese kannst du auf einem anderen Gerät importieren oder als Sicherung aufbewahren.</p>
+          <button class="action-btn" onclick="exportData()">⬇ Backup exportieren</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Sync — Import</h3>
+        <div class="settings-card">
+          <p>Backup-Datei von einem anderen Gerät einlesen.</p>
+          <div class="merge-radio" id="merge-radio">
+            <label class="merge-option selected" onclick="selectMerge('newer', this)">
+              <input type="radio" name="merge" value="newer" checked>
+              <div>
+                <div class="opt-title">Zusammenführen (empfohlen)</div>
+                <div class="opt-desc">Neuere Version gewinnt. Vorhandene Rezepte bleiben erhalten.</div>
+              </div>
+            </label>
+            <label class="merge-option" onclick="selectMerge('replace', this)">
+              <input type="radio" name="merge" value="replace">
+              <div>
+                <div class="opt-title">Komplett ersetzen</div>
+                <div class="opt-desc">Löscht alles Aktuelle und übernimmt nur das Backup.</div>
+              </div>
+            </label>
+          </div>
+          <button class="action-btn outline" onclick="document.getElementById('import-input').click()">⬆ Backup importieren</button>
+          <input type="file" id="import-input" class="hidden-input" accept=".json,application/json" onchange="importData(event)">
+        </div>
+      </div>
+
+      <div class="settings-section" style="display:none;">
+        <h3>AI-Einstellung</h3>
+        <div class="settings-card">
+          <p>Die Foto-Erkennung nutzt Claude. Sie funktioniert nur mit Internetverbindung. Alle Rezepte werden ausschließlich lokal auf diesem Gerät gespeichert.</p>
+          <div class="settings-stat"><span class="label">AI-Modell</span><span class="value">Claude Sonnet</span></div>
+          <div class="settings-stat"><span class="label">Speicherort</span><span class="value">Nur dieses Gerät</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════ VIEW: STATISTIK ════ -->
+  <div id="view-stats" class="view">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-back" onclick="showView('settings')">← Zurück</button>
+      </div>
+      <div class="topbar-title" style="font-size:17px;">Statistik</div>
+      <div class="topbar-actions"></div>
+    </div>
+    <div class="settings-body" id="stats-body">
+      <!-- filled by renderStats() -->
+    </div>
+  </div>
+
+  <!-- ════ VIEW: WOCHENPLAN ════ -->
+  <div id="view-plan" class="view">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-back" onclick="location.href='../'" aria-label="Zurück zu GUDE Apps">← Apps</button>
+        <span class="topbar-title">Wochenplan</span>
+      </div>
+      <div class="topbar-actions"></div>
+    </div>
+
+    <div class="week-nav">
+      <button class="week-arrow" onclick="changeWeek(-1)">◀</button>
+      <div class="week-label" id="week-label" onclick="goToCurrentWeek()">KW –</div>
+      <button class="week-arrow" onclick="changeWeek(1)">▶</button>
+    </div>
+
+    <div class="plan-scroll">
+      <table class="plan-table">
+        <thead>
+          <tr>
+            <th class="col-day">Tag</th>
+            <th class="col-food">Essen</th>
+            <th class="col-info">Info</th>
+          </tr>
+        </thead>
+        <tbody id="plan-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="plan-footer">
+      <button class="plan-btn outline" onclick="copyToNextWeek()">→ In nächste Woche kopieren</button>
+      <button class="plan-btn danger-outline" onclick="confirmClearWeek()">Woche leeren</button>
+    </div>
+  </div>
+
+  <!-- ════ VIEW: REZEPT-PICKER (Plan → Kochbuch) ════ -->
+  <div id="view-picker" class="view">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-back" onclick="cancelPicker()">← Abbrechen</button>
+      </div>
+      <div class="topbar-title" id="picker-title" style="font-size:16px;">Rezept wählen</div>
+      <div class="topbar-actions"></div>
+    </div>
+    <div class="search-bar">
+      🔍 <input type="text" id="picker-search" placeholder="Rezept suchen …" oninput="renderPicker()">
+      <button class="search-clear" id="picker-search-clear" onclick="clearPickerSearch()" style="display:none;" aria-label="Suche leeren">✕</button>
+    </div>
+
+    <div class="picker-special">
+      <button class="special-btn" onclick="addLeftovers()"><span class="special-icon">🥡</span> Reste</button>
+      <button class="special-btn" onclick="showEatingOut()"><span class="special-icon">🍽</span> Essen gehen</button>
+    </div>
+    <div class="picker-eatingout" id="picker-eatingout" style="display:none;">
+      <input type="text" id="picker-eatingout-input" class="field-input" placeholder="Wo? (z.B. „Italiener“, „bei Oma“)">
+      <button class="action-btn" style="margin-top:8px;" onclick="addEatingOut()">Eintragen</button>
+    </div>
+
+    <div class="picker-freetext">
+      <input type="text" id="picker-freetext-input" class="field-input" placeholder="Oder Freitext eintragen (z.B. „Unterwegs“)">
+      <button class="action-btn" style="margin-top:8px;" onclick="addFreetextEntry()">Freitext eintragen</button>
+    </div>
+    <div class="divider-or" style="margin:4px 16px;">oder Rezept aus dem Kochbuch</div>
+    <div class="picker-cat-row" id="picker-cat-row"></div>
+    <div class="recipe-list" id="picker-list"></div>
+  </div>
+
+</div>
+
+<!-- Tab bar -->
+<div class="tab-bar" id="tab-bar">
+  <button class="tab-item active" id="tab-kochbuch" onclick="switchTab('kochbuch')">
+    <span class="tab-icon">📖</span>
+    <span class="tab-text">Kochbuch</span>
+  </button>
+  <button class="tab-item" id="tab-plan" onclick="switchTab('plan')">
+    <span class="tab-icon">🗓</span>
+    <span class="tab-text">Wochenplan</span>
+  </button>
+</div>
+<div class="ai-overlay" id="ai-overlay">
+  <div id="ai-working">
+    <div class="ai-spinner"></div>
+    <div class="ai-title">AI liest dein Foto …</div>
+    <div class="ai-sub">Claude analysiert das Bild und strukturiert das Rezept automatisch.</div>
+    <div class="ai-step-list" id="ai-steps">
+      <div class="ai-step active" data-step="0"><span class="ai-step-icon">◌</span> Foto wird verarbeitet …</div>
+      <div class="ai-step" data-step="1"><span class="ai-step-icon">·</span> Bild an Claude senden</div>
+      <div class="ai-step" data-step="2"><span class="ai-step-icon">·</span> Rezept extrahieren</div>
+      <div class="ai-step" data-step="3"><span class="ai-step-icon">·</span> Felder befüllen</div>
+    </div>
+  </div>
+  <div id="ai-failed" style="display:none;">
+    <div style="font-size:48px; margin-bottom:16px;">😕</div>
+    <div class="ai-title">Hat nicht geklappt</div>
+    <div class="ai-error" id="ai-error-msg"></div>
+    <button class="ai-error-btn" onclick="closeAiOverlay()">Manuell eingeben</button>
+  </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-backdrop" id="delete-modal">
+  <div class="modal">
+    <h3>Rezept löschen?</h3>
+    <p>Dieses Rezept wird dauerhaft von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.</p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal()">Abbrechen</button>
+      <button class="modal-btn confirm" onclick="doDelete()">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Clear week confirm modal -->
+<div class="modal-backdrop" id="clearweek-modal">
+  <div class="modal">
+    <h3>Woche leeren?</h3>
+    <p>Alle Einträge dieser Woche werden entfernt. Deine Rezepte im Kochbuch bleiben erhalten.</p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeClearWeek()">Abbrechen</button>
+      <button class="modal-btn confirm" onclick="doClearWeek()">Leeren</button>
+    </div>
+  </div>
+</div>
+
+<!-- Day note editor modal -->
+<div class="modal-backdrop" id="note-modal">
+  <div class="modal">
+    <h3 id="note-modal-title">Notiz</h3>
+    <div id="note-modal-holiday" class="note-holiday-line" style="display:none;"></div>
+    <textarea id="note-modal-input" class="field-input" style="min-height:90px;" placeholder="z.B. Taufe, Escape Room DA, Geburtstag …"></textarea>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="modal-btn cancel" onclick="closeNoteModal()">Abbrechen</button>
+      <button class="modal-btn save-confirm" onclick="saveNoteModal()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Day action sheet -->
+<div class="modal-backdrop" id="day-sheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sheet-title">Montag</div>
+    <div class="sheet-entries" id="sheet-entries"></div>
+    <div class="sheet-quick" id="sheet-quick">
+      <button class="sheet-quick-btn" onclick="sheetAddLeftovers()"><span>🥡</span> Reste</button>
+      <button class="sheet-quick-btn" onclick="sheetToggleEatingOut()"><span>🍽</span> Essen gehen</button>
+    </div>
+    <div class="sheet-eatingout" id="sheet-eatingout" style="display:none;">
+      <input type="text" id="sheet-eatingout-input" class="field-input" placeholder="Wo? (z.B. „Italiener“, „bei Oma“)">
+      <button class="action-btn" style="margin-top:8px;" onclick="sheetAddEatingOut()">Eintragen</button>
+    </div>
+    <button class="sheet-btn add" id="sheet-add-btn" onclick="pickForCurrentDay()">＋ Gericht hinzufügen</button>
+    <button class="sheet-btn cancel" onclick="closeDaySheet()">Schließen</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   MEIN KOCHBUCH — Offline-First PWA
+   Speicher: IndexedDB · AI: Claude Vision · Sync: JSON-Export/Import
+   ════════════════════════════════════════════════════════════════ */
+
+'use strict';
+
+/* ─────────────────────────────────────────
+   1. STATE
+   ───────────────────────────────────────── */
+const State = {
+  recipes: [],
+  activeCategory: 'Alle',
+  currentId: null,        // recipe being viewed/edited
+  editMode: false,        // true = editing existing
+  coverPhoto: null,       // pending base64 thumbnail for the form
+  mergeMode: 'newer',
+  scalePercent: 100,      // current scaling in detail view (10% steps)
+  timeFilters: [],        // active time filters: [{kind:'work'|'total', max:Number}]
+  // ── tabs & meal plan ──
+  activeTab: 'kochbuch',  // 'kochbuch' | 'plan'
+  detailReturn: 'list',   // where detail's back button goes: 'list' | 'sheet'
+  plan: {},               // dateKey → { dateKey, entries:[{type,recipeId?,text?}], note }
+  weekOffset: 0,          // 0 = current week, ±N
+  pickerDateKey: null,    // which day we're picking a recipe for
+};
+
+const CATEGORIES = ['Alle', 'Pasta', 'Reis', 'Kartoffeln', 'Teig', 'Hülsenfrüchte', 'Salat', 'Dessert', 'Sonstige'];
+
+/* Emoji fallback per category (shown when no photo) */
+const CAT_EMOJI = {
+  'Pasta': '🍝', 'Reis': '🍚', 'Kartoffeln': '🥔', 'Teig': '🥐',
+  'Hülsenfrüchte': '🫘', 'Salat': '🥗', 'Dessert': '🍮', 'Sonstige': '🥘'
+};
+
+/* ─────────────────────────────────────────
+   2. DATENSCHICHT
+   ─────────────────────────────────────────
+   Zwei Backends mit identischer API:
+     • LocalDB    → IndexedDB (offline, dieses Gerät)
+     • SupabaseDB → Cloud-Sync für mehrere Personen
+   Das aktive Backend wird unten als `DB` gewählt — je
+   nachdem, ob in SUPABASE_CONFIG gültige Werte stehen.
+   Der restliche Code spricht nur `DB.*` an und merkt vom
+   Wechsel nichts.
+   ───────────────────────────────────────── */
+const LocalDB = {
+  _db: null,
+  NAME: 'kochbuch-db',
+  STORE: 'recipes',
+  PLAN_STORE: 'mealplan',
+  VERSION: 2,
+
+  open() {
+    return new Promise((resolve, reject) => {
+      let req;
+      try {
+        // Open WITHOUT a fixed version first, so we never trigger a
+        // VersionError if the on-disk DB is already at a higher version
+        // (which can happen after testing/migrations). We upgrade only
+        // if our required stores are missing.
+        req = indexedDB.open(this.NAME);
+      } catch (err) {
+        return reject(err);
+      }
+
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(this.STORE)) {
+          db.createObjectStore(this.STORE, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(this.PLAN_STORE)) {
+          db.createObjectStore(this.PLAN_STORE, { keyPath: 'dateKey' });
+        }
+      };
+
+      req.onblocked = () => {
+        // another tab/instance holds an older version open
+        reject(new Error('Datenbank ist in einem anderen Tab geöffnet. Bitte andere Tabs schließen.'));
+      };
+
+      req.onsuccess = (e) => {
+        const db = e.target.result;
+        // If a required store is missing (older DB created before the plan
+        // store existed), bump the version once to add it.
+        const missingRecipes = !db.objectStoreNames.contains(this.STORE);
+        const missingPlan = !db.objectStoreNames.contains(this.PLAN_STORE);
+        if (missingRecipes || missingPlan) {
+          const newVersion = db.version + 1;
+          db.close();
+          const up = indexedDB.open(this.NAME, newVersion);
+          up.onupgradeneeded = (ev) => {
+            const udb = ev.target.result;
+            if (!udb.objectStoreNames.contains(this.STORE)) {
+              udb.createObjectStore(this.STORE, { keyPath: 'id' });
+            }
+            if (!udb.objectStoreNames.contains(this.PLAN_STORE)) {
+              udb.createObjectStore(this.PLAN_STORE, { keyPath: 'dateKey' });
+            }
+          };
+          up.onblocked = () => reject(new Error('Datenbank in anderem Tab geöffnet.'));
+          up.onsuccess = (ev) => { this._db = ev.target.result; this._attachClose(); resolve(this._db); };
+          up.onerror = (ev) => reject(ev.target.error || new Error('DB-Upgrade fehlgeschlagen'));
+          return;
+        }
+        this._db = db;
+        this._attachClose();
+        resolve(this._db);
+      };
+
+      req.onerror = (e) => reject(e.target.error || new Error('DB konnte nicht geöffnet werden'));
+    });
+  },
+
+  /* If the connection is closed unexpectedly (e.g. version change in another
+     tab), drop our handle so we re-open instead of using a dead connection. */
+  _attachClose() {
+    if (!this._db) return;
+    this._db.onversionchange = () => { try { this._db.close(); } catch (e) {} this._db = null; };
+    this._db.onclose = () => { this._db = null; };
+  },
+
+  /* Ensure we have a live connection before any transaction. */
+  async _ensure() {
+    if (!this._db) await this.open();
+    return this._db;
+  },
+
+  _tx(mode) {
+    return this._db.transaction(this.STORE, mode).objectStore(this.STORE);
+  },
+  _planTx(mode) {
+    return this._db.transaction(this.PLAN_STORE, mode).objectStore(this.PLAN_STORE);
+  },
+
+  async getAll() {
+    await this._ensure();
+    return new Promise((resolve, reject) => {
+      const req = this._tx('readonly').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  },
+
+  async put(recipe) {
+    await this._ensure();
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(this.STORE, 'readwrite');
+      const store = tx.objectStore(this.STORE);
+      store.put(recipe);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('Schreibfehler'));
+      tx.onabort = () => reject(tx.error || new Error('Transaktion abgebrochen'));
+    });
+  },
+
+  async delete(id) {
+    await this._ensure();
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(this.STORE, 'readwrite');
+      tx.objectStore(this.STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  },
+
+  async clear() {
+    await this._ensure();
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(this.STORE, 'readwrite');
+      tx.objectStore(this.STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  },
+
+  /* ── meal plan ── */
+  async getAllPlan() {
+    await this._ensure();
+    return new Promise((resolve, reject) => {
+      const req = this._planTx('readonly').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async putPlan(day) {
+    await this._ensure();
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(this.PLAN_STORE, 'readwrite');
+      tx.objectStore(this.PLAN_STORE).put(day);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  },
+  async deletePlan(dateKey) {
+    await this._ensure();
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(this.PLAN_STORE, 'readwrite');
+      tx.objectStore(this.PLAN_STORE).delete(dateKey);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  },
+  async clearPlan() {
+    await this._ensure();
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(this.PLAN_STORE, 'readwrite');
+      tx.objectStore(this.PLAN_STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+};
+
+/* ─────────────────────────────────────────
+   2b. SUPABASE BACKEND
+   Gleiche Methoden wie LocalDB. Speichert Rezepte und
+   Wochenplan in zwei Tabellen. Jede Zeile ist an die
+   user_id gebunden; Row Level Security stellt sicher,
+   dass nur eingeloggte Nutzer ihre gemeinsamen Daten
+   sehen (siehe SQL in der Setup-Anleitung).
+
+   Datenmodell: Wir speichern das komplette Rezept- bzw.
+   Plan-Objekt als JSONB in einer "data"-Spalte. Das hält
+   die App-Logik unverändert — kein Mapping einzelner Felder.
+   ───────────────────────────────────────── */
+const SupabaseDB = {
+  client: null,
+  TABLE: 'kochbuch_recipes',      // GUDE Apps: Tabellen mit Präfix im Plattform-Projekt
+  PLAN_TABLE: 'kochbuch_mealplan',
+
+  init(client) { this.client = client; },
+
+  async open() { return true; },  // Verbindung besteht bereits über den Client
+
+  /* Rezepte */
+  async getAll() {
+    const { data, error } = await this.client
+      .from(this.TABLE)
+      .select('data');
+    if (error) throw new Error('Laden fehlgeschlagen: ' + error.message);
+    return (data || []).map(row => row.data);
+  },
+
+  async put(recipe) {
+    const { error } = await this.client
+      .from(this.TABLE)
+      .upsert({ id: recipe.id, data: recipe }, { onConflict: 'id' });
+    if (error) throw new Error('Speichern fehlgeschlagen: ' + error.message);
+  },
+
+  async delete(id) {
+    const { error } = await this.client
+      .from(this.TABLE)
+      .delete()
+      .eq('id', id);
+    if (error) throw new Error('Löschen fehlgeschlagen: ' + error.message);
+  },
+
+  async clear() {
+    // Alle eigenen Zeilen entfernen. RLS begrenzt das auf die eigenen Daten.
+    const { error } = await this.client
+      .from(this.TABLE)
+      .delete()
+      .neq('id', '___none___');
+    if (error) throw new Error('Zurücksetzen fehlgeschlagen: ' + error.message);
+  },
+
+  /* Wochenplan */
+  async getAllPlan() {
+    const { data, error } = await this.client
+      .from(this.PLAN_TABLE)
+      .select('data');
+    if (error) throw new Error('Plan laden fehlgeschlagen: ' + error.message);
+    return (data || []).map(row => row.data);
+  },
+
+  async putPlan(day) {
+    const { error } = await this.client
+      .from(this.PLAN_TABLE)
+      .upsert({ date_key: day.dateKey, data: day }, { onConflict: 'date_key' });
+    if (error) throw new Error('Plan speichern fehlgeschlagen: ' + error.message);
+  },
+
+  async deletePlan(dateKey) {
+    const { error } = await this.client
+      .from(this.PLAN_TABLE)
+      .delete()
+      .eq('date_key', dateKey);
+    if (error) throw new Error('Plan löschen fehlgeschlagen: ' + error.message);
+  },
+
+  async clearPlan() {
+    const { error } = await this.client
+      .from(this.PLAN_TABLE)
+      .delete()
+      .neq('date_key', '___none___');
+    if (error) throw new Error('Plan zurücksetzen fehlgeschlagen: ' + error.message);
+  }
+};
+
+/* ─────────────────────────────────────────
+   2c. BACKEND-AUSWAHL + AUTH
+   ───────────────────────────────────────── */
+const Cloud = {
+  enabled: false,
+  client: null,
+  authMode: 'login',  // 'login' | 'signup'
+
+  /* Prüft, ob gültige Config vorliegt und initialisiert den Client. */
+  setup() {
+    const cfg = window.SUPABASE_CONFIG || {};
+    const hasConfig = cfg.url && cfg.anonKey
+      && cfg.url.startsWith('http')
+      && typeof window.supabase !== 'undefined';
+    if (!hasConfig) {
+      this.enabled = false;
+      return false;
+    }
+    try {
+      this.client = window.supabase.createClient(cfg.url, cfg.anonKey);
+      SupabaseDB.init(this.client);
+      this.enabled = true;
+      return true;
+    } catch (e) {
+      console.error('Supabase-Init fehlgeschlagen:', e);
+      this.enabled = false;
+      return false;
+    }
+  },
+
+  async getSession() {
+    if (!this.enabled) return null;
+    const { data } = await this.client.auth.getSession();
+    return data ? data.session : null;
+  },
+
+  async signIn(email, password) {
+    return this.client.auth.signInWithPassword({ email, password });
+  },
+
+  async signUp(email, password) {
+    return this.client.auth.signUp({ email, password });
+  },
+
+  async signOut() {
+    if (this.enabled) await this.client.auth.signOut();
+  }
+};
+
+/* Das aktive Backend. Wird in init() final gesetzt. */
+let DB = LocalDB;
+
+/* ── Auth-Screen-Steuerung ── */
+function showAuthScreen() {
+  document.getElementById('auth-screen').classList.add('show');
+}
+function hideAuthScreen() {
+  document.getElementById('auth-screen').classList.remove('show');
+}
+
+function toggleAuthMode() {
+  Cloud.authMode = (Cloud.authMode === 'login') ? 'signup' : 'login';
+  const isLogin = Cloud.authMode === 'login';
+  document.getElementById('auth-sub').textContent =
+    isLogin ? 'Anmelden, um deine Rezepte zu synchronisieren'
+            : 'Neues Konto anlegen';
+  document.getElementById('auth-submit').textContent =
+    isLogin ? 'Anmelden' : 'Registrieren';
+  document.getElementById('auth-toggle').innerHTML =
+    isLogin ? 'Noch kein Konto? <a onclick="toggleAuthMode()">Registrieren</a>'
+            : 'Schon registriert? <a onclick="toggleAuthMode()">Anmelden</a>';
+  setAuthMsg('', '');
+}
+
+function setAuthMsg(text, kind) {
+  const el = document.getElementById('auth-msg');
+  el.textContent = text;
+  el.className = 'auth-msg' + (kind ? ' ' + kind : '');
+}
+
+async function handleAuthSubmit() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const btn = document.getElementById('auth-submit');
+
+  if (!email || !password) {
+    setAuthMsg('Bitte E-Mail und Passwort eingeben.', 'error');
+    return;
+  }
+
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = '…';
+  setAuthMsg('', '');
+
+  try {
+    if (Cloud.authMode === 'signup') {
+      const { error } = await Cloud.signUp(email, password);
+      if (error) throw error;
+      Cloud.authMode = 'login';
+      document.getElementById('auth-sub').textContent = 'Anmelden, um deine Rezepte zu synchronisieren';
+      document.getElementById('auth-submit').textContent = 'Anmelden';
+      document.getElementById('auth-toggle').innerHTML =
+        'Noch kein Konto? <a onclick="toggleAuthMode()">Registrieren</a>';
+      setAuthMsg('Konto erstellt. Du kannst dich jetzt anmelden.', 'ok');
+    } else {
+      const { error } = await Cloud.signIn(email, password);
+      if (error) throw error;
+      // Erfolg → App starten
+      hideAuthScreen();
+      await bootApp();
+    }
+  } catch (err) {
+    const msg = (err && err.message) ? err.message : 'Anmeldung fehlgeschlagen.';
+    setAuthMsg(msg, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+
+async function handleLogout() {
+  try {
+    await Cloud.signOut();
+  } catch (e) {
+    console.error('Logout-Fehler:', e);
+  }
+  // Zustand leeren und zurück zum Login
+  State.recipes = [];
+  State.plan = {};
+  showView('list');
+  showAuthScreen();
+}
+
+
+/* ─────────────────────────────────────────
+   3. IMAGE → THUMBNAIL (compression)
+   Downscale to max 480px, JPEG ~0.6 quality.
+   Photos are only ever shown small (list thumb + phone-size
+   hero), so aggressive compression keeps the DB small and
+   scrolling fast. Returns base64 data URL.
+   ───────────────────────────────────────── */
+function fileToThumbnail(file, maxDim = 480, quality = 0.6) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxDim) {
+          height = Math.round(height * maxDim / width);
+          width = maxDim;
+        } else if (height > maxDim) {
+          width = Math.round(width * maxDim / height);
+          height = maxDim;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('Bild konnte nicht geladen werden'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden'));
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Strip the data-URL prefix → raw base64 (for API) */
+function stripDataUrl(dataUrl) {
+  return dataUrl.split(',')[1];
+}
+function dataUrlMime(dataUrl) {
+  const m = dataUrl.match(/^data:([^;]+);/);
+  return m ? m[1] : 'image/jpeg';
+}
+
+/* ─────────────────────────────────────────
+   4. CLAUDE VISION — Foto → Rezept
+   ───────────────────────────────────────── */
+async function extractRecipeFromPhoto(thumbnailDataUrl) {
+  const base64 = stripDataUrl(thumbnailDataUrl);
+  const mime = dataUrlMime(thumbnailDataUrl);
+
+  const systemPrompt = `Du bist ein Rezept-Extraktor. Du erhältst ein Foto (Kochbuchseite, handgeschriebenes Rezept, Screenshot o.ä.) und extrahierst das Rezept als reines JSON.
+
+Antworte AUSSCHLIESSLICH mit einem JSON-Objekt, ohne Markdown, ohne Backticks, ohne Erklärung. Schema:
+{
+  "name": "string — Titel des Rezepts",
+  "category": "eine von: Pasta, Reis, Kartoffeln, Teig, Hülsenfrüchte, Salat, Dessert, Sonstige",
+  "workTime": Zahl oder null — aktive Arbeitszeit/Vorbereitung in Minuten,
+  "cookTime": Zahl oder null — Koch-/Back-/Garzeit in Minuten,
+  "servings": Zahl oder null — Portionen,
+  "ingredients": ["string", ...] — eine Zutat pro Eintrag, mit Menge,
+  "steps": ["string", ...] — ein Zubereitungsschritt pro Eintrag,
+  "notes": "string — Tipps/Herkunft, oder leer"
+}
+
+Regeln:
+- Alles auf Deutsch.
+- Erkenne Mengenangaben präzise (g, ml, EL, TL, Stück, Prise). Schreibe die Menge an den Anfang jeder Zutat (z.B. "400 g Spaghetti").
+- Trenne Zeit wenn möglich in Arbeitszeit (workTime) und Kochzeit (cookTime). Wenn nur eine Gesamtzeit erkennbar ist, schreibe sie in cookTime und setze workTime auf null.
+- Wenn ein Wert nicht erkennbar ist: null bzw. leerer String.
+- Schätze category sinnvoll, auch wenn nicht explizit genannt.
+- Erfinde keine Zutaten oder Schritte, die nicht im Bild stehen.`;
+
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 2000,
+      system: systemPrompt,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: mime, data: base64 } },
+          { type: 'text', text: 'Extrahiere das Rezept aus diesem Foto als JSON.' }
+        ]
+      }]
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`API-Fehler (${response.status})`);
+  }
+
+  const data = await response.json();
+  const text = (data.content || [])
+    .filter(b => b.type === 'text')
+    .map(b => b.text)
+    .join('\n')
+    .trim();
+
+  // Robust JSON extraction: strip fences, grab first {...}
+  let clean = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+  const firstBrace = clean.indexOf('{');
+  const lastBrace = clean.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace !== -1) {
+    clean = clean.slice(firstBrace, lastBrace + 1);
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(clean);
+  } catch (err) {
+    throw new Error('Antwort konnte nicht gelesen werden');
+  }
+  return parsed;
+}
+
+/* ─────────────────────────────────────────
+   5. VIEW ROUTING
+   ───────────────────────────────────────── */
+function openStats() {
+  showView('stats');
+}
+
+/* Build statistics from the meal plan + recipe collection. */
+function renderStats() {
+  const body = document.getElementById('stats-body');
+  const plan = Object.values(State.plan || {});
+
+  // ── Tally plan entries ──
+  const dishCount = new Map();      // recipeId -> times planned
+  const catCookCount = new Map();   // category -> times cooked (planned)
+  let totalPlanned = 0, leftovers = 0, eatingout = 0, freetext = 0, daysWithMeal = 0;
+
+  for (const day of plan) {
+    const entries = (day.entries || []);
+    if (entries.length > 0) daysWithMeal++;
+    for (const en of entries) {
+      if (en.type === 'recipe') {
+        totalPlanned++;
+        dishCount.set(en.recipeId, (dishCount.get(en.recipeId) || 0) + 1);
+        const r = State.recipes.find(x => x.id === en.recipeId);
+        if (r) catCookCount.set(r.category, (catCookCount.get(r.category) || 0) + 1);
+      } else if (en.type === 'leftovers') { leftovers++; totalPlanned++; }
+      else if (en.type === 'eatingout') { eatingout++; totalPlanned++; }
+      else if (en.type === 'freetext') { freetext++; totalPlanned++; }
+    }
+  }
+
+  // ── Recipes per category (collection) ──
+  const catCollection = new Map();
+  for (const r of State.recipes) {
+    catCollection.set(r.category, (catCollection.get(r.category) || 0) + 1);
+  }
+
+  // ── Most-cooked dishes (top 8) ──
+  const topDishes = [...dishCount.entries()]
+    .map(([id, n]) => ({ name: (State.recipes.find(r => r.id === id) || {}).name || 'Gelöscht',
+                          cat: (State.recipes.find(r => r.id === id) || {}).category, n }))
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 8);
+
+  // ── Never cooked (in collection, planned 0×) ──
+  const neverCooked = State.recipes
+    .filter(r => !dishCount.has(r.id))
+    .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'de', { sensitivity: 'base' }));
+
+  // ── Rarely cooked (planned, but among the lowest counts) ──
+  const cookedDishes = [...dishCount.entries()]
+    .map(([id, n]) => ({ r: State.recipes.find(x => x.id === id), n }))
+    .filter(d => d.r)
+    .sort((a, b) => a.n - b.n)
+    .slice(0, 8);
+
+  // ── Photos count ──
+  const withPhoto = State.recipes.filter(r => r.photo).length;
+  const withThermomix = State.recipes.filter(r => r.thermomix && (r.thermomixLink || '').trim()).length;
+
+  // helper to render a horizontal bar list
+  const maxCat = Math.max(1, ...catCollection.values());
+  const catBars = CATEGORIES.filter(c => c !== 'Alle' && catCollection.has(c))
+    .sort((a, b) => (catCollection.get(b) || 0) - (catCollection.get(a) || 0))
+    .map(c => {
+      const n = catCollection.get(c) || 0;
+      const pct = Math.round(n / maxCat * 100);
+      return `<div class="stat-bar-row">
+        <div class="stat-bar-head"><span class="name"><span class="e">${CAT_EMOJI[c] || '🥘'}</span>${c}</span><span class="cnt">${n}</span></div>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+
+  const maxDish = Math.max(1, ...topDishes.map(d => d.n));
+  const dishBars = topDishes.length ? topDishes.map(d => {
+    const pct = Math.round(d.n / maxDish * 100);
+    return `<div class="stat-bar-row">
+      <div class="stat-bar-head"><span class="name"><span class="e">${CAT_EMOJI[d.cat] || '🥘'}</span>${escapeHtml(d.name)}</span><span class="cnt">${d.n}×</span></div>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('') : `<div class="stat-empty">Noch keine Gerichte im Wochenplan eingeplant.</div>`;
+
+  // rarely-cooked chips (lowest counts among those that WERE cooked)
+  const rarelyChips = cookedDishes.length ? cookedDishes.map(d =>
+    `<div class="stat-chip"><span class="e">${CAT_EMOJI[d.r.category] || '🥘'}</span>${escapeHtml(d.r.name)}<span class="chip-cnt">${d.n}×</span></div>`
+  ).join('') : '';
+
+  // never-cooked chips
+  const neverChips = neverCooked.length ? neverCooked.map(r =>
+    `<div class="stat-chip never"><span class="e">${CAT_EMOJI[r.category] || '🥘'}</span>${escapeHtml(r.name)}</div>`
+  ).join('') : `<div class="stat-empty">Alle Rezepte wurden schon mindestens einmal eingeplant. 🎉</div>`;
+
+  // most-cooked category (from plan)
+  let topCatName = '–';
+  if (catCookCount.size) {
+    const [tc] = [...catCookCount.entries()].sort((a, b) => b[1] - a[1])[0];
+    topCatName = `${CAT_EMOJI[tc] || ''} ${tc}`.trim();
+  }
+
+  body.innerHTML = `
+    <div class="settings-section">
+      <h3>Sammlung</h3>
+      <div class="stat-big-row">
+        <div class="stat-big"><div class="num">${State.recipes.length}</div><div class="lbl">Rezepte</div></div>
+        <div class="stat-big"><div class="num">${catCollection.size}</div><div class="lbl">Kategorien</div></div>
+        <div class="stat-big"><div class="num">${withPhoto}</div><div class="lbl">mit Foto</div></div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Gerichte pro Kategorie</h3>
+      <div class="settings-card">
+        ${catBars || '<div class="stat-empty">Noch keine Rezepte.</div>'}
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Wochenplan-Auswertung</h3>
+      <div class="stat-big-row">
+        <div class="stat-big"><div class="num">${totalPlanned}</div><div class="lbl">Einträge geplant</div></div>
+        <div class="stat-big"><div class="num">${daysWithMeal}</div><div class="lbl">Tage geplant</div></div>
+      </div>
+      <div class="settings-card" style="margin-top:10px;">
+        <div class="settings-stat"><span class="label">Häufigste Kategorie</span><span class="value">${topCatName}</span></div>
+        <div class="settings-stat"><span class="label">🥡 Reste</span><span class="value">${leftovers}×</span></div>
+        <div class="settings-stat"><span class="label">🍽 Essen gehen</span><span class="value">${eatingout}×</span></div>
+        <div class="settings-stat"><span class="label">Freitext-Einträge</span><span class="value">${freetext}×</span></div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Am häufigsten gekocht</h3>
+      <div class="settings-card">
+        ${dishBars}
+      </div>
+    </div>
+    ${rarelyChips ? `
+    <div class="settings-section">
+      <h3>Selten gekocht</h3>
+      <div class="settings-card">
+        <div class="stat-chips">${rarelyChips}</div>
+      </div>
+    </div>` : ''}
+
+    <div class="settings-section">
+      <h3>Noch nie eingeplant${neverCooked.length ? ` (${neverCooked.length})` : ''}</h3>
+      <div class="settings-card">
+        <div class="stat-chips">${neverChips}</div>
+      </div>
+    </div>
+  `;
+}
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  // scroll bodies to top
+  document.querySelectorAll('.recipe-list, .detail-body, .form-body, .settings-body, .plan-scroll')
+    .forEach(el => el.scrollTop = 0);
+  if (name === 'settings') updateSettingsStats();
+  if (name === 'stats') renderStats();
+  // Tab bar visible only on the two "home" views + detail + settings.
+  // Hidden on form & picker (focused tasks).
+  const hideTabBar = (name === 'form' || name === 'picker');
+  setTabBarVisible(!hideTabBar);
+  window.scrollTo(0, 0);
+}
+
+/* ─────────────────────────────────────────
+   6. LIST RENDERING
+   ───────────────────────────────────────── */
+function renderCategories() {
+  const row = document.getElementById('category-row');
+  // Only show categories that have recipes (+ "Alle")
+  const used = new Set(State.recipes.map(r => r.category));
+  const cats = CATEGORIES.filter(c => c === 'Alle' || used.has(c));
+  row.innerHTML = cats.map(c =>
+    `<div class="cat-chip ${c === State.activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</div>`
+  ).join('');
+}
+
+function setCategory(cat) {
+  State.activeCategory = cat;
+  renderCategories();
+  renderList();
+}
+
+function onSearchInput() {
+  const val = document.getElementById('search-input').value;
+  const clearBtn = document.getElementById('search-clear');
+  if (clearBtn) clearBtn.style.display = val ? 'flex' : 'none';
+  renderList();
+}
+
+function clearSearch() {
+  const input = document.getElementById('search-input');
+  input.value = '';
+  const clearBtn = document.getElementById('search-clear');
+  if (clearBtn) clearBtn.style.display = 'none';
+  renderList();
+  input.focus();
+}
+
+function renderList() {
+  const list = document.getElementById('recipe-list');
+  const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
+
+  let items = State.recipes.slice();
+
+  if (State.activeCategory !== 'Alle') {
+    items = items.filter(r => r.category === State.activeCategory);
+  }
+  if (query) {
+    const extEl = document.getElementById('search-extended');
+    const extended = extEl ? extEl.checked : false;
+    items = items.filter(r => {
+      if ((r.name || '').toLowerCase().includes(query)) return true;
+      if (!extended) return false;
+      // extended: also search ingredients + notes + category + thermomix
+      if ((r.ingredients || []).some(i => (i || '').toLowerCase().includes(query))) return true;
+      if ((r.notes || '').toLowerCase().includes(query)) return true;
+      if ((r.category || '').toLowerCase().includes(query)) return true;
+      // thermomix: match the keyword itself, plus the stored link text
+      if (r.thermomix && (r.thermomixLink || '').trim()) {
+        if ('thermomix'.includes(query) || 'cookidoo'.includes(query)) return true;
+        if ((r.thermomixLink || '').toLowerCase().includes(query)) return true;
+      }
+      return false;
+    });
+  }
+  // time filters (AND across active filters)
+  for (const f of State.timeFilters) {
+    items = items.filter(r => {
+      const val = f.kind === 'work' ? r.workTime : totalTime(r);
+      return val != null && val <= f.max;
+    });
+  }
+
+  items.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'de', { sensitivity: 'base' }));
+
+  if (State.recipes.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📖</div>
+        <h3>Noch keine Rezepte</h3>
+        <p>Tippe auf <b>＋</b> und lege dein erstes Rezept an.</p>
+      </div>`;
+    return;
+  }
+  if (items.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>Nichts gefunden</h3>
+        <p>Keine Rezepte passen zur Suche oder zu den Filtern.</p>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = items.map(r => {
+    const thumb = r.photo
+      ? `style="background-image:url('${r.photo}')"`
+      : '';
+    const emoji = r.photo ? '' : (CAT_EMOJI[r.category] || '🥘');
+    const metaParts = [];
+    const total = totalTime(r);
+    if (total != null) metaParts.push(`⏱ ${total} min gesamt`);
+    if (r.workTime != null) metaParts.push(`🔪 ${r.workTime} min Arbeit`);
+    if (r.servings) metaParts.push(`👤 ${r.servings}`);
+    const hasThermomix = r.thermomix && (r.thermomixLink || '').trim();
+    const tagRow = (r.category || hasThermomix) ? `
+      <div class="tag-row">
+        ${r.category ? `<div class="recipe-tag"><span class="tag-icon">${CAT_EMOJI[r.category] || '🥘'}</span>${r.category}</div>` : ''}
+        ${hasThermomix ? `<div class="tmx-marker" title="Thermomix-Rezept">™️</div>` : ''}
+      </div>` : '';
+    return `
+      <div class="recipe-card" onclick="openDetail('${r.id}')">
+        <div class="recipe-thumb" ${thumb}>${emoji}</div>
+        <div class="recipe-info">
+          <div class="recipe-name">${escapeHtml(r.name)}</div>
+          <div class="recipe-meta">${metaParts.map(p => `<span>${p}</span>`).join('')}</div>
+          ${tagRow}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* total time = work + cook (null only if BOTH missing) */
+function totalTime(r) {
+  const w = r.workTime, c = r.cookTime;
+  if (w == null && c == null) return null;
+  return (w || 0) + (c || 0);
+}
+
+/* Toggle a time quick-filter chip */
+function toggleTimeFilter(el) {
+  const kind = el.dataset.kind;
+  const max = parseInt(el.dataset.max);
+  const idx = State.timeFilters.findIndex(f => f.kind === kind && f.max === max);
+  if (idx >= 0) {
+    State.timeFilters.splice(idx, 1);
+    el.classList.remove('active');
+  } else {
+    State.timeFilters.push({ kind, max });
+    el.classList.add('active');
+  }
+  renderList();
+}
+
+/* ─────────────────────────────────────────
+   7. DETAIL VIEW
+   ───────────────────────────────────────── */
+function openDetail(id, returnTo) {
+  const r = State.recipes.find(x => x.id === id);
+  if (!r) return;
+  State.currentId = id;
+  State.scalePercent = 100;
+  State.detailReturn = returnTo || 'list';
+
+  const hero = document.getElementById('detail-hero');
+  if (r.photo) {
+    hero.style.backgroundImage = `url('${r.photo}')`;
+    hero.textContent = '';
+  } else {
+    hero.style.backgroundImage = '';
+    hero.textContent = CAT_EMOJI[r.category] || '🥘';
+  }
+
+  renderDetailBody(r);
+  showView('detail');
+}
+
+function renderDetailBody(r) {
+  const body = document.getElementById('detail-body');
+  const factor = State.scalePercent / 100;
+
+  const metaParts = [];
+  const total = totalTime(r);
+  if (total != null) metaParts.push(`<div class="meta-chip">⏱ ${total} min gesamt</div>`);
+  if (r.workTime != null) metaParts.push(`<div class="meta-chip">🔪 ${r.workTime} min Arbeit</div>`);
+  if (r.cookTime != null) metaParts.push(`<div class="meta-chip">🍲 ${r.cookTime} min Kochen</div>`);
+  if (r.category) metaParts.push(`<div class="meta-chip">🏷 ${r.category}</div>`);
+  const hasThermomix = r.thermomix && (r.thermomixLink || '').trim();
+  if (hasThermomix) metaParts.push(`<div class="meta-chip tmx-chip">™️ Thermomix</div>`);
+
+  const ingredientsHtml = (r.ingredients || []).map(ing => {
+    const scaled = scaleIngredientLine(ing, factor);
+    const changed = scaled !== ing;
+    return `<div class="ingredient-row"><span>${escapeHtml(scaled)}</span>${changed ? '' : '<span class="ingredient-fixed">·</span>'}</div>`;
+  }).join('') || `<div class="ingredient-row"><span style="color:var(--muted)">Keine Zutaten erfasst</span></div>`;
+
+  const stepsHtml = (r.steps || []).map((s, i) =>
+    `<div class="step-item"><div class="step-num">${i + 1}</div><div class="step-text">${escapeHtml(s)}</div></div>`
+  ).join('') || `<div class="step-text" style="color:var(--muted)">Keine Zubereitung erfasst</div>`;
+
+  // servings label: scaled portion count if known
+  let portionLabel;
+  if (r.servings) {
+    const scaledServings = formatQty(r.servings * factor);
+    portionLabel = `${scaledServings} Port.`;
+  } else {
+    portionLabel = `${State.scalePercent}%`;
+  }
+
+  const scaleControl = `
+    <div class="servings-control">
+      <button class="servings-btn" onclick="adjustScale(-10)">−</button>
+      <span class="scale-readout">${State.scalePercent}%${r.servings ? ` · ${portionLabel}` : ''}</span>
+      <button class="servings-btn" onclick="adjustScale(10)">+</button>
+    </div>`;
+
+  // Thermomix / Cookidoo link block
+  let thermomixHtml = '';
+  if (hasThermomix) {
+    const raw = r.thermomixLink.trim();
+    const url = extractUrl(raw);
+    if (url) {
+      // Show the descriptive text (if any) with the URL as a clickable link.
+      const textBefore = raw.slice(0, raw.indexOf(url)).trim();
+      const label = textBefore ? escapeHtml(textBefore) : 'Rezept auf Cookidoo® öffnen';
+      thermomixHtml = `
+        <div style="height:20px;"></div>
+        <div class="section-label">™️ Thermomix</div>
+        <a class="thermomix-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+          <span class="tmx-link-icon">🔗</span>
+          <span class="tmx-link-text">${label}<span class="tmx-link-url">${escapeHtml(url)}</span></span>
+        </a>`;
+    } else {
+      // No URL detected — just show the text.
+      thermomixHtml = `
+        <div style="height:20px;"></div>
+        <div class="section-label">™️ Thermomix</div>
+        <div class="detail-notes">${escapeHtml(raw)}</div>`;
+    }
+  }
+
+  body.innerHTML = `
+    <div class="detail-title">${escapeHtml(r.name)}</div>
+    <div class="detail-meta-row">${metaParts.join('')}</div>
+
+    <div class="section-label">Zutaten ${scaleControl}</div>
+    ${State.scalePercent !== 100 ? `<div class="scale-note">Mengen auf ${State.scalePercent}% angepasst. Unskalierbare Angaben (z.B. „Prise") bleiben gleich.</div>` : ''}
+    ${ingredientsHtml}
+
+    <div style="height:24px;"></div>
+    <div class="section-label">Zubereitung</div>
+    ${stepsHtml}
+
+    ${r.notes ? `<div style="height:20px;"></div><div class="section-label">Notizen</div><div class="detail-notes">${escapeHtml(r.notes)}</div>` : ''}
+    ${thermomixHtml}
+  `;
+}
+
+function adjustScale(delta) {
+  let next = State.scalePercent + delta;
+  next = Math.max(10, Math.min(400, next)); // clamp 10%–400%
+  State.scalePercent = next;
+  const r = State.recipes.find(x => x.id === State.currentId);
+  if (r) renderDetailBody(r);
+}
+
+/* ─────────────────────────────────────────
+   INGREDIENT SCALING (robust parser)
+   Scales leading quantities by a factor.
+   Handles: integers, decimals (comma/point),
+   unicode fractions (½ ¼ ¾ ⅓ ⅔ …), ASCII
+   fractions (1/2), and ranges (2-3, 2–3).
+   Leaves untouched: "Prise", "etwas",
+   "nach Geschmack", "n. B." etc. (no number).
+   ───────────────────────────────────────── */
+const UNICODE_FRACTIONS = {
+  '½': 0.5, '⅓': 1/3, '⅔': 2/3, '¼': 0.25, '¾': 0.75,
+  '⅕': 0.2, '⅖': 0.4, '⅗': 0.6, '⅘': 0.8,
+  '⅙': 1/6, '⅚': 5/6, '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875
+};
+
+/* Format a scaled number back to a clean German-style string.
+   Whole numbers stay whole; otherwise up to 2 decimals,
+   trailing zeros trimmed, dot → comma. */
+function formatQty(n) {
+  if (!isFinite(n)) return '';
+  // round to 2 decimals to avoid float noise
+  let r = Math.round(n * 100) / 100;
+  // snap values very close to an integer
+  if (Math.abs(r - Math.round(r)) < 0.02) r = Math.round(r);
+  let s = (Number.isInteger(r)) ? String(r) : r.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  return s.replace('.', ',');
+}
+
+/* Parse a single numeric token (incl. fraction) → float, or null */
+function parseQtyToken(token) {
+  token = token.trim();
+  if (!token) return null;
+  // unicode fraction possibly with leading whole number: "1½"
+  let uniMatch = token.match(/^(\d+)?\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])$/);
+  if (uniMatch) {
+    const whole = uniMatch[1] ? parseInt(uniMatch[1]) : 0;
+    return whole + UNICODE_FRACTIONS[uniMatch[2]];
+  }
+  // ascii fraction: "1/2" or "1 1/2"
+  let asciiFrac = token.match(/^(\d+)?\s*(\d+)\/(\d+)$/);
+  if (asciiFrac) {
+    const whole = asciiFrac[1] ? parseInt(asciiFrac[1]) : 0;
+    const num = parseInt(asciiFrac[2]), den = parseInt(asciiFrac[3]);
+    if (den !== 0) return whole + num / den;
+  }
+  // decimal with comma or point
+  let dec = token.match(/^\d+(?:[.,]\d+)?$/);
+  if (dec) return parseFloat(token.replace(',', '.'));
+  return null;
+}
+
+/* Units/words that shouldn't be scaled even with a leading number,
+   because the quantity is nominal (a pinch stays a pinch). */
+const NONSCALABLE_UNITS = /^(prise|prisen|msp\.?|messerspitze[n]?|schuss|spritzer|hauch|etwas|nach\s+geschmack)\b/i;
+
+/* Scale one ingredient line. Returns the scaled string. */
+function scaleIngredientLine(line, factor) {
+  if (factor === 1) return line;
+
+  // Match a leading quantity at the very start of the line.
+  // Group covers: ranges, fractions, decimals, unicode fractions.
+  // Examples matched: "400", "1,5", "1 1/2", "½", "2-3", "2–3", "1½"
+  const qtyRegex = /^(\s*)(\d+\s*[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])(\s*[-–—]\s*(\d+(?:[.,]\d+)?|\d+\/\d+|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]))?/;
+
+  const m = line.match(qtyRegex);
+  if (!m) return line; // no leading number → leave as-is (Prise, etwas, …)
+
+  const rest = line.slice(m[0].length);
+  // If the token right after the number is a nominal unit, don't scale.
+  if (NONSCALABLE_UNITS.test(rest.trimStart())) return line;
+
+  const lead = m[1] || '';
+  const firstTok = m[2];
+  const rangeSep = m[3]; // includes separator + second number, or undefined
+  const secondTok = m[4];
+
+  const firstVal = parseQtyToken(firstTok);
+  if (firstVal === null) return line;
+
+  let replacement = formatQty(firstVal * factor);
+
+  if (secondTok) {
+    const secondVal = parseQtyToken(secondTok);
+    if (secondVal !== null) {
+      replacement += '–' + formatQty(secondVal * factor);
+    }
+  }
+
+  return lead + replacement + rest;
+}
+
+/* ─────────────────────────────────────────
+   8. ADD / EDIT FORM
+   ───────────────────────────────────────── */
+function openAdd() {
+  State.editMode = false;
+  State.currentId = null;
+  State.coverPhoto = null;
+  document.getElementById('form-title').textContent = 'Neues Rezept';
+  document.getElementById('ai-upload-block').style.display = 'none';
+  document.getElementById('delete-link').style.display = 'none';
+  clearForm();
+  showView('form');
+}
+
+function editCurrent() {
+  const r = State.recipes.find(x => x.id === State.currentId);
+  if (!r) return;
+  State.editMode = true;
+  State.coverPhoto = r.photo || null;
+
+  document.getElementById('form-title').textContent = 'Rezept bearbeiten';
+  document.getElementById('ai-upload-block').style.display = 'none';
+  document.getElementById('delete-link').style.display = 'block';
+
+  document.getElementById('f-name').value = r.name || '';
+  document.getElementById('f-category').value = r.category || 'Sonstige';
+  document.getElementById('f-work').value = r.workTime != null ? r.workTime : '';
+  document.getElementById('f-cook').value = r.cookTime != null ? r.cookTime : '';
+  document.getElementById('f-servings').value = r.servings || '';
+  document.getElementById('f-ingredients').value = (r.ingredients || []).join('\n');
+  document.getElementById('f-steps').value = (r.steps || []).join('\n');
+  document.getElementById('f-notes').value = r.notes || '';
+  document.getElementById('f-thermomix').checked = !!r.thermomix;
+  document.getElementById('f-thermomix-link').value = r.thermomixLink || '';
+  toggleThermomixField();
+
+  updateTotalHint();
+  renderPhotoSlot();
+  showView('form');
+}
+
+function clearForm() {
+  ['f-name', 'f-work', 'f-cook', 'f-servings', 'f-ingredients', 'f-steps', 'f-notes', 'f-thermomix-link']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-category').value = 'Sonstige';
+  document.getElementById('f-thermomix').checked = false;
+  toggleThermomixField();
+  updateTotalHint();
+  renderPhotoSlot();
+}
+
+/* Live "Gesamtzeit" hint under the two time fields */
+function updateTotalHint() {
+  const w = parseInt(document.getElementById('f-work').value) || 0;
+  const c = parseInt(document.getElementById('f-cook').value) || 0;
+  const hint = document.getElementById('total-hint');
+  if (w === 0 && c === 0) {
+    hint.textContent = 'Gesamtzeit: –';
+  } else {
+    hint.textContent = `Gesamtzeit: ${w + c} min`;
+  }
+}
+
+/* Show/hide the Cookidoo link field based on the checkbox */
+function toggleThermomixField() {
+  const checked = document.getElementById('f-thermomix').checked;
+  document.getElementById('thermomix-field').style.display = checked ? 'flex' : 'none';
+}
+
+/* Extract the first http(s) URL from a pasted string. */
+function extractUrl(text) {
+  if (!text) return '';
+  const m = String(text).match(/https?:\/\/[^\s]+/i);
+  return m ? m[0] : '';
+}
+
+function renderPhotoSlot() {
+  const slot = document.getElementById('photo-slot');
+  if (State.coverPhoto) {
+    slot.innerHTML = `
+      <div class="photo-preview-wrap">
+        <img class="photo-preview" src="${State.coverPhoto}" alt="Vorschau">
+        <button class="photo-remove" onclick="removeCoverPhoto()">×</button>
+      </div>`;
+  } else {
+    slot.innerHTML = `<button class="action-btn outline" onclick="document.getElementById('cover-photo-input').click()">📷 Foto wählen</button>`;
+  }
+}
+
+async function handleCoverPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    showToast('Foto wird verkleinert …');
+    State.coverPhoto = await fileToThumbnail(file);
+    renderPhotoSlot();
+  } catch (err) {
+    showToast('Foto-Fehler: ' + err.message, 'error');
+  }
+  event.target.value = '';
+}
+
+function removeCoverPhoto() {
+  State.coverPhoto = null;
+  renderPhotoSlot();
+}
+
+function cancelForm() {
+  if (State.editMode && State.currentId) {
+    openDetail(State.currentId);
+  } else {
+    showView('list');
+  }
+}
+
+function parseLines(text) {
+  return (text || '')
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => l.length > 0);
+}
+
+async function saveRecipe() {
+  const nameEl = document.getElementById('f-name');
+  const name = (nameEl && nameEl.value ? nameEl.value : '').trim();
+  if (!name) {
+    showToast('Bitte einen Rezeptnamen eingeben', 'error');
+    if (nameEl) nameEl.focus();
+    return;
+  }
+
+  // helper: safely read a field's value
+  const val = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.value : '';
+  };
+
+  const now = Date.now();
+  const existing = State.editMode
+    ? State.recipes.find(x => x.id === State.currentId)
+    : null;
+
+  const recipe = {
+    id: existing ? existing.id : 'r_' + now + '_' + Math.random().toString(36).slice(2, 8),
+    name,
+    category: val('f-category') || 'Sonstige',
+    workTime: parseInt(val('f-work')) || null,
+    cookTime: parseInt(val('f-cook')) || null,
+    servings: parseInt(val('f-servings')) || null,
+    ingredients: parseLines(val('f-ingredients')),
+    steps: parseLines(val('f-steps')),
+    notes: (val('f-notes') || '').trim(),
+    thermomix: document.getElementById('f-thermomix') ? document.getElementById('f-thermomix').checked : false,
+    thermomixLink: (val('f-thermomix-link') || '').trim(),
+    photo: State.coverPhoto || null,
+    created: existing ? existing.created : now,
+    updated: now,
+  };
+
+  const btn = document.getElementById('save-btn');
+  if (btn) btn.disabled = true;
+  try {
+    await DB.put(recipe);
+    // update in-memory
+    const idx = State.recipes.findIndex(x => x.id === recipe.id);
+    if (idx >= 0) State.recipes[idx] = recipe;
+    else State.recipes.push(recipe);
+
+    State.currentId = recipe.id;
+
+    // Each render step guarded separately so we know which one fails.
+    try { renderCategories(); } catch (e) { throw new Error('renderCategories: ' + e.message); }
+    try { renderList(); } catch (e) { throw new Error('renderList: ' + e.message); }
+
+    showToast(State.editMode ? 'Rezept aktualisiert ✓' : 'Rezept gespeichert ✓', 'success');
+
+    try {
+      openDetail(recipe.id, State.editMode ? State.detailReturn : 'list');
+    } catch (e) {
+      // Saving succeeded; only the detail view failed to render.
+      // Fall back to the list so the user isn't stuck.
+      console.error('openDetail failed after save:', e);
+      switchTab('kochbuch');
+    }
+  } catch (err) {
+    console.error('saveRecipe error:', err);
+    showToast('Speichern fehlgeschlagen: ' + (err && err.message ? err.message : 'unbekannt'), 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ─────────────────────────────────────────
+   9. DELETE
+   ───────────────────────────────────────── */
+function confirmDelete() {
+  document.getElementById('delete-modal').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('delete-modal').classList.remove('active');
+}
+async function doDelete() {
+  closeModal();
+  if (!State.currentId) return;
+  try {
+    await DB.delete(State.currentId);
+    State.recipes = State.recipes.filter(x => x.id !== State.currentId);
+    State.currentId = null;
+    renderCategories();
+    renderList();
+    showToast('Rezept gelöscht', 'success');
+    switchTab('kochbuch');
+  } catch (err) {
+    showToast('Löschen fehlgeschlagen', 'error');
+  }
+}
+
+/* ─────────────────────────────────────────
+   10. AI PHOTO FLOW
+   ───────────────────────────────────────── */
+let aiStepTimer = null;
+
+async function handleAiPhoto(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+
+  openAiOverlay();
+  try {
+    // Step 0: compress
+    setAiStep(0);
+    const thumb = await fileToThumbnail(file);
+
+    // Step 1: send
+    setAiStep(1);
+    await sleep(300);
+
+    // Step 2: extract
+    setAiStep(2);
+    const extracted = await extractRecipeFromPhoto(thumb);
+
+    // Step 3: fill
+    setAiStep(3);
+    await sleep(400);
+
+    // Populate the form with extracted data + photo
+    applyExtractedToForm(extracted, thumb);
+    closeAiOverlay();
+    showToast('Rezept erkannt — bitte prüfen ✓', 'success');
+  } catch (err) {
+    showAiError(err.message || 'Unbekannter Fehler');
+  }
+}
+
+function applyExtractedToForm(data, thumb) {
+  State.coverPhoto = thumb;
+  document.getElementById('f-name').value = data.name || '';
+
+  const validCats = CATEGORIES.slice(1);
+  document.getElementById('f-category').value =
+    validCats.includes(data.category) ? data.category : 'Sonstige';
+
+  document.getElementById('f-work').value = (data.workTime != null && isFinite(data.workTime)) ? data.workTime : '';
+  document.getElementById('f-cook').value = (data.cookTime != null && isFinite(data.cookTime)) ? data.cookTime : '';
+  document.getElementById('f-servings').value = data.servings || '';
+  document.getElementById('f-ingredients').value = (data.ingredients || []).join('\n');
+  document.getElementById('f-steps').value = (data.steps || []).join('\n');
+  document.getElementById('f-notes').value = data.notes || '';
+
+  updateTotalHint();
+  renderPhotoSlot();
+}
+
+function openAiOverlay() {
+  document.getElementById('ai-working').style.display = 'block';
+  document.getElementById('ai-failed').style.display = 'none';
+  document.getElementById('ai-overlay').classList.add('active');
+  setAiStep(0);
+}
+function closeAiOverlay() {
+  document.getElementById('ai-overlay').classList.remove('active');
+  if (aiStepTimer) clearTimeout(aiStepTimer);
+}
+function showAiError(msg) {
+  document.getElementById('ai-working').style.display = 'none';
+  document.getElementById('ai-failed').style.display = 'block';
+  document.getElementById('ai-error-msg').textContent =
+    msg + '. Du kannst das Rezept auch manuell eingeben.';
+}
+function setAiStep(n) {
+  document.querySelectorAll('#ai-steps .ai-step').forEach((el, i) => {
+    el.classList.remove('active', 'done');
+    const icon = el.querySelector('.ai-step-icon');
+    if (i < n) { el.classList.add('done'); icon.textContent = '✓'; }
+    else if (i === n) { el.classList.add('active'); icon.textContent = '◌'; }
+    else { icon.textContent = '·'; }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TABS + WOCHENPLAN
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Tab switching ── */
+function switchTab(tab) {
+  State.activeTab = tab;
+  document.getElementById('tab-kochbuch').classList.toggle('active', tab === 'kochbuch');
+  document.getElementById('tab-plan').classList.toggle('active', tab === 'plan');
+  if (tab === 'kochbuch') {
+    showView('list');
+  } else {
+    renderPlan();
+    showView('plan');
+  }
+}
+
+/* The tab bar should be hidden on pushed sub-views (form, picker) */
+function setTabBarVisible(visible) {
+  document.getElementById('tab-bar').style.display = visible ? 'flex' : 'none';
+}
+
+/* ── Week / date math ──
+   ISO week: weeks start Monday. But the plan grid (like the photo)
+   starts on SUNDAY and shows 9 rows: So Mo Di Mi Do Fr Sa So Mo.
+   The "anchor" is the Monday of the ISO week; the grid's first
+   Sunday is anchorMonday - 1 day. */
+
+function startOfISOWeek(date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  const day = d.getDay(); // 0=Sun..6=Sat
+  const diff = (day === 0 ? -6 : 1 - day); // shift back to Monday
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+
+function isoWeekNumber(date) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = (d.getUTCDay() + 6) % 7; // Mon=0
+  d.setUTCDate(d.getUTCDate() - dayNum + 3); // nearest Thursday
+  const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  const firstDayNum = (firstThursday.getUTCDay() + 6) % 7;
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3);
+  return 1 + Math.round((d - firstThursday) / (7 * 24 * 3600 * 1000));
+}
+
+function addDays(date, n) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + n);
+  return d;
+}
+
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function fmtShort(date) {
+  return date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+}
+
+/* Monday of the currently viewed week (with offset applied) */
+function currentMonday() {
+  return addDays(startOfISOWeek(new Date()), State.weekOffset * 7);
+}
+
+/* ── Hessian holidays (Gauss Easter algorithm) ── */
+function easterSunday(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+
+const _holidayCache = {};
+function hessianHolidays(year) {
+  if (_holidayCache[year]) return _holidayCache[year];
+  const e = easterSunday(year);
+  const map = {};
+  const add = (d, name) => { map[dateKey(d)] = name; };
+  add(new Date(year, 0, 1), 'Neujahr');
+  add(addDays(e, -2), 'Karfreitag');
+  add(e, 'Ostersonntag');
+  add(addDays(e, 1), 'Ostermontag');
+  add(new Date(year, 4, 1), 'Tag der Arbeit');
+  add(addDays(e, 39), 'Christi Himmelfahrt');
+  add(addDays(e, 49), 'Pfingstsonntag');
+  add(addDays(e, 50), 'Pfingstmontag');
+  add(addDays(e, 60), 'Fronleichnam');
+  add(new Date(year, 9, 3), 'Tag der Deutschen Einheit');
+  add(new Date(year, 11, 25), '1. Weihnachtstag');
+  add(new Date(year, 11, 26), '2. Weihnachtstag');
+  _holidayCache[year] = map;
+  return map;
+}
+
+function holidayName(date) {
+  const map = hessianHolidays(date.getFullYear());
+  return map[dateKey(date)] || null;
+}
+
+/* ── Plan rendering ── */
+const WEEKDAY_LABELS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const WEEKDAY_FULL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const DAY_CLASS = ['d-so', 'd-mo', 'd-di', 'd-mi', 'd-do', 'd-fr', 'd-sa'];
+
+/* Build the 9 grid days: So, Mo..Sa, So, Mo (like the photo) */
+function gridDays() {
+  const monday = currentMonday();
+  const firstSunday = addDays(monday, -1); // day before Monday
+  const days = [];
+  for (let i = 0; i < 9; i++) {
+    const date = addDays(firstSunday, i);
+    days.push(date);
+  }
+  return days;
+}
+
+function renderPlan() {
+  const monday = currentMonday();
+  const sunday = addDays(monday, 6);
+  const kw = isoWeekNumber(monday);
+  document.getElementById('week-label').textContent =
+    `KW ${kw} (${fmtShort(monday)} – ${fmtShort(sunday)})`;
+
+  const tbody = document.getElementById('plan-tbody');
+  const days = gridDays();
+
+  tbody.innerHTML = days.map((date, idx) => {
+    const dow = date.getDay(); // 0..6
+    const key = dateKey(date);
+    const dayData = State.plan[key];
+    const holiday = holidayName(date);
+
+    // Day cell class: the trailing So+Mo (idx 7,8) get muted "next week" styling,
+    // but still keep weekday color subtle. Use real color for the main 7.
+    const isNextWeek = idx >= 7;
+    const dayClass = isNextWeek ? 'd-next' : DAY_CLASS[dow];
+    const dayLabel = WEEKDAY_LABELS[dow];
+
+    // Food cell
+    let foodHtml;
+    const entries = dayData && dayData.entries ? dayData.entries : [];
+    if (entries.length === 0) {
+      foodHtml = `<div class="food-empty">+ Gericht</div>`;
+    } else {
+      foodHtml = entries.map(en => {
+        if (en.type === 'recipe') {
+          const r = State.recipes.find(x => x.id === en.recipeId);
+          const name = r ? r.name : (en.text || 'Rezept gelöscht');
+          const cls = r ? 'linked' : 'freetext';
+          const emoji = r ? (CAT_EMOJI[r.category] || '🥘') : '●';
+          return `<div class="food-entry ${cls}"><span class="entry-emoji">${emoji}</span><span class="entry-name">${escapeHtml(name)}</span></div>`;
+        } else if (en.type === 'leftovers') {
+          return `<div class="food-entry special"><span class="entry-emoji">🥡</span><span class="entry-name">Reste</span></div>`;
+        } else if (en.type === 'eatingout') {
+          const label = en.text ? en.text : 'Essen gehen';
+          return `<div class="food-entry special"><span class="entry-emoji">🍽</span><span class="entry-name">${escapeHtml(label)}</span></div>`;
+        } else {
+          return `<div class="food-entry freetext"><span class="entry-emoji">○</span><span class="entry-name">${escapeHtml(en.text || '')}</span></div>`;
+        }
+      }).join('');
+    }
+
+    // Info cell: holiday name (red) and/or note
+    const infoParts = [];
+    if (holiday) infoParts.push(`<div class="info-holiday">${escapeHtml(holiday)}</div>`);
+    if (dayData && dayData.note) infoParts.push(`<div class="info-note">${escapeHtml(dayData.note)}</div>`);
+    const infoHtml = infoParts.length ? infoParts.join('') : `<span class="info-placeholder">+</span>`;
+
+    // Draggable days: the actual ISO week = Monday(idx1) … Sunday(idx7)
+    const draggable = (idx >= 1 && idx <= 7);
+
+    return `
+      <tr class="plan-row ${holiday ? 'holiday' : ''}" data-key="${key}" data-idx="${idx}">
+        <td class="day-cell ${dayClass} ${draggable ? 'draggable' : ''}"
+            ${draggable ? `data-drag="1"` : ''}>
+          ${draggable ? '<span class="drag-grip">⠿</span>' : ''}
+          ${dayLabel}
+          <div class="day-sub">${fmtShort(date)}</div>
+        </td>
+        <td class="food-cell" onclick="openDaySheet('${key}')">${foodHtml}</td>
+        <td class="info-cell" onclick="editDayNote('${key}')">${infoHtml}</td>
+      </tr>`;
+  }).join('');
+
+  // wire up drag handlers after render
+  attachDragHandlers();
+}
+
+function changeWeek(delta) {
+  State.weekOffset += delta;
+  renderPlan();
+}
+function goToCurrentWeek() {
+  State.weekOffset = 0;
+  renderPlan();
+}
+
+/* ═══════════════════════════════════════════
+   DRAG & DROP — swap two days (Mo..So)
+   Long-press a day cell to pick it up, drag onto
+   another day cell to swap their full contents.
+   Works with pointer events (touch + mouse).
+   ═══════════════════════════════════════════ */
+const Drag = {
+  active: false,
+  longPressTimer: null,
+  sourceKey: null,
+  sourceRow: null,
+  ghost: null,
+  startX: 0,
+  startY: 0,
+  moved: false,
+  currentTarget: null,
+};
+
+const LONG_PRESS_MS = 350;
+const MOVE_CANCEL_PX = 10; // movement before long-press fires cancels it (treat as scroll)
+
+function attachDragHandlers() {
+  const cells = document.querySelectorAll('.day-cell[data-drag="1"]');
+  cells.forEach(cell => {
+    cell.addEventListener('pointerdown', onDragPointerDown);
+  });
+}
+
+function onDragPointerDown(e) {
+  // only primary button / touch
+  if (e.button && e.button !== 0) return;
+  const cell = e.currentTarget;
+  const row = cell.closest('.plan-row');
+  if (!row) return;
+
+  Drag.startX = e.clientX;
+  Drag.startY = e.clientY;
+  Drag.moved = false;
+  Drag.sourceKey = row.dataset.key;
+  Drag.sourceRow = row;
+
+  // start long-press countdown
+  Drag.longPressTimer = setTimeout(() => {
+    beginDrag(e, cell, row);
+  }, LONG_PRESS_MS);
+
+  // listen for early movement / release to cancel long-press
+  const cancelPre = (ev) => {
+    if (ev.type === 'pointermove') {
+      const dx = Math.abs(ev.clientX - Drag.startX);
+      const dy = Math.abs(ev.clientY - Drag.startY);
+      if (dx < MOVE_CANCEL_PX && dy < MOVE_CANCEL_PX) return; // small jitter ok
+    }
+    clearTimeout(Drag.longPressTimer);
+    document.removeEventListener('pointermove', cancelPre);
+    document.removeEventListener('pointerup', cancelPre);
+    document.removeEventListener('pointercancel', cancelPre);
+  };
+  document.addEventListener('pointermove', cancelPre);
+  document.addEventListener('pointerup', cancelPre);
+  document.addEventListener('pointercancel', cancelPre);
+}
+
+function beginDrag(e, cell, row) {
+  Drag.active = true;
+  Drag.moved = false;
+
+  // haptic feedback if available
+  if (navigator.vibrate) navigator.vibrate(30);
+
+  // mark source row
+  row.classList.add('drag-source');
+
+  // build a floating ghost label
+  const dayLabel = cell.textContent.trim().split('\n')[0].trim();
+  const ghost = document.createElement('div');
+  ghost.className = 'drag-ghost';
+  ghost.textContent = '↕ ' + dayLabel;
+  document.body.appendChild(ghost);
+  Drag.ghost = ghost;
+  positionGhost(e.clientX, e.clientY);
+
+  // prevent scrolling while dragging
+  document.body.style.overflow = 'hidden';
+
+  document.addEventListener('pointermove', onDragMove, { passive: false });
+  document.addEventListener('pointerup', onDragEnd);
+  document.addEventListener('pointercancel', onDragEnd);
+}
+
+function positionGhost(x, y) {
+  if (!Drag.ghost) return;
+  Drag.ghost.style.left = x + 'px';
+  Drag.ghost.style.top = y + 'px';
+}
+
+function onDragMove(e) {
+  if (!Drag.active) return;
+  e.preventDefault();
+  Drag.moved = true;
+  positionGhost(e.clientX, e.clientY);
+
+  // find which day row is under the finger
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const row = el ? el.closest('.plan-row') : null;
+
+  // clear previous target highlight
+  if (Drag.currentTarget && Drag.currentTarget !== row) {
+    Drag.currentTarget.classList.remove('drag-over');
+    Drag.currentTarget = null;
+  }
+
+  // valid target = a different, draggable row (idx 1..7)
+  if (row && row !== Drag.sourceRow) {
+    const idx = parseInt(row.dataset.idx);
+    if (idx >= 1 && idx <= 7) {
+      row.classList.add('drag-over');
+      Drag.currentTarget = row;
+    }
+  }
+}
+
+async function onDragEnd(e) {
+  if (!Drag.active) return;
+
+  document.removeEventListener('pointermove', onDragMove);
+  document.removeEventListener('pointerup', onDragEnd);
+  document.removeEventListener('pointercancel', onDragEnd);
+  document.body.style.overflow = '';
+
+  const target = Drag.currentTarget;
+  const sourceKey = Drag.sourceKey;
+
+  // cleanup visuals
+  if (Drag.ghost) { Drag.ghost.remove(); Drag.ghost = null; }
+  if (Drag.sourceRow) Drag.sourceRow.classList.remove('drag-source');
+  if (target) target.classList.remove('drag-over');
+
+  Drag.active = false;
+
+  if (target && sourceKey) {
+    const targetKey = target.dataset.key;
+    if (targetKey && targetKey !== sourceKey) {
+      await swapDays(sourceKey, targetKey);
+    }
+  }
+  Drag.currentTarget = null;
+  Drag.sourceRow = null;
+  Drag.sourceKey = null;
+}
+
+/* Swap the full plan contents (entries + note) of two dates, with autosave. */
+async function swapDays(keyA, keyB) {
+  const a = State.plan[keyA];
+  const b = State.plan[keyB];
+
+  // Build swapped copies keyed correctly. A day may not exist (empty).
+  const newA = b ? { dateKey: keyA, entries: (b.entries || []).map(x => ({ ...x })), note: b.note || '' } : null;
+  const newB = a ? { dateKey: keyB, entries: (a.entries || []).map(x => ({ ...x })), note: a.note || '' } : null;
+
+  // Apply to state
+  if (newA) State.plan[keyA] = newA; else delete State.plan[keyA];
+  if (newB) State.plan[keyB] = newB; else delete State.plan[keyB];
+
+  // Autosave both
+  try {
+    if (newA) await DB.putPlan(newA); else await DB.deletePlan(keyA);
+    if (newB) await DB.putPlan(newB); else await DB.deletePlan(keyB);
+  } catch (err) {
+    showToast('Speichern fehlgeschlagen', 'error');
+  }
+
+  renderPlan();
+
+  // friendly confirmation with weekday names
+  const da = new Date(keyA + 'T00:00:00');
+  const db = new Date(keyB + 'T00:00:00');
+  showToast(`${WEEKDAY_LABELS[da.getDay()]} ↔ ${WEEKDAY_LABELS[db.getDay()]} getauscht ✓`, 'success');
+  if (navigator.vibrate) navigator.vibrate(20);
+}
+
+
+/* ── Day action sheet ── */
+function openDaySheet(key) {
+  // If we arrived here via "Auf Tag legen" from a recipe, place directly.
+  if (State._placementRecipeId) {
+    const rid = State._placementRecipeId;
+    State._placementRecipeId = null;
+    _placementHandlerActive = false;
+    addEntryToDay(key, { type: 'recipe', recipeId: rid }).then(() => {
+      const date = new Date(key + 'T00:00:00');
+      showToast(`„${truncate(recipeName(rid), 18)}“ auf ${WEEKDAY_FULL[date.getDay()]} gelegt ✓`, 'success');
+    });
+    return;
+  }
+
+  State.pickerDateKey = key;
+  const date = new Date(key + 'T00:00:00');
+  const dow = date.getDay();
+  document.getElementById('sheet-title').textContent =
+    `${WEEKDAY_FULL[dow]}, ${fmtShort(date)}`;
+
+  renderDaySheetEntries(key);
+
+  // reset inline eating-out field
+  const eatBox = document.getElementById('sheet-eatingout');
+  if (eatBox) eatBox.style.display = 'none';
+  const eatInp = document.getElementById('sheet-eatingout-input');
+  if (eatInp) eatInp.value = '';
+
+  // limit to 3 entries — hide add + quick actions when full
+  const dayData = State.plan[key];
+  const count = dayData && dayData.entries ? dayData.entries.length : 0;
+  const addBtn = document.getElementById('sheet-add-btn');
+  const quick = document.getElementById('sheet-quick');
+  if (count >= 3) {
+    addBtn.style.display = 'none';
+    if (quick) quick.style.display = 'none';
+  } else {
+    addBtn.style.display = 'block';
+    if (quick) quick.style.display = 'flex';
+  }
+
+  document.getElementById('day-sheet').classList.add('active');
+}
+
+function renderDaySheetEntries(key) {
+  const wrap = document.getElementById('sheet-entries');
+  const dayData = State.plan[key];
+  const entries = dayData && dayData.entries ? dayData.entries : [];
+  wrap.innerHTML = entries.map((en, i) => {
+    if (en.type === 'recipe') {
+      const r = State.recipes.find(x => x.id === en.recipeId);
+      if (r) {
+        return `<div class="sheet-entry">
+          <div class="sheet-entry-name linked" onclick="openRecipeFromSheet('${r.id}')">
+            <b>${escapeHtml(r.name)}</b>
+            <div class="sheet-entry-sub">aus Kochbuch · tippen zum Öffnen</div>
+          </div>
+          <button class="sheet-entry-del" onclick="removeDayEntry('${key}', ${i})">×</button>
+        </div>`;
+      } else {
+        return `<div class="sheet-entry">
+          <div class="sheet-entry-name">${escapeHtml(en.text || 'Rezept gelöscht')}
+            <div class="sheet-entry-sub">Rezept nicht mehr vorhanden</div>
+          </div>
+          <button class="sheet-entry-del" onclick="removeDayEntry('${key}', ${i})">×</button>
+        </div>`;
+      }
+    } else if (en.type === 'leftovers') {
+      return `<div class="sheet-entry">
+        <div class="sheet-entry-name">🥡 <b>Reste</b>
+          <div class="sheet-entry-sub">Reste essen</div>
+        </div>
+        <button class="sheet-entry-del" onclick="removeDayEntry('${key}', ${i})">×</button>
+      </div>`;
+    } else if (en.type === 'eatingout') {
+      const label = en.text ? escapeHtml(en.text) : 'Essen gehen';
+      return `<div class="sheet-entry">
+        <div class="sheet-entry-name">🍽 <b>${label}</b>
+          <div class="sheet-entry-sub">Essen gehen</div>
+        </div>
+        <button class="sheet-entry-del" onclick="removeDayEntry('${key}', ${i})">×</button>
+      </div>`;
+    } else {
+      return `<div class="sheet-entry">
+        <div class="sheet-entry-name">${escapeHtml(en.text || '')}
+          <div class="sheet-entry-sub">Freitext</div>
+        </div>
+        <button class="sheet-entry-del" onclick="removeDayEntry('${key}', ${i})">×</button>
+      </div>`;
+    }
+  }).join('');
+}
+
+function closeDaySheet() {
+  document.getElementById('day-sheet').classList.remove('active');
+}
+
+/* Refresh the sheet's add button + quick-action row based on entry count. */
+function refreshSheetControls(key) {
+  const dayData = State.plan[key];
+  const count = dayData && dayData.entries ? dayData.entries.length : 0;
+  const full = count >= 3;
+  const addBtn = document.getElementById('sheet-add-btn');
+  const quick = document.getElementById('sheet-quick');
+  if (addBtn) addBtn.style.display = full ? 'none' : 'block';
+  if (quick) quick.style.display = full ? 'none' : 'flex';
+  if (full) {
+    const eatBox = document.getElementById('sheet-eatingout');
+    if (eatBox) eatBox.style.display = 'none';
+  }
+}
+
+/* Quick action: add "Reste" straight from the day sheet, keep it open. */
+async function sheetAddLeftovers() {
+  const key = State.pickerDateKey;
+  await addEntryToDay(key, { type: 'leftovers' });
+  renderDaySheetEntries(key);
+  refreshSheetControls(key);
+}
+
+/* Quick action: reveal the inline "Essen gehen" text field. */
+function sheetToggleEatingOut() {
+  const box = document.getElementById('sheet-eatingout');
+  if (!box) return;
+  const visible = box.style.display !== 'none';
+  box.style.display = visible ? 'none' : 'block';
+  if (!visible) {
+    const inp = document.getElementById('sheet-eatingout-input');
+    setTimeout(() => inp && inp.focus(), 60);
+  }
+}
+
+/* Quick action: commit the "Essen gehen" entry from the day sheet. */
+async function sheetAddEatingOut() {
+  const key = State.pickerDateKey;
+  const inp = document.getElementById('sheet-eatingout-input');
+  const text = (inp && inp.value || '').trim();
+  await addEntryToDay(key, { type: 'eatingout', text });
+  if (inp) inp.value = '';
+  const box = document.getElementById('sheet-eatingout');
+  if (box) box.style.display = 'none';
+  renderDaySheetEntries(key);
+  refreshSheetControls(key);
+}
+
+async function removeDayEntry(key, index) {
+  const dayData = State.plan[key];
+  if (!dayData || !dayData.entries) return;
+  dayData.entries.splice(index, 1);
+  await persistDay(key);
+  renderDaySheetEntries(key);
+  refreshSheetControls(key);
+  renderPlan();
+  showToast('Eintrag entfernt');
+}
+
+/* open a recipe detail from within the sheet */
+function openRecipeFromSheet(recipeId) {
+  closeDaySheet();
+  openDetail(recipeId, 'plan');
+}
+
+/* ── Picker (Plan → Kochbuch) ── */
+function pickForCurrentDay() {
+  // called from the day sheet "+ Gericht hinzufügen"
+  closeDaySheet();
+  openPicker(State.pickerDateKey);
+}
+
+function openPicker(key) {
+  State.pickerDateKey = key;
+  State.pickerCategory = State.pickerCategory || 'Alle';
+  const date = new Date(key + 'T00:00:00');
+  const dow = date.getDay();
+  document.getElementById('picker-title').textContent =
+    `${WEEKDAY_FULL[dow]} – Rezept wählen`;
+  document.getElementById('picker-search').value = '';
+  document.getElementById('picker-freetext-input').value = '';
+  const eatInput = document.getElementById('picker-eatingout-input');
+  if (eatInput) eatInput.value = '';
+  const eatBox = document.getElementById('picker-eatingout');
+  if (eatBox) eatBox.style.display = 'none';
+  const clr = document.getElementById('picker-search-clear');
+  if (clr) clr.style.display = 'none';
+  renderPickerCats();
+  renderPicker();
+  setTabBarVisible(false);
+  showView('picker');
+}
+
+function renderPickerCats() {
+  const row = document.getElementById('picker-cat-row');
+  if (!row) return;
+  const cats = CATEGORIES; // ['Alle', 'Pasta', ...]
+  row.innerHTML = cats.map(c => {
+    const active = (State.pickerCategory || 'Alle') === c ? 'active' : '';
+    const emoji = c === 'Alle' ? '' : `<span>${CAT_EMOJI[c] || ''}</span>`;
+    return `<div class="picker-cat-chip ${active}" onclick="setPickerCategory('${c}')">${emoji}${c}</div>`;
+  }).join('');
+}
+
+function setPickerCategory(cat) {
+  State.pickerCategory = cat;
+  renderPickerCats();
+  renderPicker();
+}
+
+function clearPickerSearch() {
+  const input = document.getElementById('picker-search');
+  input.value = '';
+  const clr = document.getElementById('picker-search-clear');
+  if (clr) clr.style.display = 'none';
+  renderPicker();
+  input.focus();
+}
+
+function showEatingOut() {
+  const box = document.getElementById('picker-eatingout');
+  const visible = box.style.display !== 'none';
+  box.style.display = visible ? 'none' : 'block';
+  if (!visible) {
+    const inp = document.getElementById('picker-eatingout-input');
+    setTimeout(() => inp.focus(), 60);
+  }
+}
+
+async function addLeftovers() {
+  await addEntryToDay(State.pickerDateKey, { type: 'leftovers' });
+  showToast('Reste eingetragen ✓', 'success');
+  returnFromPicker();
+}
+
+async function addEatingOut() {
+  const input = document.getElementById('picker-eatingout-input');
+  const text = (input.value || '').trim();
+  await addEntryToDay(State.pickerDateKey, { type: 'eatingout', text });
+  showToast('Eingetragen ✓', 'success');
+  returnFromPicker();
+}
+
+function renderPicker() {
+  const list = document.getElementById('picker-list');
+  const query = (document.getElementById('picker-search').value || '').toLowerCase().trim();
+  const clr = document.getElementById('picker-search-clear');
+  if (clr) clr.style.display = query ? 'flex' : 'none';
+  let items = State.recipes.slice();
+  // category filter
+  if (State.pickerCategory && State.pickerCategory !== 'Alle') {
+    items = items.filter(r => r.category === State.pickerCategory);
+  }
+  if (query) {
+    items = items.filter(r =>
+      (r.name || '').toLowerCase().includes(query) ||
+      (r.category || '').toLowerCase().includes(query)
+    );
+  }
+  items.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'de', { sensitivity: 'base' }));
+
+  if (items.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Keine Rezepte</h3><p>Kein passendes Rezept gefunden.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = items.map(r => {
+    const thumb = r.photo ? `style="background-image:url('${r.photo}')"` : '';
+    const emoji = r.photo ? '' : (CAT_EMOJI[r.category] || '🥘');
+    const total = totalTime(r);
+    const meta = [];
+    if (total != null) meta.push(`⏱ ${total} min`);
+    if (r.category) meta.push(r.category);
+    return `
+      <div class="recipe-card" onclick="chooseRecipeForDay('${r.id}')">
+        <div class="recipe-thumb" ${thumb}>${emoji}</div>
+        <div class="recipe-info">
+          <div class="recipe-name">${escapeHtml(r.name)}</div>
+          <div class="recipe-meta">${meta.map(m => `<span>${m}</span>`).join('')}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function chooseRecipeForDay(recipeId) {
+  const key = State.pickerDateKey;
+  await addEntryToDay(key, { type: 'recipe', recipeId });
+  showToast('Auf Tag gelegt ✓', 'success');
+  returnFromPicker();
+}
+
+async function addFreetextEntry() {
+  const input = document.getElementById('picker-freetext-input');
+  const text = input.value.trim();
+  if (!text) { showToast('Bitte Text eingeben', 'error'); return; }
+  await addEntryToDay(State.pickerDateKey, { type: 'freetext', text });
+  showToast('Eingetragen ✓', 'success');
+  returnFromPicker();
+}
+
+function returnFromPicker() {
+  setTabBarVisible(true);
+  switchTab('plan');
+}
+
+function cancelPicker() {
+  setTabBarVisible(true);
+  // if we came from a recipe detail's "plan" button, go back to plan
+  switchTab('plan');
+}
+
+/* add entry, respecting max 3 */
+async function addEntryToDay(key, entry) {
+  let dayData = State.plan[key];
+  if (!dayData) {
+    dayData = { dateKey: key, entries: [], note: '' };
+    State.plan[key] = dayData;
+  }
+  if (dayData.entries.length >= 3) {
+    showToast('Maximal 3 Gerichte pro Tag', 'error');
+    return;
+  }
+  dayData.entries.push(entry);
+  await persistDay(key);
+  renderPlan();
+}
+
+/* ── Day note (Info column) ── */
+let _noteEditKey = null;
+
+function editDayNote(key) {
+  _noteEditKey = key;
+  const date = new Date(key + 'T00:00:00');
+  const dow = date.getDay();
+  const dayData = State.plan[key];
+  const current = dayData && dayData.note ? dayData.note : '';
+  const holiday = holidayName(date);
+
+  document.getElementById('note-modal-title').textContent =
+    `Notiz – ${WEEKDAY_FULL[dow]}, ${fmtShort(date)}`;
+
+  const holidayLine = document.getElementById('note-modal-holiday');
+  if (holiday) {
+    holidayLine.textContent = `Feiertag: ${holiday}`;
+    holidayLine.style.display = 'block';
+  } else {
+    holidayLine.style.display = 'none';
+  }
+
+  const input = document.getElementById('note-modal-input');
+  input.value = current;
+  document.getElementById('note-modal').classList.add('active');
+  // focus shortly after render so the keyboard pops on mobile
+  setTimeout(() => input.focus(), 80);
+}
+
+function closeNoteModal() {
+  document.getElementById('note-modal').classList.remove('active');
+  _noteEditKey = null;
+}
+
+async function saveNoteModal() {
+  if (!_noteEditKey) return;
+  const key = _noteEditKey;
+  const note = document.getElementById('note-modal-input').value.trim();
+  let dd = State.plan[key];
+  if (!dd) { dd = { dateKey: key, entries: [], note: '' }; State.plan[key] = dd; }
+  dd.note = note;
+  await persistDay(key);
+  renderPlan();
+  closeNoteModal();
+  showToast(note ? 'Notiz gespeichert ✓' : 'Notiz entfernt', note ? 'success' : '');
+}
+
+/* persist or delete a day depending on whether it still has content */
+async function persistDay(key) {
+  const dd = State.plan[key];
+  if (!dd) return;
+  const empty = (!dd.entries || dd.entries.length === 0) && (!dd.note || dd.note === '');
+  if (empty) {
+    delete State.plan[key];
+    await DB.deletePlan(key);
+  } else {
+    await DB.putPlan(dd);
+  }
+}
+
+/* ── From recipe detail: "Auf Tag legen" ── */
+function planFromDetail() {
+  // switch to plan tab context and let the user tap a day
+  if (!State.currentId) return;
+  const rid = State.currentId;
+  // Show a lightweight day chooser: jump to plan, highlight tap target
+  State._pendingRecipeForDay = rid;
+  setTabBarVisible(true);
+  switchTab('plan');
+  showToast('Tippe auf einen Tag, um „' + truncate(recipeName(rid), 20) + '“ zu planen');
+  enableDayPlacementMode(rid);
+}
+
+function recipeName(id) {
+  const r = State.recipes.find(x => x.id === id);
+  return r ? r.name : 'Rezept';
+}
+
+/* When placing from detail, the next day tap adds the recipe directly */
+let _placementHandlerActive = false;
+function enableDayPlacementMode(recipeId) {
+  _placementHandlerActive = true;
+  // We override openDaySheet temporarily via a flag check
+  State._placementRecipeId = recipeId;
+}
+
+function detailBack() {
+  if (State.detailReturn === 'plan') {
+    State.detailReturn = 'list';
+    switchTab('plan');
+  } else {
+    switchTab('kochbuch');
+  }
+}
+
+/* ── Copy to next week / clear ── */
+async function copyToNextWeek() {
+  const days = gridDays().slice(0, 7); // the main 7 days (So..Sa)
+  let copied = 0;
+  for (const date of days) {
+    const srcKey = dateKey(date);
+    const src = State.plan[srcKey];
+    if (!src || ((!src.entries || src.entries.length === 0) && !src.note)) continue;
+    const destDate = addDays(date, 7);
+    const destKey = dateKey(destDate);
+    State.plan[destKey] = {
+      dateKey: destKey,
+      entries: (src.entries || []).map(e => ({ ...e })),
+      note: src.note || ''
+    };
+    await DB.putPlan(State.plan[destKey]);
+    copied++;
+  }
+  if (copied) {
+    showToast(`${copied} Tage in nächste Woche kopiert ✓`, 'success');
+  } else {
+    showToast('Nichts zu kopieren', 'error');
+  }
+}
+
+function confirmClearWeek() {
+  document.getElementById('clearweek-modal').classList.add('active');
+}
+function closeClearWeek() {
+  document.getElementById('clearweek-modal').classList.remove('active');
+}
+async function doClearWeek() {
+  closeClearWeek();
+  const days = gridDays();
+  let cleared = 0;
+  for (const date of days) {
+    const key = dateKey(date);
+    if (State.plan[key]) {
+      delete State.plan[key];
+      await DB.deletePlan(key);
+      cleared++;
+    }
+  }
+  renderPlan();
+  showToast(cleared ? 'Woche geleert' : 'Woche war bereits leer', cleared ? 'success' : '');
+}
+
+function truncate(s, n) {
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+
+/* ─────────────────────────────────────────
+   11. EXPORT / IMPORT (SYNC)
+   ───────────────────────────────────────── */
+async function exportData() {
+  let recipes, planArr;
+  try {
+    // Read straight from the database so the backup is always complete,
+    // even if the in-memory state got out of sync.
+    recipes = await DB.getAll();
+    planArr = await DB.getAllPlan();
+  } catch (err) {
+    console.error('export read error:', err);
+    showToast('Export fehlgeschlagen: ' + (err && err.message ? err.message : 'DB-Lesefehler'), 'error');
+    return;
+  }
+
+  if ((!recipes || recipes.length === 0) && (!planArr || planArr.length === 0)) {
+    showToast('Keine Daten zum Exportieren', 'error');
+    return;
+  }
+
+  try {
+    const payload = {
+      format: 'mein-kochbuch',
+      version: 2,
+      exported: new Date().toISOString(),
+      count: recipes.length,
+      recipes: recipes,
+      mealplan: planArr,
+    };
+    // No pretty-print indentation: on mobile, indenting multi-MB base64
+    // photo strings wastes memory and can fail. Compact is safe.
+    const json = JSON.stringify(payload);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `kochbuch-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    // revoke a moment later so the download isn't cancelled on some mobile browsers
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`${recipes.length} Rezepte exportiert ✓`, 'success');
+  } catch (err) {
+    console.error('export build error:', err);
+    showToast('Export fehlgeschlagen: ' + (err && err.message ? err.message : 'unbekannt'), 'error');
+  }
+}
+
+function selectMerge(mode, el) {
+  State.mergeMode = mode;
+  document.querySelectorAll('.merge-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+async function importData(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+
+    if (data.format !== 'mein-kochbuch' || !Array.isArray(data.recipes)) {
+      showToast('Keine gültige Kochbuch-Datei', 'error');
+      return;
+    }
+
+    let imported = 0, updated = 0, skipped = 0;
+
+    if (State.mergeMode === 'replace') {
+      await DB.clear();
+      State.recipes = [];
+      for (const r of data.recipes) {
+        const clean = sanitizeRecipe(r);
+        await DB.put(clean);
+        State.recipes.push(clean);
+        imported++;
+      }
+    } else {
+      // merge by newer "updated" timestamp
+      const byId = new Map(State.recipes.map(r => [r.id, r]));
+      for (const incoming of data.recipes) {
+        const clean = sanitizeRecipe(incoming);
+        const existing = byId.get(clean.id);
+        if (!existing) {
+          await DB.put(clean);
+          State.recipes.push(clean);
+          byId.set(clean.id, clean);
+          imported++;
+        } else if ((clean.updated || 0) > (existing.updated || 0)) {
+          await DB.put(clean);
+          const idx = State.recipes.findIndex(x => x.id === clean.id);
+          State.recipes[idx] = clean;
+          byId.set(clean.id, clean);
+          updated++;
+        } else {
+          skipped++;
+        }
+      }
+    }
+
+    renderCategories();
+    renderList();
+
+    // ── import meal plan (if present) ──
+    let planImported = 0;
+    if (Array.isArray(data.mealplan)) {
+      if (State.mergeMode === 'replace') {
+        await DB.clearPlan();
+        State.plan = {};
+      }
+      for (const day of data.mealplan) {
+        const clean = sanitizePlanDay(day);
+        if (!clean) continue;
+        // merge: incoming overwrites same dateKey
+        State.plan[clean.dateKey] = clean;
+        await DB.putPlan(clean);
+        planImported++;
+      }
+      if (State.activeTab === 'plan') renderPlan();
+    }
+
+    updateSettingsStats();
+
+    const parts = [];
+    if (imported) parts.push(`${imported} Rezepte neu`);
+    if (updated) parts.push(`${updated} aktualisiert`);
+    if (skipped) parts.push(`${skipped} übersprungen`);
+    if (planImported) parts.push(`${planImported} Plantage`);
+    showToast('Import: ' + (parts.join(', ') || 'nichts geändert'), 'success');
+  } catch (err) {
+    showToast('Import fehlgeschlagen: ' + err.message, 'error');
+  }
+}
+
+/* Validate an imported meal-plan day */
+function sanitizePlanDay(day) {
+  if (!day || typeof day.dateKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day.dateKey)) return null;
+  const entries = Array.isArray(day.entries) ? day.entries.filter(e => {
+    if (!e || typeof e !== 'object') return false;
+    if (e.type === 'recipe') return typeof e.recipeId === 'string';
+    if (e.type === 'freetext') return typeof e.text === 'string';
+    if (e.type === 'leftovers') return true;
+    if (e.type === 'eatingout') return true;
+    return false;
+  }).slice(0, 3).map(e => {
+    if (e.type === 'recipe') return { type: 'recipe', recipeId: e.recipeId };
+    if (e.type === 'leftovers') return { type: 'leftovers' };
+    if (e.type === 'eatingout') return { type: 'eatingout', text: String(e.text || '') };
+    return { type: 'freetext', text: String(e.text) };
+  }) : [];
+  const note = typeof day.note === 'string' ? day.note : '';
+  if (entries.length === 0 && note === '') return null;
+  return { dateKey: day.dateKey, entries, note };
+}
+
+/* Validate + coerce an imported recipe object.
+   Backward-compatible with v1 backups that used "time"/"difficulty". */
+function sanitizeRecipe(r) {
+  // migrate legacy single "time" → cookTime; drop "difficulty"
+  let workTime = Number.isFinite(r.workTime) ? r.workTime : (parseInt(r.workTime) || null);
+  let cookTime = Number.isFinite(r.cookTime) ? r.cookTime : (parseInt(r.cookTime) || null);
+  if (workTime == null && cookTime == null && r.time != null) {
+    cookTime = parseInt(r.time) || null; // legacy fallback
+  }
+  return {
+    id: typeof r.id === 'string' ? r.id : 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+    name: String(r.name || 'Unbenannt'),
+    category: CATEGORIES.includes(r.category) ? r.category : 'Sonstige',
+    workTime,
+    cookTime,
+    servings: Number.isFinite(r.servings) ? r.servings : (parseInt(r.servings) || null),
+    ingredients: Array.isArray(r.ingredients) ? r.ingredients.map(String) : [],
+    steps: Array.isArray(r.steps) ? r.steps.map(String) : [],
+    notes: String(r.notes || ''),
+    thermomix: !!r.thermomix,
+    thermomixLink: typeof r.thermomixLink === 'string' ? r.thermomixLink : '',
+    photo: (typeof r.photo === 'string' && r.photo.startsWith('data:')) ? r.photo : null,
+    created: Number.isFinite(r.created) ? r.created : Date.now(),
+    updated: Number.isFinite(r.updated) ? r.updated : Date.now(),
+  };
+}
+
+/* ─────────────────────────────────────────
+   12. SETTINGS STATS
+   ───────────────────────────────────────── */
+function updateSettingsStats() {
+  // Konto-Bereich nur bei aktivem Cloud-Sync zeigen
+  const accountSection = document.getElementById('account-section');
+  if (Cloud.enabled) {
+    accountSection.style.display = '';
+    Cloud.getSession().then(session => {
+      const email = session && session.user ? session.user.email : '–';
+      document.getElementById('account-email').textContent = email;
+    }).catch(() => {});
+  } else {
+    accountSection.style.display = 'none';
+  }
+
+  document.getElementById('stat-count').textContent = State.recipes.length;
+
+  // estimate storage from JSON length (recipes + plan)
+  const bytes = new Blob([JSON.stringify(State.recipes) + JSON.stringify(State.plan)]).size;
+  document.getElementById('stat-size').textContent = formatBytes(bytes);
+
+  const latest = State.recipes.reduce((max, r) => Math.max(max, r.updated || 0), 0);
+  document.getElementById('stat-modified').textContent =
+    latest ? new Date(latest).toLocaleDateString('de-DE') : '–';
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+}
+
+/* ─────────────────────────────────────────
+   13. HELPERS
+   ───────────────────────────────────────── */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+let toastTimer = null;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 2600);
+}
+
+/* ─────────────────────────────────────────
+   14. SEED DATA (first run only)
+   ───────────────────────────────────────── */
+function seedRecipes() {
+  const now = Date.now();
+  return [
+    {
+      id: 'r_seed_1', name: 'Spaghetti Carbonara', category: 'Pasta',
+      workTime: 10, cookTime: 15, servings: 4,
+      ingredients: ['400 g Spaghetti', '200 g Guanciale oder Pancetta', '4 Eigelb', '80 g Pecorino Romano', '1 Prise schwarzer Pfeffer', 'Salz nach Geschmack'],
+      steps: [
+        'Guanciale in Würfel schneiden und in einer Pfanne ohne Fett knusprig ausbraten.',
+        'Spaghetti in reichlich Salzwasser al dente kochen. Etwas Kochwasser aufbewahren.',
+        'Eigelb mit geriebenem Pecorino und reichlich schwarzem Pfeffer verrühren.',
+        'Pasta abgießen, vom Herd nehmen, Ei-Käse-Masse unterheben und mit Kochwasser cremig rühren. Sofort servieren.'
+      ],
+      notes: 'Die Pfanne darf nicht zu heiß sein, sonst stockt das Ei. Klassisch ohne Sahne!',
+      photo: null, created: now, updated: now,
+    },
+    {
+      id: 'r_seed_2', name: 'Kürbissuppe', category: 'Sonstige',
+      workTime: 15, cookTime: 25, servings: 4,
+      ingredients: ['1 Hokkaido-Kürbis (ca. 1 kg)', '1 Zwiebel', '2 Karotten', '1 Stück Ingwer', '800 ml Gemüsebrühe', '100 ml Kokosmilch', '2 EL Olivenöl', 'Salz und Pfeffer nach Geschmack'],
+      steps: [
+        'Kürbis waschen, entkernen und in Würfel schneiden (Schale kann dran bleiben).',
+        'Zwiebel, Karotten und Ingwer würfeln und in Olivenöl andünsten.',
+        'Kürbis dazugeben, kurz anbraten, mit Brühe auffüllen und 20 Min. köcheln.',
+        'Fein pürieren, Kokosmilch unterrühren, mit Salz und Pfeffer abschmecken.'
+      ],
+      notes: '',
+      photo: null, created: now - 1000, updated: now - 1000,
+    }
+  ];
+}
+
+/* ─────────────────────────────────────────
+   15. INIT
+   ─────────────────────────────────────────
+   init()    → entscheidet Backend und Auth-Gate
+   bootApp() → lädt Daten und rendert (für beide Backends gleich)
+   ───────────────────────────────────────── */
+async function init() {
+  // 1) Backend wählen: Cloud wenn konfiguriert, sonst lokal
+  const cloudReady = Cloud.setup();
+
+  if (!cloudReady) {
+    // Kein Supabase konfiguriert → klassisch lokal, kein Login
+    DB = LocalDB;
+    Nav.init();
+    await bootApp();
+    return;
+  }
+
+  // 2) Cloud aktiv → bestehende Sitzung prüfen
+  DB = SupabaseDB;
+  Nav.init();
+
+  let session = null;
+  try {
+    session = await Cloud.getSession();
+  } catch (e) {
+    console.error('Session-Check fehlgeschlagen:', e);
+  }
+
+  if (session) {
+    // Bereits eingeloggt → direkt starten
+    await bootApp();
+  } else {
+    // Login-Screen zeigen; bootApp() läuft nach erfolgreicher Anmeldung
+    showAuthScreen();
+  }
+}
+
+async function bootApp() {
+  const isCloud = (DB === SupabaseDB);
+  let dbOk = false;
+
+  try {
+    await DB.open();
+    dbOk = true;
+  } catch (err) {
+    console.error('DB open failed, retrying once:', err);
+    await sleep(400);
+    try {
+      await DB.open();
+      dbOk = true;
+    } catch (err2) {
+      console.error('DB open failed again:', err2);
+      showToast('Datenbank-Fehler: ' + (err2 && err2.message ? err2.message : 'konnte nicht öffnen'), 'error');
+    }
+  }
+
+  if (dbOk) {
+    try {
+      State.recipes = await DB.getAll();
+
+      // Seeding nur lokal: in der geteilten Cloud-DB sollen keine
+      // automatischen Demo-Rezepte für beide Nutzer entstehen.
+      if (State.recipes.length === 0 && !isCloud) {
+        const seeds = seedRecipes();
+        for (const s of seeds) await DB.put(s);
+        State.recipes = seeds;
+      }
+
+      const planDays = await DB.getAllPlan();
+      State.plan = {};
+      for (const d of planDays) State.plan[d.dateKey] = d;
+    } catch (err) {
+      console.error('DB read failed:', err);
+      showToast('Daten konnten nicht geladen werden: ' + (err && err.message ? err.message : ''), 'error');
+      State.recipes = State.recipes || [];
+      State.plan = State.plan || {};
+    }
+  } else {
+    State.recipes = [];
+    State.plan = {};
+  }
+
+  renderCategories();
+  renderList();
+}
+
+/* ═══════════════════════════════════════════
+   BACK-BUTTON NAVIGATION
+   Intercepts the Android/Chrome back gesture so it
+   navigates *inside* the app instead of closing it.
+   - modal/sheet open  → close it
+   - sub-view (detail/form/picker/settings) → go to parent
+   - on a home tab      → "double-tap back to exit"
+   ═══════════════════════════════════════════ */
+const Nav = {
+  ready: false,
+  exitArmed: false,
+  exitTimer: null,
+
+  init() {
+    if (this.ready) return;
+    this.ready = true;
+    // Seed two history entries: a base, plus one "armed" entry we can pop.
+    // This gives us something to catch on the first back press.
+    try {
+      history.replaceState({ app: 'base' }, '');
+      history.pushState({ app: 'armed' }, '');
+    } catch (e) { /* history may be restricted in some embeds */ }
+
+    window.addEventListener('popstate', () => this.onBack());
+  },
+
+  /* Re-arm: push a fresh state so the next back press is also caught. */
+  rearm() {
+    try { history.pushState({ app: 'armed' }, ''); } catch (e) {}
+  },
+
+  /* Is any overlay (modal/sheet) currently open? Close the top-most one. */
+  _closeTopOverlay() {
+    const overlays = [
+      { id: 'note-modal', close: () => closeNoteModal() },
+      { id: 'day-sheet', close: () => closeDaySheet() },
+      { id: 'delete-modal', close: () => closeModal() },
+      { id: 'clearweek-modal', close: () => closeClearWeek() },
+    ];
+    for (const o of overlays) {
+      const el = document.getElementById(o.id);
+      if (el && el.classList.contains('active')) {
+        o.close();
+        return true;
+      }
+    }
+    return false;
+  },
+
+  /* Which view is currently active? */
+  _activeView() {
+    const v = document.querySelector('.view.active');
+    return v ? v.id.replace('view-', '') : 'list';
+  },
+
+  onBack() {
+    // 1) Close an open overlay first.
+    if (this._closeTopOverlay()) { this.rearm(); return; }
+
+    // 2) Handle sub-views by going to their logical parent.
+    const view = this._activeView();
+    switch (view) {
+      case 'detail':
+        // detail returns to whichever tab opened it
+        detailBack();
+        this.rearm();
+        return;
+      case 'form':
+        cancelForm();
+        this.rearm();
+        return;
+      case 'picker':
+        cancelPicker();
+        this.rearm();
+        return;
+      case 'settings':
+        switchTab('kochbuch');
+        this.rearm();
+        return;
+      case 'stats':
+        showView('settings');
+        this.rearm();
+        return;
+      case 'plan':
+        // on the plan tab, back goes to the Kochbuch home tab first
+        switchTab('kochbuch');
+        this.rearm();
+        return;
+      case 'list':
+      default:
+        // 3) On the home tab → double-tap to exit.
+        this._handleExit();
+        return;
+    }
+  },
+
+  _handleExit() {
+    if (this.exitArmed) {
+      // second press within the window → actually go back (leave the app)
+      clearTimeout(this.exitTimer);
+      this.exitArmed = false;
+      // pop our "armed" + "base" entries to let the browser navigate away/close
+      try { history.back(); } catch (e) {}
+      return;
+    }
+    this.exitArmed = true;
+    showToast('Zum Schließen erneut „Zurück" tippen');
+    this.exitTimer = setTimeout(() => { this.exitArmed = false; }, 2000);
+    // stay in the app: re-arm so this press didn't escape
+    this.rearm();
+  },
+};
+
+document.addEventListener('DOMContentLoaded', init);
+
+
+/* GUDE Apps: gemeinsamer Service Worker (Offline-Start) */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+</script>
+</body>
+</html>
