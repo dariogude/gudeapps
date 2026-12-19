@@ -54,6 +54,7 @@ a.tile .num{color:#361942}
 @media(min-width:600px){header{margin-bottom:26px}.tile{height:clamp(124px,16vh,166px)}}
 @media(max-height:500px) and (orientation:landscape){header{display:none}.tile{height:86px}#grid{gap:7px}}
 a.tile:nth-child(3){background:#ffa5b7;box-shadow:inset 0 4px #ffdbdf,inset 0 -6px #d45883,0 3px #090315}
+a.tile:nth-child(4){background:#b4e692;box-shadow:inset 0 4px #e0ffbc,inset 0 -6px #579f62,0 3px #090315}
 </style>
 <div id="shell">
 <nav><a id="back" href="../"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>GUDE Apps</span></a>
@@ -102,7 +103,8 @@ a.tile:nth-child(3){background:#ffa5b7;box-shadow:inset 0 4px #ffdbdf,inset 0 -6
 'use strict';
 const $=q=>document.querySelector(q),shell=$('#shell'),back=$('#back'),statusBox=$('#status'),full=$('#full');
 const games=[{id:'flip7',title:'Flip 7',file:'flip7.html.txt',keys:['flip7_gameState','flip7_savedPlayers']},{id:'counter',title:'Counter',file:'counter.html.txt',keys:['counter_v1']},
- {id:'qwirkle',title:'Qwirkle',file:'qwirkle.html.txt',keys:['qwirkle_gameState','qwirkle_savedPlayers','qwirkle_history','qwirkle_settings']}];
+ {id:'qwirkle',title:'Qwirkle',file:'qwirkle.html.txt',keys:['qwirkle_gameState','qwirkle_savedPlayers','qwirkle_history','qwirkle_settings']},
+ {id:'cascadia',title:'Cascadia',file:'cascadia.html.txt',keys:['cascadia_score_v1']}];
 const motifs=[
 'M2 2h3v1H2zm1 1h2v2H3zm6-1h3v1H9zm0 1h2v2H9zM2 5h10v6H2zM1 6h1v4H1zm11 0h1v4h-1zM4 7v2h2V7zm4 0v2h2V7zM3 11h2v2H3zm6 0h2v2H9z',
 'M2 3h2V2h2v1h2V2h2v1h2v2h1v3h-2v2H9v2H7v1H5v-2H4V9H2V7H1V4h1z',
@@ -119,7 +121,8 @@ for(let i=0;i<Math.max(9,games.length);i++){
  if(game){tile.href='#'+game.id;tile.setAttribute('aria-label',game.title+' öffnen')}
  else tile.setAttribute('aria-disabled','true');
  tile.style.setProperty('--ink',colors[(i-1)%4]);
- tile.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(game?.id==='qwirkle'?
+ tile.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(game?.id==='cascadia'?
+ '<svg viewBox="0 0 60 48" aria-hidden="true"><path fill="#173535" d="M30 0l21 12v24L30 48 9 36V12z"/><path fill="#ffdb92" d="M30 4l18 10v20L30 44 12 34V14z"/><circle fill="#fa8858" cx="39" cy="17" r="5"/><path fill="#347878" d="M12 30l15-20 11 15 4-4 6 8v5L30 44 12 34z"/><path fill="#fffbed" d="M20 20l7-10 7 10-5-2-2 3-3-3z"/><path fill="#134d3d" d="M12 34l5-8h-3l5-7 5 7h-3l5 8h-4l1 6zm22 6 5-9h-3l6-9 5 9h-3l4 3z"/><path fill="#82d8c8" d="M23 32h12l-6 3 6 3-5 5-4-3 4-2-6-3 4-2z"/></svg>':game?.id==='qwirkle'?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><g fill="#20192c"><rect x="4" y="12" width="23" height="23" rx="4" transform="rotate(-12 15 23)"/><rect x="29" y="1" width="22" height="22" rx="4"/><rect x="29" y="25" width="22" height="22" rx="4"/></g><circle cx="15.5" cy="23.5" r="7" fill="#ff544c"/><path fill="#fadb42" d="M40 3l2.5 5 5.5-1-2 5 2 5-5.5-1-2.5 5-2.5-5-5.5 1 2-5-2-5 5.5 1z"/><path fill="#46baff" d="M40 27l9 9-9 9-9-9z"/></svg>':game?.id==='counter'?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><rect x="3" y="7" width="54" height="36" rx="5" fill="#261337"/><path stroke="#fff4e3" stroke-width="21" d="M8 25h20m4 0h20"/><path stroke="#261337" stroke-width="3" d="M12 25h12m-6-6v12m18-6h12M15 3v10m30-10v10"/></svg>':game?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><g stroke="#19172b" stroke-width="2.6"><rect x="8" y="7" width="27" height="36" rx="4" fill="#9469ff" transform="rotate(-16 21 25)"/><g transform="rotate(10 37 23)"><rect x="22" y="3" width="29" height="39" rx="4" fill="#fffdf3"/><path d="M29 14h14l-9 18" fill="none" stroke-width="5"/></g></g></svg>':
@@ -198,6 +201,7 @@ function mount(game,html){
  const bridge='<script>'+(game.id==='flip7'?'('+gameExport.toString()+')();':'')+'(()=>{const values='+data+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>values[k]??null,removeItem:key=>{delete values[key];parent.postMessage({key,remove:true},"*")},setItem:(key,value)=>{values[key]=String(value);parent.postMessage({key,value:values[key]},"*")}}});window.alert=message=>parent.postMessage({message},"*")})();<\/script>';
  frame=document.createElement('iframe');frame.title=game.title;frame.exportCSS=css;
  frame.setAttribute('sandbox',game.id==='counter'?'allow-scripts allow-forms':'allow-scripts allow-downloads');
+ if(game.id==='cascadia'&&navigator.share)frame.setAttribute('allow','web-share');
  if(game.id==='qwirkle')frame.setAttribute('allow',navigator.share?'web-share; screen-wake-lock':'screen-wake-lock');
  frame.srcdoc=html.replace(/<head>/i,head=>head+bridge);
  shell.classList.add('play');$('#name').textContent=game.title;back.href='./';back.querySelector('span').textContent='Spiele';
