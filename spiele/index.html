@@ -56,6 +56,7 @@ a.tile .num{color:#361942}
 a.tile:nth-child(3){background:#ffa5b7;box-shadow:inset 0 4px #ffdbdf,inset 0 -6px #d45883,0 3px #090315}
 a.tile:nth-child(4){background:#b4e692;box-shadow:inset 0 4px #e0ffbc,inset 0 -6px #579f62,0 3px #090315}
 a.tile:nth-child(5){background:#bca2ff;box-shadow:inset 0 4px #e6dbff,inset 0 -6px #7953c2,0 3px #090315}
+a.tile:nth-child(6){background:#86d3ff;box-shadow:inset 0 4px #d6f6ff,inset 0 -6px #3679bc,0 3px #090315;font-size:clamp(13px,3.8vw,20px)}
 </style>
 <div id="shell">
 <nav><a id="back" href="../"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>GUDE Apps</span></a>
@@ -106,7 +107,8 @@ const $=q=>document.querySelector(q),shell=$('#shell'),back=$('#back'),statusBox
 const games=[{id:'flip7',title:'Flip 7',file:'flip7.html.txt',keys:['flip7_gameState','flip7_savedPlayers']},{id:'counter',title:'Counter',file:'counter.html.txt',keys:['counter_v1']},
  {id:'qwirkle',title:'Qwirkle',file:'qwirkle.html.txt',keys:['qwirkle_gameState','qwirkle_savedPlayers','qwirkle_history','qwirkle_settings']},
  {id:'cascadia',title:'Cascadia',file:'cascadia.html.txt',keys:['cascadia_score_v1']},
- {id:'kopfnuss',title:'Kopfnuss',file:'kopfnuss.html.txt',keys:['kopfnuss_v1']}];
+ {id:'kopfnuss',title:'Kopfnuss',file:'kopfnuss.html.txt',keys:['kopfnuss_v1']},
+ {id:'maulwurf',title:'Maulwurf',file:'maulwurf.html.txt',keys:['maulwurf_v1']}];
 const motifs=[
 'M2 2h3v1H2zm1 1h2v2H3zm6-1h3v1H9zm0 1h2v2H9zM2 5h10v6H2zM1 6h1v4H1zm11 0h1v4h-1zM4 7v2h2V7zm4 0v2h2V7zM3 11h2v2H3zm6 0h2v2H9z',
 'M2 3h2V2h2v1h2V2h2v1h2v2h1v3h-2v2H9v2H7v1H5v-2H4V9H2V7H1V4h1z',
@@ -123,7 +125,8 @@ for(let i=0;i<Math.max(9,games.length);i++){
  if(game){tile.href='#'+game.id;tile.setAttribute('aria-label',game.title+' öffnen')}
  else tile.setAttribute('aria-disabled','true');
  tile.style.setProperty('--ink',colors[(i-1)%4]);
- tile.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(game?.id==='kopfnuss'?
+ tile.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(game?.id==='maulwurf'?
+ '<svg viewBox="0 0 60 48" aria-hidden="true"><path fill="#62362a" stroke="#29172a" stroke-width="2.5" d="M3 42l7-10 12-4h18l12 6 5 8z"/><path fill="#302538" stroke="#191025" stroke-width="2" d="M11 33V21a19 19 0 0138 0v12Q30 42 11 33Z"/><ellipse cx="30" cy="27" rx="12" ry="9" fill="#f3c08e"/><g fill="#fff"><circle cx="21" cy="17" r="4"/><circle cx="39" cy="17" r="4"/></g><path fill="#fff7db" stroke="#201529" d="M26 29h8v6h-8zm4 0v6"/><g fill="#120f21"><circle cx="22" cy="18" r="2.5"/><circle cx="38" cy="18" r="2.5"/></g><g stroke="#3b1a31" stroke-width="2" fill="#ff91a4"><ellipse cx="30" cy="23" rx="7" ry="5"/><path d="M4 35q2-12 12-6l4 7-5-1-2 4-4-3-4 2zm52 0q-2-12-12-6l-4 7 5-1 2 4 4-3 4 2z"/></g></svg>':game?.id==='kopfnuss'?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><g transform="rotate(13 30 24)" stroke="#2b1834" stroke-linejoin="round" stroke-width="2.6"><path fill="#f3b55e" d="M13 18h34q0 17-17 28Q13 35 13 18Z"/><path fill="#7c4126" d="M10 19q1-12 18-12l3-6 5 1-3 5q16 2 17 12Z"/><path d="M23 18l6-9m4 9 5-7m-17 0 5 7m6-9 7 9" stroke="#c88548" stroke-width="2"/><path d="M26 26c0-6 11-6 9 0-1 3-5 2-5 6" fill="none" stroke-width="3.5"/><circle cx="30" cy="36" r="1"/></g><path fill="#fff5a8" d="M8 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm41 24 2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/></svg>':game?.id==='cascadia'?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><path fill="#173535" d="M30 0l21 12v24L30 48 9 36V12z"/><path fill="#ffdb92" d="M30 4l18 10v20L30 44 12 34V14z"/><circle fill="#fa8858" cx="39" cy="17" r="5"/><path fill="#347878" d="M12 30l15-20 11 15 4-4 6 8v5L30 44 12 34z"/><path fill="#fffbed" d="M20 20l7-10 7 10-5-2-2 3-3-3z"/><path fill="#134d3d" d="M12 34l5-8h-3l5-7 5 7h-3l5 8h-4l1 6zm22 6 5-9h-3l6-9 5 9h-3l4 3z"/><path fill="#82d8c8" d="M23 32h12l-6 3 6 3-5 5-4-3 4-2-6-3 4-2z"/></svg>':game?.id==='qwirkle'?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><g fill="#20192c"><rect x="4" y="12" width="23" height="23" rx="4" transform="rotate(-12 15 23)"/><rect x="29" y="1" width="22" height="22" rx="4"/><rect x="29" y="25" width="22" height="22" rx="4"/></g><circle cx="15.5" cy="23.5" r="7" fill="#ff544c"/><path fill="#fadb42" d="M40 3l2.5 5 5.5-1-2 5 2 5-5.5-1-2.5 5-2.5-5-5.5 1 2-5-2-5 5.5 1z"/><path fill="#46baff" d="M40 27l9 9-9 9-9-9z"/></svg>':game?.id==='counter'?
@@ -222,6 +225,11 @@ function mount(game,html){
  const bridge='<script>'+(game.id==='flip7'?'('+gameExport.toString()+')();':'')+'(()=>{const values='+data+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>values[k]??null,removeItem:key=>{delete values[key];parent.postMessage({key,remove:true},"*")},setItem:(key,value)=>{values[key]=String(value);parent.postMessage({key,value:values[key]},"*")}}});window.alert=message=>parent.postMessage({message},"*")})();<\/script>';
  frame=document.createElement('iframe');frame.title=game.title;frame.exportCSS=css;
  frame.setAttribute('sandbox',game.id==='counter'?'allow-scripts allow-forms':'allow-scripts allow-downloads');
+ if(game.id==='maulwurf'){
+  frame.sandbox.add('allow-forms');
+  frame.setAttribute('allow','screen-wake-lock *');
+  html=html.replace(/<head>/i, '<head><meta http-equiv="Content-Security-Policy" content="form-action \'none\'; connect-src \'none\'">');
+ }
  if(game.id==='kopfnuss'){
   html=html.replace('function tiltStart() {', `
     let relayTimer, relaying=false;
@@ -262,7 +270,7 @@ addEventListener('message',e=>{
  if(typeof value!=='string')return;
  try{localStorage.setItem(storageKey(user,game,key),value)}catch{fail('Spielstand konnte nicht gespeichert werden.')}
 });
-back.onclick=e=>{if(frame){e.preventDefault();if(history.state?.game&&location.hash!=='#kopfnuss')history.back();else{history.replaceState(null,'','./');render()}}};
+back.onclick=e=>{if(frame){e.preventDefault();if(history.state?.game&&!['#kopfnuss','#maulwurf'].includes(location.hash))history.back();else{history.replaceState(null,'','./');render()}}};
 $('#grid').onclick=e=>{const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();history.pushState({game:true},'',a.hash);render()};
 async function render(){
  const rev=++revision;closeGame();$('main').hidden=true;statusBox.hidden=false;statusBox.textContent='Freigabe wird geprüft …';

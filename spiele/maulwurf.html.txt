@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1B1410">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Maulwurf">
+    <title>Maulwurf – Das Bluff-Spiel</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232A1E16'/%3E%3Cpath d='M14 44C14 28 22 18 32 18s18 10 18 26z' fill='%234D3E36'/%3E%3Crect x='18' y='27' width='12' height='8' rx='3' fill='%23140F0C'/%3E%3Crect x='34' y='27' width='12' height='8' rx='3' fill='%23140F0C'/%3E%3Cellipse cx='32' cy='40' rx='4' ry='3' fill='%23F3A1B4'/%3E%3Cpath d='M12 22c8-4 32-4 40 0-6 3-34 3-40 0z' fill='%232B201A'/%3E%3Cpath d='M21 21c0-8 4-12 11-12s11 4 11 12z' fill='%2333271F'/%3E%3Cpath d='M21 18c6 2 16 2 22 0v3c-6 2-16 2-22 0z' fill='%23FFB547'/%3E%3C/svg%3E">
+    <style>
+        /* ======================================================= */
+        /* Farben: Erdreich, Laternenlicht, Gartengrün              */
+        /* ======================================================= */
+        :root {
+            --s0: #120D0A;
+            --s1: #1B1410;
+            --s2: #261C16;
+            --s3: #33261D;
+            --s4: #45342A;
+            --line: rgba(255, 236, 214, .09);
+            --line2: rgba(255, 236, 214, .18);
+            --text: #F7ECDF;
+            --soft: #D3C1AD;
+            --dim: #A08C78;
+            --lamp: #FFB547;
+            --lamp2: #F0982C;
+            --ink: #21170F;
+            --green: #7CC35B;
+            --mole: #FF7B5C;
+            --snake: #4FC3CF;
+            --hedge: #E2AC6E;
+            --magpie: #A9B2FF;
+            --paper: #F6EEDF;
+            --safe-t: env(safe-area-inset-top, 0px);
+            --safe-b: env(safe-area-inset-bottom, 0px);
+            --safe-l: env(safe-area-inset-left, 0px);
+            --safe-r: env(safe-area-inset-right, 0px);
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        [hidden] { display: none !important; }
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+        body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 15px; line-height: 1.4; color: var(--text); background: var(--s1); }
+        body::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(130% 55% at 50% -8%, #3D2C20 0%, rgba(61, 44, 32, 0) 62%), repeating-linear-gradient(180deg, rgba(255, 255, 255, .014) 0 2px, transparent 2px 11px); }
+        button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+        button:disabled { opacity: .4; cursor: default; }
+        input, textarea, select { font: inherit; color: inherit; }
+        :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+        .ic { width: 20px; height: 20px; display: block; flex: none; }
+        h1, h2, h3 { text-wrap: balance; }
+
+        /* Bildschirme */
+        .screen { position: fixed; inset: 0; display: none; flex-direction: column; padding: var(--safe-t) var(--safe-r) 0 var(--safe-l); z-index: 1; }
+        .screen.on { display: flex; }
+        .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 22px; overscroll-behavior: contain; }
+        .bottom { flex: none; padding: 10px 16px max(14px, var(--safe-b)); background: linear-gradient(180deg, rgba(27, 20, 16, 0), var(--s1) 32%); }
+        .berr { margin: 0 0 8px; text-align: center; font-size: 13.5px; color: #FFB09D; min-height: 0; }
+        .berr:empty { display: none; }
+
+        /* Kopfzeilen */
+        .top { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px 14px; min-height: 64px; }
+        .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; }
+        .brand svg { width: 48px; height: 48px; flex: none; }
+        .brand b { display: block; font-size: 25px; font-weight: 900; letter-spacing: -.02em; line-height: 1; }
+        .brand small { display: block; font-size: 12.5px; color: var(--soft); font-weight: 600; margin-top: 3px; }
+        .ibtn { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: var(--s3); flex: none; color: var(--text); }
+        .ibtn:active { background: var(--s4); }
+        .gtop { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px 6px 14px; min-height: 60px; }
+        .gt { flex: 1; min-width: 0; }
+        .gt b { display: block; font-size: 18px; font-weight: 900; line-height: 1.15; }
+        .gt small { display: block; font-size: 12.5px; color: var(--soft); line-height: 1.25; }
+        .gtitle { flex: 1; font-weight: 800; font-size: 15px; color: var(--soft); min-width: 0; }
+
+        /* Knöpfe */
+        .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 18px; border-radius: 18px; font-weight: 800; font-size: 16.5px; line-height: 1.2; text-align: center; }
+        .btn .ic { width: 21px; height: 21px; }
+        .btn.primary { background: linear-gradient(180deg, #FFC872, var(--lamp) 55%, var(--lamp2)); color: var(--ink); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18), 0 8px 22px rgba(0, 0, 0, .35); }
+        .btn.ghost { background: var(--s3); color: var(--text); }
+        .btn.line { border: 1.5px solid var(--line2); color: var(--text); }
+        .btn.danger { background: rgba(255, 123, 92, .14); color: #FFB09D; }
+        .btn.good { background: var(--green); color: #12200C; }
+        .btn.small { min-height: 46px; font-size: 15px; border-radius: 15px; padding: 0 14px; }
+        .btn:active:not(:disabled) { transform: translateY(1px); }
+        .btn-row { display: flex; gap: 8px; }
+        .btn-col { display: flex; flex-direction: column; gap: 8px; }
+        .linkbtn { display: inline-flex; align-items: center; gap: 6px; margin: 14px auto 0; padding: 10px 14px; border-radius: 14px; color: var(--soft); font-weight: 700; font-size: 14px; }
+        .linkbtn .ic { width: 18px; height: 18px; }
+        .center { display: flex; justify-content: center; }
+
+        /* ======================================================= */
+        /* Start                                                    */
+        /* ======================================================= */
+        .hero { position: relative; border-radius: 26px; overflow: hidden; background: #2A1E16; border: 1px solid var(--line); }
+        .hero-sky { position: relative; height: 150px; background: linear-gradient(180deg, #1C2740 0%, #24364A 55%, #2E4A3A 100%); }
+        .hero-sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .hero-soil { padding: 2px 16px 16px; background: linear-gradient(180deg, #3B2A1E 0%, #2A1E16 70%); }
+        .hero h1 { margin: 0 0 10px; font-size: 24px; font-weight: 900; letter-spacing: -.02em; line-height: 1.12; }
+        .steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; counter-reset: st; }
+        .steps li { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; color: var(--soft); line-height: 1.35; counter-increment: st; }
+        .steps li::before { content: counter(st); flex: none; width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; background: var(--lamp); color: var(--ink); font-weight: 900; font-size: 14px; margin-top: -2px; }
+        .steps b { color: var(--text); }
+        .sec { margin: 20px 4px 8px; font-size: 14px; font-weight: 800; color: var(--dim); display: flex; align-items: center; gap: 8px; }
+        .sec span { color: var(--text); background: var(--s3); border-radius: 10px; padding: 1px 8px; font-size: 13px; }
+        .mode { display: flex; align-items: stretch; border-radius: 20px; background: var(--s2); border: 1px solid var(--line); overflow: hidden; }
+        .mode + .mode { margin-top: 8px; }
+        .mode-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left; }
+        .mode-main:active { background: var(--s3); }
+        .mode .mi { width: 56px; height: 56px; border-radius: 17px; display: grid; place-items: center; flex: none; background: var(--s3); box-shadow: inset 0 0 0 2px var(--mc); color: var(--mc); }
+        .mode .mi svg { width: 38px; height: 38px; }
+        .mode b { display: block; font-size: 17px; font-weight: 850; }
+        .mode p { margin: 1px 0 4px; font-size: 13.5px; color: var(--soft); line-height: 1.3; }
+        .mode small { display: block; font-size: 12px; color: var(--dim); font-weight: 700; }
+        .mode-info { width: 52px; flex: none; display: grid; place-items: center; color: var(--dim); border-left: 1px solid var(--line); }
+        .mode-info:active { background: var(--s3); }
+        .home-foot { margin-top: 18px; display: grid; gap: 8px; }
+        .tiny { font-size: 12.5px; color: var(--dim); text-align: center; margin: 14px 0 0; line-height: 1.45; }
+
+        /* ======================================================= */
+        /* Einrichtung                                              */
+        /* ======================================================= */
+        .card { border-radius: 20px; background: var(--s2); border: 1px solid var(--line); padding: 12px; }
+        .padd { display: flex; gap: 8px; }
+        .input { flex: 1; min-width: 0; height: 46px; border-radius: 14px; border: 1.5px solid var(--line2); background: var(--s1); padding: 0 14px; font-size: 16px; color: var(--text); outline: none; }
+        .input:focus { border-color: var(--lamp); }
+        .ibtn.add { width: 46px; height: 46px; border-radius: 14px; background: var(--lamp); color: var(--ink); }
+        .plist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .pchip { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 4px 0 4px; border-radius: 19px; background: var(--s3); font-weight: 700; font-size: 14.5px; max-width: 100%; }
+        .pchip .av { width: 30px; height: 30px; font-size: 17px; }
+        .pchip .pn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+        .pchip button { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; color: var(--dim); }
+        .pchip button .ic { width: 16px; height: 16px; }
+        .hint { margin: 10px 2px 0; font-size: 13px; color: var(--dim); }
+        .hint.warn { color: #FFB09D; }
+        .row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; }
+        .row + .row, .row + .switch-row, .switch-row + .row, .switch-row + .switch-row { border-top: 1px solid var(--line); }
+        .row > span { flex: 1; min-width: 0; }
+        .row b, .switch-row b { display: block; font-weight: 750; font-size: 15px; }
+        .row small, .switch-row small { display: block; color: var(--dim); font-size: 12.5px; line-height: 1.3; }
+        .stepper { display: flex; align-items: center; gap: 4px; background: var(--s1); border-radius: 16px; padding: 3px; flex: none; }
+        .stepper button { width: 38px; height: 38px; border-radius: 13px; background: var(--s3); font-size: 22px; font-weight: 800; display: grid; place-items: center; }
+        .stepper b { min-width: 28px; text-align: center; font-size: 18px; }
+        .switch-row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; cursor: pointer; position: relative; }
+        .switch-row > span { flex: 1; min-width: 0; }
+        .switch-row input { position: absolute; opacity: 0; pointer-events: none; }
+        .switch { width: 48px; height: 28px; border-radius: 14px; background: rgba(255, 255, 255, .16); position: relative; flex: none; transition: background .15s; }
+        .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+        .switch-row input:checked + .switch { background: var(--green); }
+        .switch-row input:checked + .switch::after { transform: translateX(20px); }
+        .switch-row input:focus-visible + .switch { outline: 3px solid var(--lamp); outline-offset: 2px; }
+        .switch-row.off { opacity: .45; pointer-events: none; }
+        .rsum { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+        .rtag { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 13px; font-weight: 800; color: var(--ink); background: var(--rc); }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 18px; background: var(--s3); color: var(--soft); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+        .chip em { font-style: normal; font-size: 11.5px; color: var(--dim); font-weight: 800; }
+        .chip[aria-pressed="true"] { background: var(--text); color: var(--ink); }
+        .chip[aria-pressed="true"] em { color: #7A6450; }
+        .seg-row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; flex-wrap: wrap; }
+        .seg-row > span { flex: 1 1 140px; min-width: 0; }
+        .seg-row b { display: block; font-weight: 750; font-size: 15px; }
+        .seg-row small { display: block; color: var(--dim); font-size: 12.5px; line-height: 1.3; }
+        .seg-row + .seg-row, .switch-row + .seg-row, .seg-row + .switch-row { border-top: 1px solid var(--line); }
+        .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+        .mini-links { display: flex; gap: 6px; margin-bottom: 10px; }
+        .mini { height: 32px; padding: 0 12px; border-radius: 16px; background: var(--s3); font-size: 13px; font-weight: 700; color: var(--soft); }
+
+        /* ======================================================= */
+        /* Karte aufdecken                                          */
+        /* ======================================================= */
+        .pass { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 0 16px; overflow-y: auto; }
+        .dots { display: flex; gap: 5px; margin: 2px 0 14px; flex-wrap: wrap; justify-content: center; }
+        .dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--s4); transition: width .2s; }
+        .dots i.done { background: var(--lamp); }
+        .dots i.cur { width: 22px; background: var(--text); }
+        .pass-info { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
+        .lead { margin: 0; color: var(--soft); font-weight: 700; font-size: 15px; }
+        .who { display: flex; align-items: center; gap: 12px; margin: 6px 0 16px; max-width: 100%; }
+        .who b { font-size: 32px; font-weight: 900; letter-spacing: -.02em; line-height: 1.05; overflow-wrap: anywhere; }
+        .av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; line-height: 1; flex: none; background: var(--s3); box-shadow: inset 0 0 0 2.5px var(--pc, var(--lamp)); }
+        .dig { position: relative; width: min(100%, 380px); height: 310px; border-radius: 28px; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; box-shadow: 0 18px 44px rgba(0, 0, 0, .5); flex: none; cursor: pointer; }
+        .dig .face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 22px 20px; background: var(--paper); color: var(--ink); }
+        .dig .face.f-mole { background: #FFE4DB; }
+        .dig .face.f-snake { background: #DDF3F5; }
+        .dig .face small { font-size: 14px; font-weight: 800; color: #7A6450; }
+        .dig .face .word { display: block; width: 100%; font-size: 44px; font-weight: 900; line-height: 1.04; letter-spacing: -.02em; margin: 6px 0 2px; overflow-wrap: normal; }
+        .dig .face p { margin: 8px 0 0; font-size: 14.5px; color: #5A4636; line-height: 1.35; }
+        .dig .face .cat { margin-top: 10px; font-size: 14px; font-weight: 800; padding: 6px 12px; border-radius: 12px; background: rgba(33, 23, 15, .08); }
+        .dig .face .extra { margin-top: 10px; font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: rgba(33, 23, 15, .08); line-height: 1.3; }
+        .dig .face .ricon { display: block; width: 62px; height: 62px; margin-bottom: 2px; }
+        .dig .face .ricon svg { width: 100%; height: 100%; display: block; }
+        .dig .cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; color: #F6E6D2; transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+            background: radial-gradient(circle at 30% 35%, rgba(0, 0, 0, .22) 0 2.5px, transparent 3.5px) 0 0 / 23px 23px, radial-gradient(circle at 70% 70%, rgba(255, 240, 220, .07) 0 2px, transparent 3px) 0 0 / 17px 17px, radial-gradient(120% 80% at 50% 0%, #7A5638 0%, #5A3E29 55%, #3F2B1D 100%); }
+        .dig.open .cover { transform: translateY(101%); }
+        .dig .cover svg { width: 110px; height: 92px; }
+        .dig .cover b { font-size: 19px; font-weight: 850; }
+        .dig .cover small { font-size: 13.5px; opacity: .85; }
+        .dig .cover .hand { animation: press 2.2s ease-in-out infinite; transform-origin: 50% 80%; }
+        @keyframes press { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(6px) scale(.96); } }
+        .note { margin: 14px 0 6px; font-size: 13.5px; color: var(--dim); text-align: center; max-width: 340px; }
+
+        /* ======================================================= */
+        /* Hinweisrunde                                             */
+        /* ======================================================= */
+        .event { display: flex; gap: 12px; align-items: flex-start; border-radius: 20px; padding: 14px 12px 14px 14px; background: linear-gradient(135deg, #4A3526, #33251B); border: 1px solid rgba(255, 181, 71, .35); animation: cardIn .45s cubic-bezier(.2, .8, .2, 1); }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(-8px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+        .event .eic { font-size: 32px; line-height: 1; flex: none; margin-top: 2px; }
+        .event > div { flex: 1; min-width: 0; }
+        .event small { display: block; font-size: 12px; font-weight: 800; color: var(--lamp); }
+        .event b { display: block; font-size: 17px; font-weight: 850; line-height: 1.2; }
+        .event p { margin: 3px 0 0; color: var(--soft); font-size: 14px; line-height: 1.35; }
+        .event .reroll { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; color: var(--soft); flex: none; }
+        .focus { margin-top: 12px; border-radius: 24px; padding: 18px 16px 16px; background: var(--s2); border: 1px solid var(--line); text-align: center; }
+        .focus .av { width: 76px; height: 76px; font-size: 42px; margin: 0 auto 8px; }
+        .focus h2 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -.02em; overflow-wrap: anywhere; }
+        .focus .sub { color: var(--soft); margin: 2px 0 14px; font-size: 14.5px; }
+        .focus .btn + .btn { margin-top: 8px; }
+        .ring { position: relative; width: 64px; height: 64px; margin: -4px auto 12px; }
+        .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .ring circle { fill: none; stroke-width: 6; }
+        .ring .bg { stroke: var(--s4); }
+        .ring .fg { stroke: var(--lamp); stroke-linecap: round; transition: stroke-dashoffset .2s linear; }
+        .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+        .ring.over .fg { stroke: var(--mole); }
+        .ring.over b { color: var(--mole); animation: blink .6s infinite; }
+        @keyframes blink { 50% { opacity: .35; } }
+        .queue { margin-top: 12px; border-radius: 20px; background: var(--s2); border: 1px solid var(--line); padding: 4px 12px; }
+        .qrow { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+        .qrow + .qrow { border-top: 1px solid var(--line); }
+        .qrow .av { width: 34px; height: 34px; font-size: 19px; }
+        .qrow .qn { flex: 1; min-width: 0; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .qrow.done .qn { color: var(--dim); }
+        .qrow.cur .qn { color: var(--lamp); font-weight: 850; }
+        .qrow .st { width: 22px; height: 22px; color: var(--green); flex: none; }
+        .qrow .rl { font-size: 12.5px; font-weight: 800; flex: none; }
+        .qrow.out { opacity: .5; }
+        .qrow.out .qn { text-decoration: line-through; }
+
+        /* ======================================================= */
+        /* Abstimmung                                               */
+        /* ======================================================= */
+        .vgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .vcand { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: var(--s2); border: 2px solid var(--line); text-align: left; min-height: 62px; min-width: 0; }
+        .vcand .av { width: 40px; height: 40px; font-size: 22px; }
+        .vcand b { font-size: 15.5px; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .vcand[aria-pressed="true"] { border-color: var(--mole); background: rgba(255, 123, 92, .16); }
+        .vhead { text-align: center; margin: 4px 0 14px; }
+        .vhead h2 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -.01em; }
+        .vhead p { margin: 4px 0 0; color: var(--soft); font-size: 14.5px; }
+        .tally { border-radius: 20px; background: var(--s2); border: 1px solid var(--line); padding: 8px 12px; }
+        .trow { display: grid; grid-template-columns: 34px minmax(0, 1fr) 26px; gap: 10px; align-items: center; padding: 7px 0; }
+        .trow .av { width: 34px; height: 34px; font-size: 19px; }
+        .trow .nm { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tbar { height: 12px; border-radius: 6px; background: var(--s4); overflow: hidden; margin-top: 4px; }
+        .tbar i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--lamp); transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+        .trow.top .tbar i { background: var(--mole); }
+        .trow em { font-style: normal; font-weight: 900; font-size: 18px; text-align: right; font-variant-numeric: tabular-nums; }
+        .count3 { height: 150px; display: grid; place-items: center; font-size: 110px; font-weight: 900; color: var(--lamp); }
+        .count3 span { animation: pop .8s ease-out; }
+        @keyframes pop { 0% { transform: scale(1.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(.9); opacity: .85; } }
+        .bubble { border-radius: 20px; background: var(--s2); border: 1px solid var(--line); padding: 14px; text-align: center; color: var(--soft); }
+        .bubble b { color: var(--text); }
+
+        /* ======================================================= */
+        /* Rauswurf & Ergebnis                                      */
+        /* ======================================================= */
+        .elim { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 20px 20px; }
+        .elim .av { width: 96px; height: 96px; font-size: 54px; }
+        .elim h2 { margin: 12px 0 0; font-size: 30px; font-weight: 900; letter-spacing: -.02em; overflow-wrap: anywhere; }
+        .elim .sus { margin: 6px 0 0; color: var(--soft); font-size: 17px; }
+        .elim .sus i { display: inline-block; animation: blink 1s infinite; font-style: normal; }
+        .elim .sus i:nth-child(2) { animation-delay: .2s; }
+        .elim .sus i:nth-child(3) { animation-delay: .4s; }
+        .rolecard { margin-top: 16px; width: min(100%, 360px); border-radius: 26px; padding: 18px 16px; background: var(--s2); border: 2px solid var(--rc); box-shadow: 0 0 0 6px color-mix(in srgb, var(--rc) 14%, transparent); animation: flipIn .55s cubic-bezier(.2, .8, .2, 1); }
+        @keyframes flipIn { from { transform: perspective(600px) rotateY(80deg) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+        .rolecard svg { width: 84px; height: 84px; display: block; margin: 0 auto 4px; }
+        .rolecard b { display: block; font-size: 28px; font-weight: 900; color: var(--rc); letter-spacing: -.01em; }
+        .rolecard p { margin: 6px 0 0; color: var(--soft); font-size: 15px; }
+        .elim .btn-col { width: min(100%, 360px); margin-top: 16px; }
+        .stats-line { margin-top: 12px; font-size: 13.5px; color: var(--dim); }
+        .bigword { margin: 14px 0 4px; padding: 16px 20px; border-radius: 20px; background: var(--paper); color: var(--ink); font-size: 32px; font-weight: 900; letter-spacing: -.02em; width: min(100%, 360px); overflow-wrap: anywhere; animation: flipIn .5s cubic-bezier(.2, .8, .2, 1); }
+        .pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+        .pbtn { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 14px; background: var(--s2); border: 1.5px solid var(--line); text-align: left; font-size: 14px; font-weight: 700; min-height: 46px; }
+        .pbtn span { font-size: 20px; flex: none; }
+        .pbtn.right { border-color: var(--green); background: rgba(124, 195, 91, .18); }
+        .pbtn.wrong { border-color: var(--mole); background: rgba(255, 123, 92, .18); }
+        .res-head { text-align: center; padding: 0 8px; }
+        .res-art { width: 120px; height: 120px; margin: 0 auto; display: block; animation: bounce .9s cubic-bezier(.3, .7, .4, 1.4); }
+        @keyframes bounce { from { transform: translateY(30px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+        .res-head h1 { margin: 6px 0 2px; font-size: 32px; font-weight: 900; letter-spacing: -.02em; line-height: 1.08; }
+        .res-head p { margin: 0; color: var(--soft); font-size: 15px; }
+        .words { display: flex; gap: 8px; margin: 16px 0 4px; }
+        .wbox { flex: 1; min-width: 0; border-radius: 18px; padding: 10px 12px; background: var(--s2); border: 1px solid var(--line); }
+        .wbox small { display: block; font-size: 12.5px; font-weight: 800; color: var(--dim); }
+        .wbox b { display: block; font-size: 18px; font-weight: 850; overflow-wrap: normal; line-height: 1.2; margin-top: 2px; }
+        .rlist { margin-top: 12px; border-radius: 20px; background: var(--s2); border: 1px solid var(--line); padding: 2px 12px; }
+        .rrow { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+        .rrow + .rrow { border-top: 1px solid var(--line); }
+        .rrow .av { width: 36px; height: 36px; font-size: 20px; }
+        .rrow .nm { flex: 1; min-width: 0; }
+        .rrow .nm b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rrow .nm small { display: block; color: var(--dim); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rrow.out .nm b { color: var(--soft); }
+        .plus { font-weight: 900; color: var(--lamp); font-size: 16px; flex: none; min-width: 30px; text-align: right; }
+        .art-img { display: block; width: 100%; max-width: 360px; margin: 14px auto 0; border-radius: 18px; background: var(--paper); }
+        .confetti { position: fixed; top: -14px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 50; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+
+        /* ======================================================= */
+        /* Ortstermin & Strichweise                                 */
+        /* ======================================================= */
+        .bigtimer { position: relative; width: 210px; height: 210px; margin: 6px auto 4px; }
+        .bigtimer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .bigtimer circle { fill: none; stroke-width: 12; }
+        .bigtimer .bg { stroke: var(--s3); }
+        .bigtimer .fg { stroke: var(--snake); stroke-linecap: round; transition: stroke-dashoffset .3s linear; }
+        .bigtimer b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 52px; font-weight: 900; font-variant-numeric: tabular-nums; }
+        .bigtimer.hurry .fg { stroke: var(--mole); }
+        .bigtimer.hurry b { color: var(--mole); }
+        .asker { text-align: center; margin: 6px 0 14px; }
+        .asker h2 { margin: 6px 0 0; font-size: 22px; font-weight: 900; }
+        .asker p { margin: 2px 0 0; color: var(--soft); font-size: 14.5px; }
+        .asker .av { margin: 0 auto; width: 56px; height: 56px; font-size: 31px; }
+        .dhead { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; }
+        .dhead .dot { width: 26px; height: 26px; border-radius: 13px; flex: none; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2); }
+        .dhead b { flex: 1; min-width: 0; font-size: 17px; font-weight: 850; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dhead small { color: var(--dim); font-weight: 700; font-size: 13px; flex: none; }
+        .catline { margin: 0 0 10px; text-align: center; color: var(--soft); font-size: 14.5px; }
+        .catline b { color: var(--text); }
+        .cv-wrap { position: relative; width: min(100%, 54vh); aspect-ratio: 1 / 1; margin: 0 auto; border-radius: 22px; background: var(--paper); overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); }
+        .cv-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+        .cv-hand { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(27, 20, 16, .96); color: var(--text); text-align: center; padding: 16px; }
+        .cv-hand b { font-size: 26px; font-weight: 900; }
+        .cv-hand .btn { width: auto; }
+        .cv-tip { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font-size: 12.5px; font-weight: 700; color: #7A6450; background: rgba(246, 238, 223, .9); padding: 4px 10px; border-radius: 10px; pointer-events: none; white-space: nowrap; }
+
+        /* ======================================================= */
+        /* Dialoge, Listen, Hinweise                                */
+        /* ======================================================= */
+        .overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 5, 3, 0); transition: background .2s; }
+        .overlay.open { background: rgba(8, 5, 3, .62); }
+        .sheet { width: min(640px, 100%); max-height: 92%; display: flex; flex-direction: column; background: #241A14; color: var(--text); border-radius: 24px 24px 0 0; border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, .45); transform: translateY(30px); opacity: 0; transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .22s; outline: none; overflow: hidden; }
+        .sheet.tall { height: 92%; }
+        .overlay.open .sheet { transform: none; opacity: 1; }
+        .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--s4); margin: 8px auto 0; flex: none; }
+        .sheet-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px 4px 18px; flex: none; }
+        .sheet-head h2 { flex: 1; margin: 0; font-size: 19px; font-weight: 900; line-height: 1.2; }
+        .sheet-x { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--soft); flex: none; }
+        .sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 18px max(18px, var(--safe-b)); overscroll-behavior: contain; }
+        .sheet-foot { flex: none; display: flex; gap: 8px; padding: 10px 18px max(12px, var(--safe-b)); border-top: 1px solid var(--line); }
+        .sheet-text { margin: 0 0 12px; color: var(--soft); font-size: 14.5px; }
+        .sheet h3 { margin: 18px 0 8px; font-size: 14px; font-weight: 800; color: var(--dim); }
+        .sheet h3:first-child { margin-top: 4px; }
+        .tabs { display: flex; gap: 4px; padding: 2px 18px 10px; flex: none; overflow-x: auto; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { height: 36px; padding: 0 14px; border-radius: 18px; background: var(--s3); color: var(--soft); font-weight: 750; font-size: 14px; white-space: nowrap; flex: none; }
+        .tab[aria-selected="true"] { background: var(--text); color: var(--ink); }
+        .rules ol, .rules ul { margin: 0; padding-left: 20px; }
+        .rules li { margin: 0 0 6px; color: var(--soft); font-size: 14.5px; line-height: 1.4; }
+        .rules li b { color: var(--text); }
+        .tipbox { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 12px; border-radius: 16px; background: rgba(255, 181, 71, .1); color: #FFE2B5; font-size: 14px; line-height: 1.4; }
+        .tipbox .ic { color: var(--lamp); margin-top: 1px; }
+        .mblock { border-radius: 18px; background: var(--s2); border: 1px solid var(--line); padding: 12px 14px; }
+        .mblock + .mblock { margin-top: 8px; }
+        .mblock .mh { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+        .mblock .mh svg { width: 32px; height: 32px; color: var(--mc); flex: none; }
+        .mblock .mh b { font-size: 16.5px; }
+        .mblock p { margin: 0 0 6px; color: var(--soft); font-size: 14px; }
+        .roleinfo { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; }
+        .roleinfo + .roleinfo { border-top: 1px solid var(--line); }
+        .roleinfo svg { width: 48px; height: 48px; flex: none; }
+        .roleinfo b { display: block; font-size: 16px; color: var(--rc); }
+        .roleinfo p { margin: 2px 0 0; color: var(--soft); font-size: 14px; line-height: 1.4; }
+        .evgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .evi { border-radius: 14px; background: var(--s2); padding: 10px; border: 1px solid var(--line); }
+        .evi b { display: block; font-size: 14px; }
+        .evi b span { margin-right: 4px; }
+        .evi p { margin: 2px 0 0; font-size: 12.5px; color: var(--dim); line-height: 1.3; }
+        .list-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 4px; text-align: left; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 15.5px; }
+        .list-btn:last-child { border-bottom: 0; }
+        .list-btn .ic { color: var(--soft); width: 22px; height: 22px; }
+        .list-btn.danger, .list-btn.danger .ic { color: #FFB09D; }
+        .score-row { display: grid; grid-template-columns: 26px 38px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; }
+        .score-row + .score-row { border-top: 1px solid var(--line); }
+        .score-row .rk { font-weight: 900; color: var(--dim); text-align: center; }
+        .score-row .av { width: 38px; height: 38px; font-size: 21px; }
+        .score-row .nm b { display: block; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .score-row .nm small { display: block; color: var(--dim); font-size: 12.5px; }
+        .score-row .pt { font-size: 22px; font-weight: 900; color: var(--lamp); font-variant-numeric: tabular-nums; }
+        .titles { display: grid; gap: 6px; margin-bottom: 12px; }
+        .titlecard { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--s2); border: 1px solid var(--line); }
+        .titlecard span { font-size: 24px; }
+        .titlecard b { display: block; font-size: 14.5px; }
+        .titlecard small { display: block; color: var(--dim); font-size: 12.5px; }
+        .qa textarea { width: 100%; min-height: 150px; resize: vertical; border-radius: 14px; border: 1.5px solid var(--line2); background: var(--s1); padding: 10px 12px; font-size: 16px; line-height: 1.4; color: var(--text); outline: none; }
+        .qa textarea:focus { border-color: var(--lamp); }
+        .select { width: 100%; height: 46px; border-radius: 14px; border: 1.5px solid var(--line2); background: var(--s1); padding: 0 12px; font-size: 15px; color: var(--text); outline: none; }
+        .select option { background: #241A14; color: var(--text); }
+        .field { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+        .field > span { font-size: 13px; font-weight: 800; color: var(--dim); }
+        .preview { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .25); font-size: 13.5px; color: var(--soft); }
+        .preview b { color: var(--text); }
+        .pv { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; max-height: 70px; overflow: hidden; }
+        .pv span { padding: 2px 8px; border-radius: 9px; background: var(--s3); color: var(--text); font-size: 12.5px; }
+        .pv span.dup { opacity: .45; text-decoration: line-through; }
+        .wlist .li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+        .wlist .li:last-child { border-bottom: 0; }
+        .wlist .li div { flex: 1; min-width: 0; }
+        .wlist .li b { display: block; font-size: 15px; }
+        .wlist .li small { display: block; color: var(--dim); font-size: 12.5px; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; color: var(--soft); flex: none; }
+        .icon-btn.danger { color: #FFB09D; }
+        .catacc { border-radius: 16px; background: var(--s2); border: 1px solid var(--line); }
+        .catacc + .catacc { margin-top: 6px; }
+        .catacc summary { display: flex; align-items: center; gap: 10px; padding: 12px; cursor: pointer; list-style: none; font-weight: 750; }
+        .catacc summary::-webkit-details-marker { display: none; }
+        .catacc summary em { margin-left: auto; font-style: normal; color: var(--dim); font-size: 13px; }
+        .catacc .pairs { padding: 0 12px 12px; display: flex; flex-wrap: wrap; gap: 5px; }
+        .catacc .pairs span { padding: 3px 9px; border-radius: 10px; background: var(--s3); font-size: 13px; color: var(--soft); }
+        .catacc .pairs span.own { box-shadow: inset 0 0 0 1.5px var(--lamp); }
+        .acard { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px; border-radius: 16px; background: var(--s2); border: 1px solid var(--line); text-align: left; }
+        .acard + .acard { margin-top: 8px; }
+        .acard .ic { width: 22px; height: 22px; color: var(--lamp); margin-top: 1px; }
+        .acard b { display: block; font-size: 15px; }
+        .acard small { display: block; color: var(--dim); font-size: 12.5px; margin-top: 2px; }
+
+        #toast-host { position: fixed; left: 0; right: 0; bottom: max(18px, var(--safe-b)); z-index: 400; display: flex; justify-content: center; pointer-events: none; padding: 0 14px; }
+        .toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; max-width: 520px; padding: 11px 10px 11px 16px; border-radius: 16px; background: #0D0907; color: var(--text); font-size: 14.5px; box-shadow: 0 8px 24px rgba(0, 0, 0, .55); border: 1px solid var(--line2); opacity: 0; transform: translateY(8px); transition: opacity .18s, transform .18s; }
+        .toast.show { opacity: 1; transform: none; }
+        .toast button { flex: none; height: 36px; padding: 0 12px; border-radius: 11px; background: var(--s3); color: var(--lamp); font-weight: 800; }
+
+        /* Querformat: zweispaltig, wo es hilft */
+        @media (orientation: landscape) and (max-height: 520px) {
+            .hero-sky { height: 110px; }
+            .pass { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 24px; padding-bottom: 8px; }
+            .pass .dots { width: 100%; margin-bottom: 6px; }
+            .pass-info { display: flex; flex-direction: column; align-items: flex-start; max-width: 300px; }
+            .dig { height: min(220px, 52vh); width: min(380px, 48vw); }
+            .pass .note { display: none; }
+            .vgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .bigtimer { width: 150px; height: 150px; }
+            .bigtimer b { font-size: 38px; }
+            .cv-wrap { width: min(100%, 64vh); }
+            .elim .av { width: 64px; height: 64px; font-size: 36px; }
+        }
+        @media (min-width: 700px) {
+            .scroll, .pass { padding-left: max(16px, calc(50% - 320px)); padding-right: max(16px, calc(50% - 320px)); }
+            .bottom { padding-left: max(16px, calc(50% - 320px)); padding-right: max(16px, calc(50% - 320px)); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <noscript><p style="padding:20px">Maulwurf braucht JavaScript.</p></noscript>
+
+    <section class="screen on" id="home" aria-label="Start">
+        <header class="top">
+            <div class="brand"><span id="logo"></span><div><b>Maulwurf</b><small>Das Bluff-Spiel</small></div></div>
+            <button class="ibtn" data-act="scores" aria-label="Rangliste" data-icon="trophy"></button>
+            <button class="ibtn" data-act="settings" aria-label="Einstellungen" data-icon="gear"></button>
+        </header>
+        <div class="scroll" id="home-body"></div>
+    </section>
+    <section class="screen" id="setup" aria-label="Spiel einrichten"></section>
+    <section class="screen" id="pass" aria-label="Karten ziehen"></section>
+    <section class="screen" id="clues" aria-label="Hinweisrunde"></section>
+    <section class="screen" id="vote" aria-label="Abstimmung"></section>
+    <section class="screen" id="elim" aria-label="Rauswurf"></section>
+    <section class="screen" id="ask" aria-label="Ortstermin"></section>
+    <section class="screen" id="draw" aria-label="Strichweise"></section>
+    <section class="screen" id="result" aria-label="Ergebnis"></section>
+
+    <input type="file" id="file-in" accept=".txt,.csv,.json,text/plain,application/json" hidden>
+    <div id="toast-host" aria-live="polite"></div>
+
+    <script>
+    'use strict';
+    // =======================================================
+    // Wortpaare: [id, Name, Symbol, zeichenbar, "A/B|A/B|…"]
+    // =======================================================
+    const CATS = [
+        ['essen', 'Essen & Trinken', '🍕', 1, `Kaffee/Tee|Butter/Margarine|Pizza/Flammkuchen|Döner/Dürüm|Ketchup/Mayonnaise|Bratwurst/Currywurst|Apfel/Birne|Zitrone/Limette|Honig/Marmelade|Brezel/Brötchen|Spaghetti/Lasagne|Pommes/Kroketten|Croissant/Brioche|Bier/Radler|Rotwein/Weißwein|Cola/Limonade|Schokolade/Nutella|Joghurt/Quark|Müsli/Cornflakes|Pfannkuchen/Waffeln|Kartoffelsalat/Nudelsalat|Burger/Hotdog|Gurke/Zucchini|Erdbeere/Himbeere|Kirsche/Pflaume|Salami/Schinken|Espresso/Cappuccino|Muffin/Cupcake|Popcorn/Chips|Knödel/Spätzle|Schnitzel/Frikadelle|Suppe/Eintopf|Sahne/Milch|Orange/Mandarine|Tomate/Paprika|Zwiebel/Knoblauch|Reis/Couscous|Gummibärchen/Lakritz|Spiegelei/Rührei|Senf/Meerrettich|Mozzarella/Feta|Sushi/Sashimi`],
+        ['tiere', 'Tiere', '🦔', 1, `Hund/Wolf|Katze/Luchs|Pferd/Esel|Kuh/Büffel|Maus/Ratte|Hase/Kaninchen|Krokodil/Alligator|Delfin/Wal|Biene/Wespe|Schmetterling/Motte|Frosch/Kröte|Löwe/Tiger|Eule/Uhu|Adler/Falke|Gans/Schwan|Hai/Orca|Igel/Stachelschwein|Maulwurf/Wühlmaus|Fuchs/Waschbär|Reh/Hirsch|Elefant/Nashorn|Affe/Gorilla|Spinne/Skorpion|Ameise/Termite|Papagei/Wellensittich|Hamster/Meerschweinchen|Schaf/Ziege|Huhn/Pute|Lama/Alpaka|Krake/Qualle|Flamingo/Storch|Kamel/Dromedar|Panda/Koala|Biber/Otter|Taube/Möwe|Seehund/Seelöwe|Schnecke/Nacktschnecke`],
+        ['haushalt', 'Haushalt & Wohnen', '🏠', 1, `Gabel/Löffel|Kissen/Decke|Sofa/Sessel|Spülmaschine/Waschmaschine|Staubsauger/Besen|Kühlschrank/Gefriertruhe|Toaster/Sandwichmaker|Zahnbürste/Zahnseide|Shampoo/Duschgel|Handtuch/Bademantel|Teller/Schüssel|Tasse/Becher|Schere/Messer|Kerze/Lampe|Fenster/Tür|Treppe/Leiter|Wecker/Küchenuhr|Regenschirm/Regenjacke|Schlüssel/Schloss|Bett/Hängematte|Badewanne/Dusche|Bügeleisen/Föhn|Spiegel/Bilderrahmen|Kochtopf/Pfanne|Wasserkocher/Kaffeemaschine|Teppich/Fußmatte|Vorhang/Jalousie|Klopapier/Taschentuch|Schwamm/Lappen|Waschbecken/Spüle|Heizung/Kamin|Lichtschalter/Steckdose|Briefkasten/Klingel|Mülleimer/Papierkorb`],
+        ['berufe', 'Berufe', '👷', 0, `Arzt/Zahnarzt|Lehrer/Erzieher|Polizist/Feuerwehrmann|Koch/Bäcker|Pilot/Kapitän|Friseur/Kosmetikerin|Maurer/Dachdecker|Richter/Anwalt|Journalist/Moderator|Kellner/Barkeeper|Taxifahrer/Busfahrer|Elektriker/Klempner|Programmierer/Hacker|Verkäufer/Kassierer|Postbote/Paketbote|Gärtner/Bauer|Sänger/Rapper|Schauspieler/Komiker|Detektiv/Spion|Tierarzt/Zoowärter|Metzger/Fischhändler|Bankberater/Versicherungsvertreter|Hausmeister/Handwerker|Bürgermeister/Bundeskanzler|Zauberer/Clown|Fotograf/Kameramann|Model/Influencer|Krankenpfleger/Sanitäter|Architekt/Bauingenieur|Steuerberater/Buchhalter|Trainer/Schiedsrichter|Astronaut/Taucher`],
+        ['sport', 'Sport', '⚽', 1, `Fußball/Handball|Tennis/Badminton|Skifahren/Snowboarden|Schwimmen/Tauchen|Joggen/Walken|Yoga/Pilates|Boxen/Ringen|Golf/Minigolf|Bowling/Kegeln|Radfahren/Mountainbiken|Klettern/Bouldern|Surfen/Segeln|Darts/Billard|Basketball/Volleyball|Eishockey/Hockey|Rudern/Kanu|Tischtennis/Squash|Turnen/Akrobatik|Marathon/Triathlon|Hantel/Kettlebell|Schlittschuh/Inliner|Weitsprung/Hochsprung|Elfmeter/Freistoß|Torwart/Verteidiger|Olympia/Weltmeisterschaft|Formel 1/Rallye|Skispringen/Langlauf|Karate/Judo|Fechten/Bogenschießen|Fallschirmspringen/Bungee-Jumping`],
+        ['freizeit', 'Hobbys & Freizeit', '🎨', 0, `Schach/Dame|Puzzle/Lego|Kino/Theater|Zelten/Glamping|Angeln/Jagen|Karaoke/Disco|Tanzen/Zumba|Malen/Zeichnen|Stricken/Häkeln|Kochen/Backen|Fotografieren/Filmen|Lesen/Hörbuch|Wandern/Spazieren|Grillen/Picknick|Videospiele/Brettspiele|Sudoku/Kreuzworträtsel|Flohmarkt/Basar|Freizeitpark/Jahrmarkt|Achterbahn/Riesenrad|Escape Room/Lasertag|Konzert/Festival|Sauna/Dampfbad|Spieleabend/Kneipenquiz|Kartenspiel/Würfelspiel|Basteln/Töpfern|Gärtnern/Rasenmähen|Shoppen/Bummeln|Tretboot/Ruderboot`],
+        ['orte', 'Orte & Reisen', '🗺️', 0, `Strand/See|Berg/Hügel|Hotel/Hostel|Flughafen/Bahnhof|Paris/London|Italien/Spanien|Berlin/Hamburg|München/Wien|Insel/Halbinsel|Wüste/Steppe|Wald/Park|Schloss/Burg|Museum/Galerie|Freibad/Hallenbad|Kreuzfahrt/Fähre|Supermarkt/Kiosk|Bäckerei/Konditorei|Zoo/Zirkus|New York/Las Vegas|Venedig/Amsterdam|Alpen/Schwarzwald|Nordsee/Ostsee|Mallorca/Ibiza|Dorf/Kleinstadt|Autobahn/Landstraße|Brücke/Tunnel|Leuchtturm/Windmühle|Dom/Kapelle|Parkhaus/Tiefgarage|Campingplatz/Ferienhaus|Rom/Athen|Schweden/Norwegen`],
+        ['technik', 'Technik & Internet', '📱', 1, `Handy/Tablet|Laptop/Computer|WhatsApp/Telegram|Netflix/YouTube|Instagram/TikTok|Kopfhörer/Lautsprecher|Drucker/Scanner|Maus/Touchpad|Fernseher/Beamer|E-Mail/Brief|USB-Stick/Festplatte|WLAN/Bluetooth|Smartwatch/Fitnessarmband|Akku/Powerbank|Kamera/Webcam|Passwort/PIN|Google/Wikipedia|Excel/Word|Teams/Zoom|Siri/Alexa|Spotify/Radio|Selfie/Porträtfoto|Ladekabel/Netzteil|Tastatur/Fernbedienung|Roboter/Drohne|Navi/Landkarte|App/Website|Update/Neustart|Cloud/Server|Virus/Spam|Emoji/Sticker|Podcast/Radiosendung`],
+        ['film', 'Film & Fernsehen', '🎬', 0, `Harry Potter/Herr der Ringe|Star Wars/Star Trek|Batman/Superman|Spider-Man/Iron Man|Micky Maus/Donald Duck|Tatort/Polizeiruf 110|Titanic/Avatar|James Bond/Mission Impossible|Shrek/Ice Age|Die Simpsons/Futurama|Friends/How I Met Your Mother|Die Eiskönigin/Rapunzel|König der Löwen/Dschungelbuch|Indiana Jones/Fluch der Karibik|Zombie/Vampir|Komödie/Drama|Horrorfilm/Thriller|Oscar/Bambi|Kino/Autokino|Asterix/Obelix|Pumuckl/Sams|Biene Maja/Heidi|Sesamstraße/Sendung mit der Maus|Wer wird Millionär/Quizduell|Dschungelcamp/Big Brother|Sherlock Holmes/Miss Marple|Darth Vader/Voldemort|Gandalf/Dumbledore|Hogwarts/Narnia|Super Mario/Sonic|Pikachu/Hello Kitty|Sitcom/Seifenoper`],
+        ['musik', 'Musik', '🎸', 1, `Gitarre/E-Bass|Klavier/Orgel|Geige/Cello|Trompete/Posaune|Schlagzeug/Trommel|Rap/Hip-Hop|Schlager/Volksmusik|Konzert/Musical|Chor/Band|Mikrofon/Megafon|Flöte/Mundharmonika|DJ/Dirigent|Oper/Operette|Ballett/Breakdance|Rock/Metal|Pop/Techno|Karaoke/Playback|Schallplatte/CD|Plattenspieler/Kassettenrekorder|Hymne/Kinderlied|Akkordeon/Dudelsack|Xylophon/Glockenspiel|Mozart/Beethoven|Elvis/Michael Jackson|Eurovision/Grammy|Beatles/Rolling Stones|Notenblatt/Songtext|Harfe/Ukulele`],
+        ['natur', 'Natur & Wetter', '🌿', 1, `Regen/Schnee|Gewitter/Sturm|Sonne/Mond|Nebel/Wolke|Fluss/Bach|Meer/Ozean|Vulkan/Geysir|Blitz/Donner|Regenbogen/Polarlicht|Rose/Tulpe|Tanne/Fichte|Eiche/Buche|Kaktus/Aloe Vera|Pilz/Moos|Sand/Kies|Hagel/Graupel|Wasserfall/Springbrunnen|Höhle/Bergwerk|Stern/Planet|Komet/Sternschnuppe|Gletscher/Eisberg|Sonnenblume/Gänseblümchen|Löwenzahn/Pusteblume|Baum/Busch|Erdbeben/Tsunami|Sonnenaufgang/Sonnenuntergang|Herbst/Frühling|Tornado/Hurrikan|Lagerfeuer/Kaminfeuer|Wiese/Feld|Teich/Pfütze|Muschel/Seestern`],
+        ['kleidung', 'Mode & Kleidung', '👕', 1, `Mütze/Cap|Schal/Krawatte|Jeans/Jogginghose|Pullover/Hoodie|Sneaker/Sandalen|Stiefel/Gummistiefel|Rock/Kleid|Hemd/T-Shirt|Gürtel/Hosenträger|Handschuhe/Fäustlinge|Brille/Sonnenbrille|Ring/Armband|Badehose/Bikini|Schlafanzug/Nachthemd|Rucksack/Handtasche|Socken/Strumpfhose|Anzug/Smoking|Weste/Jacke|Hut/Helm|Krone/Diadem|Ohrringe/Halskette|Lippenstift/Nagellack|Parfum/Deo|Regenmantel/Poncho|Flip-Flops/Hausschuhe|Lederhose/Dirndl|Tattoo/Piercing|Perücke/Haarreif|Fliege/Einstecktuch|Bademütze/Taucherbrille`],
+        ['feste', 'Feste & Silvester', '🎆', 1, `Sekt/Champagner|Raclette/Fondue|Böller/Rakete|Wunderkerze/Fackel|Glücksschwein/Kleeblatt|Bleigießen/Wachsgießen|Neujahrsvorsatz/Wunschzettel|Konfetti/Luftschlangen|Partyhut/Pappnase|Kater/Muskelkater|Feuerwerk/Lasershow|Silvester/Neujahr|Karneval/Halloween|Ostern/Pfingsten|Weihnachtsbaum/Adventskranz|Geburtstag/Jubiläum|Polterabend/Junggesellenabschied|Geschenk/Gutschein|Luftballon/Seifenblase|Torte/Kuchen|Glühwein/Feuerzangenbowle|Plätzchen/Stollen|Nikolaus/Weihnachtsmann|Wichteln/Bescherung|Countdown/Stoppuhr|Mitternacht/Morgengrauen|Hochzeit/Verlobung|Dinner for One/Drei Haselnüsse für Aschenbrödel|Tanzfläche/Bar|Osterei/Schokohase|Lebkuchen/Spekulatius|Kostüm/Maske`],
+        ['dtl', 'Typisch deutsch', '🥨', 0, `Schrebergarten/Balkon|Formular/Antrag|Pfand/Leergut|Autobahn/Bundesstraße|Feierabend/Wochenende|Kaffee und Kuchen/Brunch|Gelber Sack/Biotonne|Sonntagsruhe/Mittagsruhe|Oktoberfest/Cannstatter Wasen|Kuckucksuhr/Gartenzwerg|Weißwurst/Leberkäse|Ordnungsamt/Finanzamt|Bausparvertrag/Riester-Rente|Kehrwoche/Frühjahrsputz|Stammtisch/Vereinsheim|Schützenfest/Kirmes|ICE/Regionalbahn|Ampel/Zebrastreifen|Rasenmäher/Laubbläser|Gartenzaun/Hecke|Sauerkraut/Rotkohl|Maultaschen/Ravioli|Kölsch/Alt|Kaffeefahrt/Butterfahrt|Parkscheibe/Parkschein|Bierdeckel/Bierkasten|Tatort-Abend/Sportschau|Sandalen mit Socken/Funktionsjacke`],
+        ['buero', 'Büro & Schule', '💼', 0, `Meeting/Telefonkonferenz|Chef/Kollege|Urlaub/Homeoffice|Kaffeemaschine/Wasserspender|Kugelschreiber/Bleistift|Ordner/Mappe|Post-it/Notizblock|Montag/Freitag|Bewerbung/Kündigung|Präsentation/Referat|Lineal/Geodreieck|Radiergummi/Tintenkiller|Tafel/Whiteboard|Zeugnis/Urkunde|Hausaufgaben/Klassenarbeit|Kantine/Mensa|Schreibtisch/Stehpult|Kopierer/Faxgerät|Praktikant/Azubi|Deadline/Termin|Betriebsausflug/Weihnachtsfeier|Klassenfahrt/Wandertag|Lehrerzimmer/Sekretariat|Taschenrechner/Rechenschieber|Stempel/Unterschrift|Gehaltserhöhung/Beförderung|IT-Support/Hausmeister|Elternabend/Sprechstunde|Laptoptasche/Aktenkoffer|Großraumbüro/Einzelbüro`],
+        ['kinder', 'Kinderleicht', '🧸', 1, `Rutsche/Schaukel|Teddy/Puppe|Bauklötze/Murmeln|Kreide/Buntstift|Sandkasten/Planschbecken|Laterne/Taschenlampe|Dinosaurier/Drache|Prinzessin/Königin|Pirat/Ritter|Einhorn/Pegasus|Zauberer/Hexe|Schneemann/Sandburg|Roller/Laufrad|Ball/Frisbee|Kuscheltier/Schmusetuch|Bilderbuch/Comic|Kasperle/Clown|Fischstäbchen/Chicken Nuggets|Eis am Stiel/Lolli|Wasserpistole/Wasserbombe|Trampolin/Hüpfburg|Gespenst/Monster|Feuerwehrauto/Krankenwagen|Bagger/Traktor|Schatzkarte/Kompass|Superheld/Roboter|Verstecken/Fangen|Fee/Elfe`]
+    ];
+
+    // =======================================================
+    // Orte für „Ortstermin“: [Name, Symbol, "Rolle|Rolle|…"]
+    // =======================================================
+    const PLACES = [
+        ['Flughafen', '🛫', 'Pilotin|Passagier mit Flugangst|Zollbeamter|Gepäckabfertiger|Duty-Free-Verkäuferin|Sicherheitskontrolle'],
+        ['Krankenhaus', '🏥', 'Chirurgin|Patient|Krankenpfleger|Besucher mit Blumen|Notarzt|Hausmeister'],
+        ['Schule', '🏫', 'Lehrerin|Schüler|Hausmeister|Direktorin|Elternvertreter|Sekretärin'],
+        ['Supermarkt', '🛒', 'Kassiererin|Kunde mit vollem Wagen|Filialleiter|Regalauffüller|Kind an der Quengelkasse|Ladendetektiv'],
+        ['Kreuzfahrtschiff', '🚢', 'Kapitän|Animateurin|Gast am Buffet|Schiffskoch|Seekranker Passagier|Bordfotograf'],
+        ['Weihnachtsmarkt', '🎄', 'Glühweinverkäufer|Tourist|Weihnachtsmann|Kind am Karussell|Taschendieb|Bratwurstgriller'],
+        ['Silvesterparty', '🎆', 'Gastgeberin|DJ|Raclette-Profi|Nachbar mit Böllern|Partymuffel|Gast, der um elf schon schläft'],
+        ['Zahnarztpraxis', '🦷', 'Zahnärztin|Angstpatient|Zahnarzthelferin|Kind mit Karies|Empfangskraft|Pharmavertreter'],
+        ['Baustelle', '🚧', 'Polier|Kranführer|Architektin|Bauarbeiter|Lieferant|Neugieriger Rentner'],
+        ['Kino', '🎬', 'Kartenverkäufer|Pärchen beim Date|Popcornverkäuferin|Filmvorführer|Zuspätkommer|Filmkritikerin'],
+        ['Freibad', '🏊', 'Bademeister|Kind auf dem Sprungturm|Sonnenanbeterin|Pommesverkäufer|Rentnerin beim Bahnenziehen|Teenager'],
+        ['Zoo', '🦁', 'Tierpflegerin|Tierarzt|Kind mit Eis|Fotograf|Kassierer|Schulklasse'],
+        ['Bäckerei', '🥐', 'Bäckermeister|Verkäuferin|Frühaufsteher|Lehrling|Lieferfahrer|Stammkundin'],
+        ['Fußballstadion', '⚽', 'Schiedsrichter|Stürmerin|Torwart|Fan in der Kurve|Ordner|Stadionsprecher'],
+        ['Raumstation', '🚀', 'Kommandantin|Ingenieur|Wissenschaftlerin|Weltraumtourist|Bordärztin|Funker der Bodenstation'],
+        ['Bauernhof', '🚜', 'Bäuerin|Melker|Tierarzt|Urlaubskind|Traktorfahrer|Erntehelfer'],
+        ['Campingplatz', '⛺', 'Platzwart|Familie im Wohnwagen|Rucksacktouristin|Grillmeister|Dauercamper|Kioskbetreiberin'],
+        ['Oktoberfest', '🍺', 'Bedienung|Blasmusiker|Tourist in Lederhose|Schausteller|Sanitäterin|Brezelverkäuferin'],
+        ['Bahnhof', '🚉', 'Zugbegleiterin|Pendler|Reisende mit Riesenkoffer|Kioskverkäufer|Lokführer|Taubenfütterer'],
+        ['Bibliothek', '📚', 'Bibliothekarin|Student vor der Prüfung|Leseratte|Rentner mit Zeitung|Schulklasse|Autorin bei der Lesung'],
+        ['Friseursalon', '💇', 'Friseurin|Kundin mit Farbwunsch|Azubi|Kunde mit Glatze|Stammkundin|Barbier'],
+        ['Fitnessstudio', '🏋️', 'Trainer|Bodybuilder|Anfängerin|Yogalehrerin|Thekenkraft|Selfie-Influencer'],
+        ['Hochzeit', '💒', 'Braut|Bräutigam|Trauzeugin|Fotograf|Schwiegermutter|Hochzeits-DJ'],
+        ['Polizeiwache', '🚓', 'Kommissarin|Streifenpolizist|Verdächtiger|Zeugin|Anwalt|Praktikant'],
+        ['Zirkus', '🎪', 'Dompteur|Clown|Akrobatin|Zauberer|Zuschauer in Reihe eins|Popcornverkäufer'],
+        ['Museum', '🏛️', 'Museumsführerin|Wachmann|Kunstdieb|Schulklasse|Restaurator|Tourist mit Audioguide'],
+        ['Skihütte', '⛷️', 'Hüttenwirt|Skilehrerin|Après-Ski-Sänger|Snowboarder|Bergretterin|Anfänger mit Gipsbein'],
+        ['Tankstelle', '⛽', 'Kassierer|LKW-Fahrerin|Nachtschwärmer|Kunde an der Waschanlage|Lieferant|Pendlerin'],
+        ['U-Boot', '🌊', 'Kapitän|Sonar-Offizierin|Smutje|Torpedomechaniker|Funker|Matrose'],
+        ['Piratenschiff', '🏴‍☠️', 'Kapitänin|Steuermann|Smutje|Ausguck|Gefangener|Schatzsucher'],
+        ['Theater', '🎭', 'Schauspielerin|Souffleur|Regisseur|Garderobiere|Zuschauer|Beleuchter'],
+        ['Strand', '🏖️', 'Rettungsschwimmerin|Eisverkäufer|Surfer|Tourist mit Sonnenbrand|Sandburgbauer|Muschelsammlerin'],
+        ['Wellness-Spa', '🧖', 'Masseurin|Saunameister|Gast im Bademantel|Rezeptionist|Kosmetikerin|Gestresster Manager'],
+        ['IT-Abteilung', '💻', 'Administrator|Azubi|Chefin|Kollege mit Druckerproblem|Datenschutzbeauftragte|Externer Berater'],
+        ['Restaurant', '🍽️', 'Koch|Kellnerin|Gast beim Date|Restaurantkritiker|Tellerwäscher|Sommelière'],
+        ['Autowerkstatt', '🔧', 'Mechanikerin|Kunde|Azubi|Abschleppfahrer|Meister|Prüfingenieur'],
+        ['Burg', '🏰', 'Königin|Ritter|Hofnarr|Burgwache|Burgkoch|Minnesänger'],
+        ['Kindergarten', '🧸', 'Erzieherin|Kind beim Mittagsschlaf|Vater beim Abholen|Köchin|Praktikant|Hausmeister'],
+        ['Wochenmarkt', '🧺', 'Gemüsehändlerin|Käseverkäufer|Kundin mit Korb|Blumenhändler|Straßenmusiker|Marktmeister'],
+        ['Hotel', '🏨', 'Rezeptionist|Zimmermädchen|Page|Hotelgast|Hoteldirektorin|Barkeeper'],
+        ['Escape Room', '🔐', 'Spielleiterin|Rätselprofi|Panischer Kollege|Teamleiter|Geburtstagskind|Junggesellenabschied'],
+        ['Tierarztpraxis', '🐶', 'Tierärztin|Hundebesitzer|Tierarzthelfer|Kind mit Hamster|Frau mit Papagei|Bauer mit Kalb']
+    ];
+
+    // =======================================================
+    // Wühlkarten: Spezialregeln für eine Hinweisrunde
+    // =======================================================
+    const EVENTS = [
+        { id: 'one', icon: '☝️', t: 'Ein Wort', d: 'Nur ein einziges Wort als Hinweis.' },
+        { id: 'three', icon: '🔢', t: 'Genau drei Wörter', d: 'Dein Hinweis hat genau drei Wörter. Nicht mehr, nicht weniger.' },
+        { id: 'mime', icon: '🤸', t: 'Pantomime', d: 'Kein Ton! Zeig deinen Hinweis nur mit Gesten.' },
+        { id: 'sound', icon: '🔊', t: 'Geräuschkulisse', d: 'Mach ein Geräusch, das zu deinem Wort passt.' },
+        { id: 'whisper', icon: '🤫', t: 'Flüsterrunde', d: 'Alle flüstern ihren Hinweis.' },
+        { id: 'reverse', icon: '🔄', t: 'Rückwärtsgang', d: 'Die Reihenfolge läuft diesmal andersherum.', reverse: true },
+        { id: 'opposite', icon: '🙃', t: 'Gegenteil', d: 'Sag, was dein Begriff auf keinen Fall ist.' },
+        { id: 'feel', icon: '💗', t: 'Gefühlssache', d: 'Beschreibe, wie sich dein Begriff anfühlt.' },
+        { id: 'color', icon: '🎨', t: 'Farbenlehre', d: 'Nenne eine Farbe, die zu deinem Begriff passt.' },
+        { id: 'number', icon: '🎲', t: 'Zahlenspiel', d: 'Nenne eine Zahl, die irgendwie passt. Erklären verboten.' },
+        { id: 'celeb', icon: '⭐', t: 'Promi-Faktor', d: 'Nenne eine berühmte Person, die dazu passt.' },
+        { id: 'memory', icon: '💭', t: 'Erinnerung', d: 'Erzähle in einem Satz eine Mini-Erinnerung dazu.' },
+        { id: 'accent', icon: '🗣️', t: 'Mit Akzent', d: 'Sprich deinen Hinweis mit Akzent oder Dialekt.' },
+        { id: 'noletter', icon: '🚫', t: 'Ohne {L}', d: 'Dein Hinweis darf kein „{L}“ enthalten.', letter: 'ERNAS' },
+        { id: 'start', icon: '🔤', t: 'Alles mit {L}', d: 'Dein Hinweis beginnt mit „{L}“.', letter: 'BDFGHKLMPRSTW' },
+        { id: 'fast', icon: '⚡', t: 'Schnellrunde', d: 'Nur 5 Sekunden pro Hinweis!', timer: 5 },
+        { id: 'face', icon: '😶', t: 'Nur Mimik', d: 'Kein Wort, keine Hände. Nur dein Gesicht.' },
+        { id: 'air', icon: '✍️', t: 'Luftmalerei', d: 'Male deinen Hinweis mit dem Finger in die Luft.' },
+        { id: 'slogan', icon: '📣', t: 'Werbespot', d: 'Verpacke deinen Hinweis als kurzen Werbespruch.' },
+        { id: 'question', icon: '❓', t: 'Gegenfrage', d: 'Stell eine Frage, die zu deinem Begriff passt.' },
+        { id: 'double', icon: '✌️', t: 'Doppelt hält besser', d: 'Zwei Hinweisrunden direkt hintereinander.', laps: 2 },
+        { id: 'point', icon: '👉', t: 'Verdachtsmoment', d: 'Vorher zeigen alle gleichzeitig auf einen Verdächtigen. Dann geht es normal weiter.' },
+        { id: 'resolution', icon: '🎆', t: 'Guter Vorsatz', d: 'Formuliere deinen Hinweis als Neujahrsvorsatz.' },
+        { id: 'together', icon: '📢', t: 'Alle zugleich', d: 'Zählt bis drei, dann sagen alle gleichzeitig ihren Hinweis.', all: true },
+        { id: 'sing', icon: '🎤', t: 'Opernabend', d: 'Sing deinen Hinweis wie in der Oper.' }
+    ];
+
+
+    // =======================================================
+    // Grundwerte
+    // =======================================================
+    const STORE_KEY = 'maulwurf_v1';
+    const VERSION = '1.0';
+    const AVATARS = ['🦊', '🐰', '🦉', '🐸', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐵', '🐔', '🐧', '🦄', '🐙', '🦋', '🐞', '🐢', '🐳', '🦒', '🦓', '🦘', '🐹'];
+    const PCOLORS = ['#FF7B5C', '#4FC3CF', '#7CC35B', '#FFB547', '#A9B2FF', '#F28DB2', '#E2AC6E', '#5FA8FF', '#C792EA', '#9BD67A', '#FF9F6B', '#66D9C2', '#F7D046', '#B8A3FF', '#FF8FA3', '#8DD3F0', '#D9B48F', '#A6E36E', '#FFB38A', '#7FD1AE', '#E5A3FF', '#FFD18A', '#9FC2FF', '#F4A261'];
+    const DRAW_COLORS = ['#E0452B', '#1F7FB8', '#2E9E44', '#E08A00', '#6B4FD8', '#D23C7E', '#8A5A2B', '#0E8C8C', '#B5179E', '#4C7A12', '#C2410C', '#1D4ED8'];
+    const MODES = {
+        classic: { name: 'Klassisch', color: '#FFB547', min: 3, max: 20, meta: '3–20 Spieler · 10–20 Min', short: 'Der Maulwurf hat ein ähnliches Wort und weiß es nicht.' },
+        blind: { name: 'Blind', color: '#FF7B5C', min: 3, max: 20, meta: '3–20 Spieler · 5 Min', short: 'Der Maulwurf weiß Bescheid, kennt das Wort aber nicht.' },
+        place: { name: 'Ortstermin', color: '#4FC3CF', min: 3, max: 12, meta: '3–12 Spieler · 8 Min', short: 'Alle kennen den Ort, nur der Maulwurf nicht. Fragen statt Hinweise.' },
+        draw: { name: 'Strichweise', color: '#F28DB2', min: 3, max: 10, meta: '3–10 Spieler · 10 Min', short: 'Gemeinsam malen, Strich für Strich. Der Maulwurf kennt nur die Kategorie.' }
+    };
+    const MODE_RULES = {
+        classic: {
+            goal: 'Findet die Maulwürfe, bevor sie euch untergraben.',
+            steps: ['Das Handy geht reihum. Jeder hält seine Karte gedrückt und merkt sich sein Wort.', 'Reihum gibt jeder einen kurzen Hinweis zu seinem Wort.', 'Diskutiert und stimmt ab. Wer die meisten Stimmen hat, fliegt raus, und die App zeigt seine Rolle.', 'Dann folgt die nächste Hinweisrunde, bis ein Team gewonnen hat.'],
+            win: ['<b>Gärtner</b> gewinnen, wenn alle Maulwürfe und Blindschleichen raus sind.', '<b>Maulwürfe</b> gewinnen, wenn sie mindestens so viele sind wie die Gärtner.', 'Die <b>Blindschleiche</b> gewinnt allein, wenn sie nach ihrem Rauswurf das Gärtner-Wort errät.', 'Die <b>Elster</b> gewinnt allein, wenn sie in der ersten Abstimmung rausfliegt.'],
+            tip: 'Der Maulwurf weiß nicht, dass er der Maulwurf ist. Passen die Hinweise der anderen nicht zu deinem Wort? Dann bist du es vielleicht selbst. Pass dich an!'
+        },
+        blind: {
+            goal: 'Enttarnt den Maulwurf. Er weiß Bescheid, kennt euer Wort aber nicht.',
+            steps: ['Karten ziehen: Alle sehen das Wort, der Maulwurf höchstens die Kategorie.', 'Reihum gibt jeder einen Hinweis, eine oder zwei Runden lang.', 'Eine Abstimmung: Wer ist der Maulwurf?', 'Erwischt? Dann darf der Maulwurf das Wort raten.'],
+            win: ['<b>Gärtner</b> gewinnen, wenn sie den Maulwurf erwischen und er das Wort nicht errät.', 'Der <b>Maulwurf</b> gewinnt, wenn er unentdeckt bleibt oder das Wort errät.'],
+            tip: 'Gebt Hinweise, die nur versteht, wer das Wort kennt. Zu deutlich hilft dem Maulwurf.'
+        },
+        place: {
+            goal: 'Enttarnt den Maulwurf, bevor er herausfindet, wo ihr seid.',
+            steps: ['Karten ziehen: Alle sehen den Ort und ihre Rolle, der Maulwurf sieht nichts.', 'Die App bestimmt, wer anfängt. Diese Person stellt jemandem eine Frage, etwa „Was hast du heute an?“.', 'Wer gefragt wurde, antwortet und stellt die nächste Frage. Direkt zurückfragen gilt nicht.', 'Hat jemand einen Verdacht, wird abgestimmt. Spätestens, wenn die Zeit abläuft.'],
+            win: ['<b>Gärtner</b> gewinnen, wenn sie den Maulwurf erwischen und er den Ort falsch rät.', 'Der <b>Maulwurf</b> gewinnt, wenn ein Gärtner rausfliegt oder er den Ort errät.', 'Der Maulwurf darf sich jederzeit selbst aufdecken und den Ort raten. Liegt er falsch, verliert er.'],
+            tip: 'Fragt und antwortet so, dass Eingeweihte es verstehen, der Maulwurf aber nicht sofort den Ort errät.'
+        },
+        draw: {
+            goal: 'Malt gemeinsam ein Bild und findet heraus, wer nur so tut.',
+            steps: ['Karten ziehen: Alle sehen das Wort, der Maulwurf nur die Kategorie.', 'Reihum zeichnet jeder einen Strich, ohne den Finger abzusetzen.', 'Ist das Bild fertig, stimmt ihr ab, wer der Maulwurf ist.', 'Erwischt? Dann darf der Maulwurf das Wort raten.'],
+            win: ['<b>Gärtner</b> gewinnen, wenn sie den Maulwurf erwischen und er das Wort nicht errät.', 'Der <b>Maulwurf</b> gewinnt, wenn er unentdeckt bleibt oder das Wort errät.'],
+            tip: 'Zeichnet nicht zu deutlich, sonst errät der Maulwurf das Wort am fertigen Bild.'
+        }
+    };
+    const ROLE = {
+        g: { name: 'Gärtner', color: '#7CC35B', info: 'Haben alle dasselbe Wort. Ziel: alle Maulwürfe ausbuddeln.' },
+        m: { name: 'Maulwurf', color: '#FF7B5C', info: 'Klassisch: hat ein ähnliches Wort und weiß nichts davon. In den anderen Modi weiß er Bescheid, kennt aber Wort oder Ort nicht.' },
+        s: { name: 'Blindschleiche', color: '#4FC3CF', info: 'Nur Klassisch: bekommt kein Wort und weiß das. Fliegt sie raus, darf sie das Gärtner-Wort raten. Richtig geraten gewinnt sie allein. Sie fängt nie an.' },
+        h: { name: 'Igel', color: '#E2AC6E', info: 'Nur Klassisch: ein Gärtner mit Spürnase. Er weiß von einem Mitspieler sicher, dass er Gärtner ist.' },
+        e: { name: 'Elster', color: '#A9B2FF', info: 'Nur Klassisch: hat das Gärtner-Wort, aber einen eigenen Plan. Fliegt sie in der ersten Abstimmung raus, gewinnt sie allein.' }
+    };
+    const DEFAULTS = {
+        mode: 'classic', moles: 1, snake: false, hedgehog: false, magpie: false, events: true, clueTimer: 0, voteMode: 'secret',
+        blindHint: true, blindRounds: 1, molesKnow: true, placeTime: 420, placeRoles: true, strokes: 2,
+        cats: ['essen', 'tiere', 'haushalt', 'berufe', 'sport', 'freizeit', 'orte', 'technik', 'natur', 'kleidung', 'feste', 'kinder'],
+        sound: true, vibrate: true
+    };
+
+    // =======================================================
+    // Symbole & Bilder
+    // =======================================================
+    const sv = (d, w = 2.2) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const ICON = {
+        plus: sv('M12 5v14M5 12h14', 2.6),
+        x: sv('M6.5 6.5l11 11M17.5 6.5l-11 11', 2.4),
+        back: sv('M15 5l-7 7 7 7', 2.6),
+        chev: sv('M9.5 6l6 6-6 6', 2.4),
+        dots: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>',
+        info: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/></svg>',
+        trophy: sv('M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 3.8 4M16 6h3.5a3.5 3.5 0 0 1-3.8 4M12 13v4M8.5 20h7'),
+        gear: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M19.4 13.5c.1-.5.1-1 .1-1.5s0-1-.1-1.5l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.7 7.7 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6c-.1.5-.1 1-.1 1.5s0 1 .1 1.5l-2 1.6 2 3.4 2.4-1c.8.6 1.6 1.1 2.6 1.5l.4 2.5h4l.4-2.5c1-.4 1.8-.9 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+        play: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.9l11.3-7.2a1 1 0 0 0 0-1.7L8.5 3.9A1 1 0 0 0 7 4.8z" fill="currentColor"/></svg>',
+        check: sv('M5 12.5l4.5 4.5L19 7.5', 2.8),
+        refresh: sv('M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4.5H9'),
+        eye: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.1"/></svg>',
+        trash: sv('M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13'),
+        download: sv('M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14'),
+        upload: sv('M12 15V4M7.5 8.5L12 4l4.5 4.5M5 20h14'),
+        list: sv('M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', 2.4),
+        book: sv('M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5'),
+        vote: sv('M7 11V5.5a1.5 1.5 0 0 1 3 0V11M10 9.5a1.5 1.5 0 0 1 3 0V12M13 11a1.5 1.5 0 0 1 3 0v3.5A6.5 6.5 0 0 1 9.5 21h-.6a6 6 0 0 1-4.6-2.2L2 15.4a1.6 1.6 0 0 1 2.4-2.1L7 15.5'),
+        pin: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="9.5" r="2.6" fill="currentColor"/></svg>',
+        undo: sv('M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11', 2.4),
+        home: sv('M4 11l8-7 8 7M6 9.5V20h12V9.5'),
+        users: sv('M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a5.5 5.5 0 0 1 11 0M15.5 5.2a3 3 0 0 1 0 5.6M17 14.6a5.5 5.5 0 0 1 4 5.4'),
+        bulb: sv('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z'),
+        flag: sv('M5 21V4M5 4h11l-2 4 2 4H5'),
+        image: sv('M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01')
+    };
+    // Maulwurf mit Hut und Sonnenbrille (eigene Figur)
+    const MOLE_HEAD = `<path d="M30 80C30 53 44 38 60 38s30 15 30 42z" fill="#4D3E36"/><path d="M38 56c4-6 12-9 22-9s18 3 22 9" fill="none" stroke="#5E4C42" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="74" rx="15" ry="11" fill="#6F5A4E"/><ellipse cx="60" cy="69.5" rx="6.2" ry="4.6" fill="#F3A1B4"/><ellipse cx="58.2" cy="68" rx="1.9" ry="1.1" fill="#fff" opacity=".65"/><path d="M47 73l-13-3M47 77l-12 2.5M73 73l13-3M73 77l12 2.5" stroke="#D4BFB0" stroke-width="1.6" stroke-linecap="round"/><path d="M37 52.5h19a2 2 0 0 1 2 2V58a6.5 6.5 0 0 1-6.5 6.5h-8A6.5 6.5 0 0 1 37 58v-3.5a2 2 0 0 1 2-2z" fill="#140F0C"/><path d="M62 52.5h19a2 2 0 0 1 2 2V58a6.5 6.5 0 0 1-6.5 6.5h-8A6.5 6.5 0 0 1 62 58v-3.5a2 2 0 0 1 2-2z" fill="#140F0C"/><path d="M56 55.5h8" stroke="#140F0C" stroke-width="3"/><path d="M41 56h6M66 56h6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".38"/><path d="M25 45c12-5.5 58-5.5 70 0-8 5.5-62 5.5-70 0z" fill="#2B201A"/><path d="M40 44c0-15 7-22.5 20-22.5S80 29 80 44c-8 2.5-32 2.5-40 0z" fill="#3A2C23"/><path d="M40.4 38.6c9.6 2.6 29.6 2.6 39.2 0l.4 5.4c-8 2.5-32 2.5-40 0z" fill="#FFB547"/><path d="M50.5 24.5c4 3.5 15 3.5 19 0" stroke="#22190F" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    const MOLE_PAWS = `<path d="M22 92c-3-9 8-14 15-9l3 6c-4 5-13 7-18 3z" fill="#F0A9A3"/><path d="M98 92c3-9-8-14-15-9l-3 6c4 5 13 7 18 3z" fill="#F0A9A3"/><path d="M23 87.5l-4.5-3M26 85l-3-4.5M29.5 84l-1.5-5M97 87.5l4.5-3M94 85l3-4.5M90.5 84l1.5-5" stroke="#F8D6D0" stroke-width="2.2" stroke-linecap="round"/>`;
+    const MOUND = `<path d="M2 112c12-20 34-26 58-26s46 6 58 26z" fill="#5C3F2A"/><path d="M14 104c10-9 26-13 46-13s36 4 46 13" fill="none" stroke="#7A5638" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="106" r="2.6" fill="#4A3221"/><circle cx="96" cy="104" r="2.2" fill="#4A3221"/><circle cx="70" cy="100" r="1.8" fill="#4A3221"/>`;
+    const moleSvg = (cls = '') => `<svg class="${cls}" viewBox="0 0 120 112" aria-hidden="true">${MOLE_HEAD}${MOUND}${MOLE_PAWS}</svg>`;
+    const moleHead = (cls = '') => `<svg class="${cls}" viewBox="18 18 84 72" aria-hidden="true">${MOLE_HEAD}</svg>`;
+    const ROLE_SVG = {
+        g: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M19 40h26l-3.5 17h-19z" fill="#A86B43"/><rect x="16.5" y="35.5" width="31" height="7" rx="2.5" fill="#C2804F"/><path d="M32 36V21" stroke="#5FA544" stroke-width="3.6" stroke-linecap="round"/><path d="M32 27c-8.5 0-14-5-15-12.5 8.5 0 14 4.5 15 12.5z" fill="#7CC35B"/><path d="M32 22.5c1-8.5 6.5-13 15-13-1 7.5-6.5 13-15 13z" fill="#9BD67A"/></svg>',
+        m: `<svg viewBox="18 18 84 72" aria-hidden="true">${MOLE_HEAD}</svg>`,
+        s: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 47c2-8 12-8.5 20-8.5s17-2.5 17-10-8-9.5-13.5-7.5" fill="none" stroke="#4FC3CF" stroke-width="8" stroke-linecap="round"/><path d="M12 47c2-8 12-8.5 20-8.5s17-2.5 17-10" fill="none" stroke="#7FD8E0" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 6"/><ellipse cx="35" cy="19.5" rx="8.5" ry="6.8" fill="#4FC3CF"/><path d="M33 17.5h6" stroke="#13302F" stroke-width="2.6" stroke-linecap="round"/><path d="M43 21.5l6 1.8-6 1.2" stroke="#F3A1B4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        h: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 45c0-3 1.5-7 3-9l-3-2 5-2-1-5 5 1 1-5 4 3 3-5 3 4 4-4 2 5 5-2v5l5 1-2 4 4 3c1 3 1 6 0 8z" fill="#7A5A41"/><path d="M38 31c7 0 13 4.5 16.5 10.5L58 44l-3.5 1.5c-2 3.5-6 5.5-11 5.5H17c-3 0-6-2-8-6 4-1 6-3 9-6s10-8 20-8z" fill="#E2AC6E"/><circle cx="46" cy="38.5" r="2" fill="#2A1C12"/><circle cx="57.5" cy="44" r="2.4" fill="#2A1C12"/><path d="M24 51v4M34 51v4" stroke="#B8854F" stroke-width="3.5" stroke-linecap="round"/></svg>',
+        e: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M23 45L4 55l7-13z" fill="#3B4C8F"/><path d="M14 40c6-12 17-18 29-16l7-6.5 3 4.5-5.5 4c2 8.5-2.5 16-12.5 18.5L22 50z" fill="#1E2230"/><path d="M27 38c4-6.5 10-9.5 16.5-8.5-2 6.5-8.5 10.5-16.5 8.5z" fill="#F4F6FF"/><circle cx="45" cy="21.5" r="1.8" fill="#F4F6FF"/><path d="M50.5 18l7 1.5-6.5 3" fill="#FFB547"/><path d="M28 51l-2 7M33 50l-1 7" stroke="#1E2230" stroke-width="2.4" stroke-linecap="round"/></svg>'
+    };
+    const MODE_SVG = {
+        classic: moleHead(),
+        blind: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20h15a2 2 0 0 1 2 2v3a8 8 0 0 1-8 8h-1a8 8 0 0 1-8-8z" fill="currentColor"/><path d="M42 20H27a2 2 0 0 0-2 2v3a8 8 0 0 0 8 8h1a8 8 0 0 0 8-8z" fill="currentColor"/><path d="M23 23h2" stroke="currentColor" stroke-width="3"/><path d="M10 24h5M30 24h5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M14 13l20 22" stroke="#261C16" stroke-width="4" stroke-linecap="round"/><path d="M14 13l20 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        place: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43s-13-11.6-13-21.5a13 13 0 0 1 26 0C37 31.4 24 43 24 43z" fill="currentColor"/><circle cx="24" cy="21" r="5.2" fill="#261C16"/><text x="24" y="25" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor" font-family="system-ui,Roboto,sans-serif">?</text></svg>',
+        draw: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36c6-1 7-10 13-10s5 8 11 8 6-8 12-9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M30 6l7 7-14 14-8 1 1-8z" fill="currentColor"/><path d="M28 8l7 7" stroke="#261C16" stroke-width="2"/></svg>'
+    };
+    const HAND_SVG = '<svg class="hand" viewBox="0 0 120 100" aria-hidden="true"><path d="M60 92c-14 0-24-8-28-19l-7-17c-1.5-3.5 1-7 4.5-6.5 2 .3 3.5 1.7 4.4 3.5L38 60V30a5 5 0 0 1 10 0v18-25a5 5 0 0 1 10 0v24-20a5 5 0 0 1 10 0v21-15a5 5 0 0 1 10 0v30c0 16-8 29-18 29z" fill="#F3DCC8" stroke="#3F2B1D" stroke-width="3" stroke-linejoin="round"/><circle cx="53" cy="14" r="9" fill="none" stroke="#FFB547" stroke-width="3" opacity=".9"/><circle cx="53" cy="14" r="15" fill="none" stroke="#FFB547" stroke-width="2" opacity=".45"/></svg>';
+    function heroSvg() {
+        return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <circle cx="300" cy="34" r="15" fill="#F6E7C8"/><circle cx="305" cy="30" r="3" fill="#E5D2AE"/><circle cx="295" cy="39" r="2.2" fill="#E5D2AE"/>
+            <g fill="#F6E7C8" opacity=".75"><circle cx="40" cy="26" r="1.4"/><circle cx="92" cy="14" r="1"/><circle cx="140" cy="36" r="1.3"/><circle cx="210" cy="18" r="1.1"/><circle cx="250" cy="48" r="1"/><circle cx="330" cy="70" r="1.2"/><circle cx="20" cy="66" r="1"/></g>
+            <path d="M0 122c40-8 80-10 120-8s70 6 120 4 80-6 120-8v40H0z" fill="#3B2A1E"/>
+            <path d="M0 121c40-8 80-10 120-8s70 6 120 4 80-6 120-8" fill="none" stroke="#4E8A3A" stroke-width="7" stroke-linecap="round"/>
+            <g stroke="#5FA544" stroke-width="2.4" stroke-linecap="round"><path d="M18 118l-3-9M24 117l1-10M62 114l-4-10M68 113l2-9M250 116l-2-10M256 116l3-9M300 112l-3-10M306 111l2-9M336 110l-2-8"/></g>
+            <g transform="translate(124 18) scale(.95)">${MOLE_HEAD}${MOUND}${MOLE_PAWS}</g>
+            <g transform="translate(26 74)"><rect x="0" y="0" width="54" height="26" rx="4" fill="#C9A27A"/><rect x="24" y="26" width="6" height="26" fill="#8A6A4F"/><text x="27" y="17.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="#3F2B1D" font-family="system-ui,Roboto,sans-serif">Beet 3</text></g>
+        </svg>`;
+    }
+
+    // =======================================================
+    // Hilfsfunktionen
+    // =======================================================
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const rnd = a => a[Math.floor(Math.random() * a.length)];
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const norm = s => String(s).normalize('NFC').toLocaleLowerCase('de-DE').replace(/\s+/g, ' ').trim();
+    const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const av = p => `<span class="av" style="--pc:${p.color}">${p.emoji}</span>`;
+
+    // =======================================================
+    // Speicher
+    // =======================================================
+    const fresh = () => ({ v: 1, players: [], settings: Object.assign({}, DEFAULTS), custom: [], customCats: [], recent: [], scores: {}, history: [] });
+    let store = fresh();
+    const mem = {};
+    function save() { const d = JSON.stringify(store); try { localStorage.setItem(STORE_KEY, d); } catch (e) { mem[STORE_KEY] = d; } }
+    function load() {
+        let raw = null;
+        try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = mem[STORE_KEY] || null; }
+        if (!raw) return false;
+        try {
+            const s = JSON.parse(raw);
+            store = Object.assign(fresh(), s);
+            store.settings = Object.assign({}, DEFAULTS, s.settings || {});
+            ['players', 'custom', 'customCats', 'recent', 'history'].forEach(k => { if (!Array.isArray(store[k])) store[k] = []; });
+            if (!store.scores || typeof store.scores !== 'object') store.scores = {};
+        } catch (e) { return false; }
+        return true;
+    }
+    const S = () => store.settings;
+    function playerView(p) { return { id: p.id, name: p.name, av: p.av, emoji: AVATARS[p.av % AVATARS.length], color: PCOLORS[p.av % PCOLORS.length] }; }
+
+    // =======================================================
+    // Begriffe
+    // =======================================================
+    const BUILTIN = CATS.map(([id, name, icon, draw, str]) => ({ id, name, icon, draw: !!draw, pairs: str.split('|').map(x => { const [a, b] = x.split('/'); return { a: a.trim(), b: (b || '').trim(), c: id }; }) }));
+    const PLACE_LIST = PLACES.map(([name, icon, roles]) => ({ name, icon, roles: roles.split('|') }));
+    function catalog() {
+        const list = BUILTIN.map(c => Object.assign({}, c, { pairs: c.pairs.slice(), own: false }));
+        store.customCats.forEach(c => list.push({ id: c.id, name: c.name, icon: c.icon || '⭐', draw: true, pairs: [], own: true }));
+        const by = {};
+        list.forEach(c => { by[c.id] = c; });
+        store.custom.forEach(u => { const c = by[u.c]; if (c) c.pairs.push({ a: u.a, b: u.b || '', c: c.id, own: true }); });
+        return { list, by };
+    }
+    const catName = id => { const c = catalog().by[id]; return c ? c.name : ''; };
+    function pool(needPair, drawOnly) {
+        const { list } = catalog(), sel = new Set(S().cats), out = [];
+        list.forEach(c => {
+            if (!sel.has(c.id) || (drawOnly && !c.draw)) return;
+            c.pairs.forEach(p => { if (!needPair || p.b) out.push(p); });
+        });
+        return out;
+    }
+    const pairKey = p => [norm(p.a), norm(p.b)].sort().join('|');
+    function pickFresh(list, keyFn) {
+        const recent = new Set(store.recent);
+        let cand = list.filter(x => !recent.has(keyFn(x)));
+        if (!cand.length) { store.recent = store.recent.filter(k => !list.some(x => keyFn(x) === k)); cand = list; }
+        const x = rnd(cand);
+        store.recent.push(keyFn(x));
+        if (store.recent.length > 160) store.recent.splice(0, store.recent.length - 160);
+        return x;
+    }
+    function totalPairs() { return catalog().list.reduce((n, c) => n + c.pairs.filter(p => p.b).length, 0); }
+
+    // =======================================================
+    // Ebenen, Dialoge, Toasts, Android-Zurück
+    // =======================================================
+    const overlays = [];
+    let histDepth = 0, ignorePops = 0, syncTimer = null;
+    const canHistory = (() => { try { return typeof history.pushState === 'function'; } catch (e) { return false; } })();
+    function pushLayer(rec) {
+        overlays.push(rec);
+        if (canHistory && histDepth < overlays.length) { try { history.pushState({ mw: overlays.length }, ''); histDepth++; } catch (e) { /* ohne Verlauf */ } }
+    }
+    function scheduleHistorySync() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+            if (!canHistory) return;
+            const extra = histDepth - overlays.length;
+            if (extra > 0) { histDepth -= extra; ignorePops++; try { history.go(-extra); } catch (e) { ignorePops--; } }
+        }, 0);
+    }
+    function closeLayer(rec) {
+        const i = overlays.indexOf(rec);
+        if (i < 0) return;
+        overlays.splice(i, 1);
+        rec.hide();
+        scheduleHistorySync();
+    }
+    function dropLayer(rec) { const i = overlays.indexOf(rec); if (i >= 0) { overlays.splice(i, 1); scheduleHistorySync(); } }
+    window.addEventListener('popstate', () => {
+        if (ignorePops > 0) { ignorePops--; return; }
+        if (histDepth > 0) histDepth--;
+        while (overlays.length > histDepth) {
+            const top = overlays[overlays.length - 1];
+            if (top.onBack && top.onBack()) {
+                try { history.pushState({ mw: overlays.length }, ''); histDepth++; } catch (e) { /* egal */ }
+                break;
+            }
+            overlays.pop();
+            top.hide();
+        }
+    });
+    function openSheet({ title = '', body = '', cls = '', tabs = '', foot = '', onClose = null } = {}) {
+        const ov = document.createElement('div');
+        ov.className = 'overlay';
+        ov.innerHTML = `<div class="sheet ${cls}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(title)}"><div class="grab"></div>
+            <div class="sheet-head"><h2>${title}</h2><button class="sheet-x" data-close aria-label="Schließen">${ICON.x}</button></div>
+            ${tabs}<div class="sheet-body">${body}</div>${foot ? `<div class="sheet-foot">${foot}</div>` : ''}</div>`;
+        document.body.appendChild(ov);
+        const rec = { el: ov, kind: 'sheet', hide: () => { ov.classList.remove('open'); setTimeout(() => ov.remove(), 230); if (onClose) { try { onClose(); } catch (e) { /* egal */ } } } };
+        pushLayer(rec);
+        const opened = performance.now();
+        ov.addEventListener('click', e => {
+            if (e.target.closest('[data-close]')) { closeLayer(rec); return; }
+            if (e.target === ov && performance.now() - opened > 400) closeLayer(rec);
+        });
+        requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('open')));
+        try { ov.querySelector('.sheet').focus({ preventScroll: true }); } catch (e) { /* egal */ }
+        ov.rec = rec;
+        return ov;
+    }
+    function closeAllSheets() { for (let i = overlays.length - 1; i >= 0; i--) if (overlays[i].kind === 'sheet') closeLayer(overlays[i]); }
+    function confirmDialog({ title, text = '', ok = 'OK', okCls = 'danger', onOk }) {
+        const ov = openSheet({ title, body: `${text ? `<p class="sheet-text">${text}</p>` : ''}<div class="btn-col"><button class="btn ${okCls}" data-ok>${ok}</button><button class="btn ghost" data-close>Abbrechen</button></div>` });
+        ov.querySelector('[data-ok]').addEventListener('click', () => { closeLayer(ov.rec); if (onOk) onOk(); }, { once: true });
+    }
+    function toast(msg, { action = '', onAction = null, ms = 2800 } = {}) {
+        const host = $('toast-host');
+        host.innerHTML = '';
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.setAttribute('role', 'status');
+        el.innerHTML = `<span>${msg}</span>${action ? `<button type="button">${esc(action)}</button>` : ''}`;
+        host.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        if (action && onAction) el.querySelector('button').addEventListener('click', () => { el.remove(); onAction(); }, { once: true });
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 220); }, ms);
+    }
+
+    // =======================================================
+    // Ton, Vibration, Bildschirm wach halten
+    // =======================================================
+    let AC = null;
+    function audio() {
+        if (!S().sound) return null;
+        if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+        if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) { /* egal */ } }
+        return AC;
+    }
+    function tone(freq, dur, type = 'sine', vol = .18, when = 0, slide = 0) {
+        const ac = audio(); if (!ac) return;
+        const t0 = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t0);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+        g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+        o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + .02);
+    }
+    function noise(dur, vol = .14, when = 0, freq = 700) {
+        const ac = audio(); if (!ac) return;
+        const len = Math.max(1, Math.floor(ac.sampleRate * dur)), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+        const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+        src.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+        src.connect(f).connect(g).connect(ac.destination); src.start(ac.currentTime + when);
+    }
+    const SFX = {
+        tap: () => tone(880, .05, 'triangle', .07),
+        dig: () => noise(.22, .2, 0, 520),
+        vote: () => { tone(520, .08, 'triangle', .12); tone(780, .1, 'triangle', .1, .07); },
+        tick: () => tone(1200, .05, 'square', .05),
+        drum: () => { for (let i = 0; i < 16; i++) noise(.07, .16, i * .085, 260); },
+        good: () => { [523, 659, 784].forEach((f, i) => tone(f, .25, 'triangle', .16, i * .07)); },
+        bad: () => { tone(330, .3, 'sawtooth', .1, 0, 180); tone(220, .4, 'sawtooth', .08, .12, 110); },
+        win: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .24, 'triangle', .18, i * .11)); },
+        moleWin: () => { [392, 349, 330, 523].forEach((f, i) => tone(f, .22, 'square', .07, i * .13)); noise(.3, .12, .55, 400); }
+    };
+    function buzz(p) { if (!S().vibrate || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) { /* egal */ } }
+    let wakeLock = null;
+    async function lockWake() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
+    function releaseWake() { try { if (wakeLock) wakeLock.release(); } catch (e) { /* egal */ } wakeLock = null; }
+
+    // =======================================================
+    // Bildschirme
+    // =======================================================
+    function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+    function fitWords(root) {
+        (root || document).querySelectorAll('.dig .word, .fitw').forEach(w => {
+            let size = parseFloat(w.dataset.max || 44);
+            w.style.fontSize = size + 'px';
+            const maxH = w.closest('.face') ? w.closest('.face').clientHeight * .5 : w.closest('.wbox') ? 80 : 200;
+            while (size > 18 && (w.scrollWidth > w.clientWidth + 1 || w.scrollHeight > maxH)) { size -= 2; w.style.fontSize = size + 'px'; }
+        });
+    }
+
+    // ---------- Start ----------
+    function renderHome() {
+        const n = totalPairs();
+        $('home-body').innerHTML = `
+            <div class="hero">
+                <div class="hero-sky">${heroSvg()}</div>
+                <div class="hero-soil">
+                    <h1>Alle haben dasselbe Wort. Fast alle.</h1>
+                    <ol class="steps">
+                        <li><span><b>Karte ziehen:</b> Das Handy geht reihum, jeder sieht geheim sein Wort.</span></li>
+                        <li><span><b>Hinweis geben:</b> Reihum sagt jeder etwas dazu, ohne das Wort zu verraten.</span></li>
+                        <li><span><b>Abstimmen:</b> Wer hat ein anderes Wort? Buddelt den Maulwurf aus!</span></li>
+                    </ol>
+                    <button class="btn line small" data-act="rules">${ICON.book}Anleitung, Rollen & Wühlkarten</button>
+                </div>
+            </div>
+            <h3 class="sec">Spielmodus wählen</h3>
+            ${Object.entries(MODES).map(([id, m]) => `
+                <div class="mode" style="--mc:${m.color}">
+                    <button class="mode-main" data-act="pick-mode" data-mode="${id}">
+                        <span class="mi">${MODE_SVG[id]}</span>
+                        <span><b>${m.name}</b><p>${m.short}</p><small>${m.meta}</small></span>
+                    </button>
+                    <button class="mode-info" data-act="mode-info" data-mode="${id}" aria-label="Regeln für ${m.name}">${ICON.info}</button>
+                </div>`).join('')}
+            <div class="home-foot">
+                <button class="btn ghost small" data-act="words">${ICON.list}Wortpaare & eigene Begriffe</button>
+            </div>
+            <p class="tiny">${n} Wortpaare · ${PLACE_LIST.length} Orte · ${EVENTS.length} Wühlkarten<br>Läuft komplett offline, alle Daten bleiben auf diesem Gerät.</p>`;
+    }
+
+    // ---------- Einrichtung ----------
+    let setupLayer = null;
+    function openSetup(mode) {
+        S().mode = mode; save();
+        if (!setupLayer) { setupLayer = { kind: 'setup', hide: () => { setupLayer = null; show('home'); renderHome(); } }; pushLayer(setupLayer); }
+        show('setup'); renderSetup();
+        $('setup').querySelector('.scroll').scrollTop = 0;
+    }
+    function maxMoles(mode, n) {
+        if (mode === 'place') return 1;
+        const snake = mode === 'classic' && S().snake && n >= 5 ? 1 : 0;
+        return clamp(Math.floor((n - 1) / 2) - snake, 1, mode === 'classic' ? 4 : 3);
+    }
+    function setupError() {
+        const s = S(), M = MODES[s.mode], n = store.players.length;
+        if (n < M.min) return `Noch ${plural(M.min - n, 'Mitspieler', 'Mitspieler')} nötig, mindestens ${M.min}.`;
+        if (n > M.max) return `${M.name} geht mit höchstens ${M.max} Leuten.`;
+        if (s.mode !== 'place' && !pool(s.mode === 'classic', s.mode === 'draw').length) return s.mode === 'draw' ? 'Wähle mindestens eine Kategorie mit Zeichenbegriffen.' : 'Wähle mindestens eine Kategorie.';
+        return '';
+    }
+    const sw = (key, label, hint = '', off = false) => `<label class="switch-row${off ? ' off' : ''}"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span><input type="checkbox" data-set="${key}" ${S()[key] ? 'checked' : ''} ${off ? 'disabled' : ''}><i class="switch" aria-hidden="true"></i></label>`;
+    const seg = (key, opts, label, hint = '') => `<div class="seg-row"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span><div class="seg">${opts.map(([v, t]) => `<button class="chip" data-seg="${key}" data-val="${v}" aria-pressed="${String(S()[key]) === String(v)}">${t}</button>`).join('')}</div></div>`;
+    function roleCounts(mode, n) {
+        const s = S(), moles = mode === 'place' ? 1 : Math.min(s.moles, maxMoles(mode, Math.max(n, 3)));
+        const sp = mode === 'classic' && n >= 5;
+        const snake = sp && s.snake ? 1 : 0, hedge = sp && s.hedgehog ? 1 : 0, magpie = sp && s.magpie ? 1 : 0;
+        return { moles, snake, hedge, magpie, gard: Math.max(0, n - moles - snake) };
+    }
+    function keepScroll(el, fn) {
+        const sc = el.querySelector('.scroll'), top = sc ? sc.scrollTop : 0;
+        fn();
+        const sc2 = el.querySelector('.scroll');
+        if (sc2 && top) sc2.scrollTop = top;
+    }
+    function renderSetup() { keepScroll($('setup'), renderSetupInner); }
+    function renderSetupInner() {
+        const s = S(), mode = s.mode, M = MODES[mode], n = store.players.length;
+        const maxM = maxMoles(mode, Math.max(n, 3));
+        if (s.moles > maxM) s.moles = maxM;
+        const rc = roleCounts(mode, n), sp = n >= 5;
+        const players = store.players.map(playerView);
+        const cats = catalog().list.filter(c => (mode !== 'draw' || c.draw) && c.pairs.some(p => mode === 'classic' ? p.b : true));
+        const err = setupError();
+        $('setup').innerHTML = `
+            <header class="gtop"><button class="ibtn" data-act="setup-back" aria-label="Zurück">${ICON.back}</button><div class="gt"><b>${M.name}</b><small>${M.short}</small></div><button class="ibtn" data-act="mode-info" data-mode="${mode}" aria-label="Regeln">${ICON.info}</button></header>
+            <div class="scroll">
+                <h3 class="sec">Mitspieler <span>${n}</span></h3>
+                <div class="card">
+                    <form class="padd" data-form="add-player" autocomplete="off"><input class="input" id="p-name" placeholder="Name, mehrere mit Komma" maxlength="120" enterkeyhint="done" aria-label="Name hinzufügen"><button class="ibtn add" type="submit" aria-label="Hinzufügen">${ICON.plus}</button></form>
+                    ${players.length ? `<div class="plist">${players.map(p => `<span class="pchip">${av(p)}<span class="pn">${esc(p.name)}</span><button data-act="rm-player" data-id="${p.id}" aria-label="${esc(p.name)} entfernen">${ICON.x}</button></span>`).join('')}</div>` : ''}
+                    <p class="hint${n < M.min ? ' warn' : ''}">${n < M.min ? `Noch ${M.min - n} – ab ${M.min} Leuten geht's los.` : 'Die Reihenfolge hier ist die Reihenfolge beim Kartenziehen.'}</p>
+                </div>
+
+                <h3 class="sec">Rollen</h3>
+                <div class="card">
+                    ${mode === 'place' ? `<div class="row"><span><b>Ein Maulwurf</b><small>Beim Ortstermin gibt es immer genau einen.</small></span></div>` : `
+                    <div class="row"><span><b>Maulwürfe</b><small>Höchstens ${maxM} bei ${n < 3 ? 'so wenigen' : n} Spielern</small></span>
+                        <div class="stepper"><button data-act="moles" data-d="-1" aria-label="Weniger" ${s.moles <= 1 ? 'disabled' : ''}>−</button><b>${s.moles}</b><button data-act="moles" data-d="1" aria-label="Mehr" ${s.moles >= maxM ? 'disabled' : ''}>+</button></div></div>`}
+                    ${mode === 'classic' ? `
+                        ${sw('snake', 'Blindschleiche', sp ? 'Bekommt kein Wort und kann durch Raten allein gewinnen.' : 'Ab 5 Spielern.', !sp)}
+                        ${sw('hedgehog', 'Igel', sp ? 'Gärtner mit Spürnase: Kennt einen sicheren Gärtner.' : 'Ab 5 Spielern.', !sp)}
+                        ${sw('magpie', 'Elster', sp ? 'Will in der ersten Abstimmung rausfliegen.' : 'Ab 5 Spielern.', !sp)}` : ''}
+                    ${(mode === 'blind' || mode === 'draw') && s.moles > 1 ? sw('molesKnow', 'Maulwürfe kennen sich', 'Sie sehen auf ihrer Karte, wer noch Maulwurf ist.') : ''}
+                    ${n ? `<div class="rsum">
+                        <span class="rtag" style="--rc:${ROLE.g.color}">${plural(rc.gard, 'Gärtner', 'Gärtner')}</span>
+                        <span class="rtag" style="--rc:${ROLE.m.color}">${plural(rc.moles, 'Maulwurf', 'Maulwürfe')}</span>
+                        ${rc.snake ? `<span class="rtag" style="--rc:${ROLE.s.color}">Blindschleiche</span>` : ''}
+                        ${rc.hedge ? `<span class="rtag" style="--rc:${ROLE.h.color}">Igel</span>` : ''}
+                        ${rc.magpie ? `<span class="rtag" style="--rc:${ROLE.e.color}">Elster</span>` : ''}
+                    </div>` : ''}
+                </div>
+
+                ${mode === 'place' ? `
+                <h3 class="sec">Orte</h3>
+                <div class="card">
+                    <div class="row"><span><b>${PLACE_LIST.length} Orte</b><small>Vom Flughafen bis zur Silvesterparty.</small></span><button class="mini" data-act="places">Ansehen</button></div>
+                    ${sw('placeRoles', 'Rollen am Ort', 'Jeder Gärtner bekommt eine Rolle, z. B. „Bademeister“ im Freibad.')}
+                </div>` : `
+                <h3 class="sec">Kategorien</h3>
+                <div class="card">
+                    <div class="mini-links"><button class="mini" data-act="cats-all">Alle</button><button class="mini" data-act="cats-none">Keine</button>${mode === 'draw' ? '<span class="hint" style="margin:6px 0 0">Nur Kategorien, die sich malen lassen.</span>' : ''}</div>
+                    <div class="chips">${cats.map(c => `<button class="chip" data-cat="${esc(c.id)}" aria-pressed="${s.cats.includes(c.id)}">${esc(c.icon)} ${esc(c.name)} <em>${c.pairs.filter(p => mode === 'classic' ? p.b : true).length}</em></button>`).join('')}</div>
+                </div>`}
+
+                <h3 class="sec">Extras</h3>
+                <div class="card">
+                    ${mode === 'classic' || mode === 'blind' ? sw('events', 'Wühlkarten', 'Jede Hinweisrunde bekommt eine Spezialregel, etwa Pantomime oder Flüstern.') : ''}
+                    ${mode === 'classic' || mode === 'blind' ? seg('clueTimer', [[0, 'Aus'], [15, '15 s'], [30, '30 s'], [45, '45 s']], 'Zeit pro Hinweis') : ''}
+                    ${mode === 'blind' ? seg('blindRounds', [[1, '1'], [2, '2']], 'Hinweisrunden') + sw('blindHint', 'Kategorie als Tipp', 'Der Maulwurf sieht die Kategorie, sonst gar nichts.') : ''}
+                    ${mode === 'place' ? seg('placeTime', [[300, '5 Min'], [420, '7 Min'], [540, '9 Min']], 'Spielzeit') : ''}
+                    ${mode === 'draw' ? seg('strokes', [[1, '1'], [2, '2'], [3, '3']], 'Striche pro Person') : ''}
+                    ${seg('voteMode', [['secret', 'Geheim'], ['open', 'Offen']], 'Abstimmung', s.voteMode === 'secret' ? 'Das Handy geht reihum, jeder tippt geheim.' : 'Alle zeigen gleichzeitig auf ihren Verdacht.')}
+                </div>
+            </div>
+            <div class="bottom"><p class="berr">${esc(err)}</p><button class="btn primary" data-act="start" ${err ? 'disabled' : ''}>${ICON.play}Karten verteilen</button></div>`;
+    }
+    function addPlayers(text) {
+        const names = String(text).split(/[,;\n]/).map(x => x.replace(/\s+/g, ' ').trim().slice(0, 24)).filter(Boolean);
+        let added = 0, dup = 0;
+        names.forEach(nm => {
+            if (store.players.length >= 20) return;
+            if (store.players.some(p => norm(p.name) === norm(nm))) { dup++; return; }
+            const used = new Set(store.players.map(p => p.av % AVATARS.length));
+            let a = 0; while (used.has(a) && a < AVATARS.length) a++;
+            if (a >= AVATARS.length) a = Math.floor(Math.random() * AVATARS.length);
+            store.players.push({ id: uid(), name: nm, av: a });
+            added++;
+        });
+        save();
+        if (dup) toast(dup === 1 ? 'Den Namen gibt es schon.' : `${dup} Namen gab es schon.`);
+        if (store.players.length >= 20 && names.length > added + dup) toast('Mehr als 20 Mitspieler gehen nicht.');
+        return added;
+    }
+
+    // =======================================================
+    // Spiel starten & Karten verteilen
+    // =======================================================
+    let G = null;
+    function later(fn, ms) { const t = setTimeout(fn, ms); if (G) G.timers.push(t); return t; }
+    function clearTimers() { if (!G) return; G.timers.forEach(clearTimeout); G.timers = []; clearInterval(G.iv); G.iv = null; }
+    const P = id => G.players.find(p => p.id === id);
+    const alive = () => G.players.filter(p => p.alive);
+    function startGame() {
+        const err = setupError();
+        if (err) { toast(err); return; }
+        audio();
+        document.querySelectorAll('.confetti').forEach(c => c.remove());
+        const s = S(), mode = s.mode, n = store.players.length;
+        const prevLayer = G && G.layer;
+        if (G) clearTimers();
+        G = { mode, players: store.players.map(p => Object.assign(playerView(p), { role: 'g', word: '', extra: '', alive: true, seen: false })), round: 0, voteNo: 0, elimOrder: [], sniff: {}, timers: [], iv: null, layer: prevLayer || null, startPtr: -1, recentEvents: [], moles: 1 };
+        const idx = shuffle([...Array(n).keys()]);
+        let k = 0;
+        G.moles = mode === 'place' ? 1 : Math.min(s.moles, maxMoles(mode, n));
+        for (let i = 0; i < G.moles; i++) G.players[idx[k++]].role = 'm';
+        if (mode === 'classic' && n >= 5) {
+            if (s.snake) G.players[idx[k++]].role = 's';
+            if (s.hedgehog) G.players[idx[k++]].role = 'h';
+            if (s.magpie) G.players[idx[k++]].role = 'e';
+        }
+        if (mode === 'classic') {
+            const pair = pickFresh(pool(true, false), pairKey);
+            const swap = Math.random() < .5;
+            G.wordG = swap ? pair.b : pair.a; G.wordM = swap ? pair.a : pair.b; G.cat = pair.c;
+            G.players.forEach(p => { p.word = p.role === 'm' ? G.wordM : p.role === 's' ? '' : G.wordG; });
+        } else if (mode === 'blind' || mode === 'draw') {
+            const pair = pickFresh(pool(false, mode === 'draw'), pairKey);
+            G.wordG = pair.b && Math.random() < .5 ? pair.b : pair.a; G.cat = pair.c;
+            G.players.forEach(p => { p.word = p.role === 'm' ? '' : G.wordG; });
+        } else {
+            G.place = pickFresh(PLACE_LIST, x => 'ort:' + x.name);
+            const roles = shuffle(G.place.roles.slice());
+            G.players.forEach((p, i) => { p.word = p.role === 'm' ? '' : G.place.name; p.prole = roles[i % roles.length]; });
+        }
+        const hed = G.players.find(p => p.role === 'h');
+        if (hed) { const t = shuffle(G.players.filter(p => p.role === 'g'))[0]; if (t) hed.extra = `${t.name} ist sicher ein Gärtner.`; }
+        if ((mode === 'blind' || mode === 'draw') && G.moles > 1 && s.molesKnow) {
+            const ms = G.players.filter(p => p.role === 'm');
+            ms.forEach(p => { p.extra = `Mit dir buddeln: ${ms.filter(x => x !== p).map(x => x.name).join(', ')}`; });
+        }
+        save();
+        if (setupLayer) { dropLayer(setupLayer); setupLayer = null; }
+        if (!G.layer) { G.layer = { kind: 'game', hide: () => leaveGame(true), onBack: () => { openGameMenu(); return true; } }; pushLayer(G.layer); }
+        lockWake();
+        G.revealIdx = 0;
+        show('pass'); renderPass();
+    }
+    function cardFace(p) {
+        const mode = G.mode, cn = esc(catName(G.cat));
+        const extra = p.extra ? `<span class="extra">${p.role === 'h' ? '🦔 Du bist der Igel. ' : ''}${esc(p.extra)}</span>` : '';
+        if (mode === 'classic') {
+            if (p.role === 's') return `<div class="face f-snake"><span class="ricon">${ROLE_SVG.s}</span><small>Du bist die</small><b class="word" data-max="40">Blindschleiche</b><p>Du hast kein Wort. Hör genau zu und bluffe dich durch. Fliegst du raus, darfst du das Wort der Gärtner raten.</p></div>`;
+            const tail = p.role === 'e' ? '<span class="extra">🐦 Du bist die Elster: Fliegst du in der ersten Abstimmung raus, gewinnst du allein.</span>' : '';
+            return `<div class="face"><small>Dein Wort</small><b class="word">${esc(p.word)}</b>${tail}${extra}</div>`;
+        }
+        if (mode === 'place') {
+            if (p.role === 'm') return `<div class="face f-mole"><span class="ricon">${ROLE_SVG.m}</span><small>Du bist der</small><b class="word" data-max="40">Maulwurf</b><p>Du weißt nicht, wo ihr seid. Hör genau zu und finde den Ort heraus, bevor du auffliegst.</p></div>`;
+            return `<div class="face"><small>Ihr seid hier</small><b class="word">${esc(G.place.icon)} ${esc(G.place.name)}</b>${S().placeRoles ? `<span class="cat">Deine Rolle: ${esc(p.prole)}</span>` : ''}</div>`;
+        }
+        if (p.role === 'm') {
+            const hint = mode === 'draw' || S().blindHint;
+            return `<div class="face f-mole"><span class="ricon">${ROLE_SVG.m}</span><small>Du bist der</small><b class="word" data-max="40">Maulwurf</b><p>${hint ? `Kategorie: <b>${cn}</b>. ` : 'Du kennst weder Wort noch Kategorie. '}${mode === 'draw' ? 'Zeichne unauffällig mit.' : 'Bluffe dich durch.'}</p>${extra}</div>`;
+        }
+        return `<div class="face"><small>Dein Wort</small><b class="word">${esc(p.word)}</b><span class="cat">Kategorie: ${cn}</span></div>`;
+    }
+    const digCard = (p, track = true) => `<div class="dig" ${track ? `data-pid="${p.id}"` : ''} role="button" aria-label="Gedrückt halten zum Aufdecken">${cardFace(p)}<div class="cover">${HAND_SVG}<b>Gedrückt halten</b><small>Loslassen versteckt die Karte wieder</small></div></div>`;
+    function renderPass() {
+        const p = G.players[G.revealIdx], n = G.players.length, last = G.revealIdx === n - 1;
+        $('pass').innerHTML = `
+            <header class="gtop"><span class="gtitle">${MODES[G.mode].name} · Karte ${G.revealIdx + 1} von ${n}</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>
+            <div class="pass">
+                <div class="dots">${G.players.map((x, i) => `<i class="${i < G.revealIdx ? 'done' : i === G.revealIdx ? 'cur' : ''}"></i>`).join('')}</div>
+                <div class="pass-info"><p class="lead">Gib das Handy an</p><div class="who">${av(p)}<b>${esc(p.name)}</b></div></div>
+                ${digCard(p)}
+                <p class="note">Nur ${esc(p.name)} schaut hin. Die anderen gucken weg.</p>
+            </div>
+            <div class="bottom"><button class="btn primary" data-act="pass-next" ${p.seen ? '' : 'disabled'}>${last ? `${ICON.play}Gesehen – los geht's` : 'Gesehen – weitergeben'}</button></div>`;
+        fitWords($('pass'));
+    }
+    // Gedrückt halten zum Aufdecken
+    let holdEl = null, holdT = 0;
+    document.addEventListener('pointerdown', e => {
+        const d = e.target.closest('.dig');
+        if (!d) return;
+        e.preventDefault();
+        holdEl = d; holdT = performance.now();
+        d.classList.add('open');
+        SFX.dig(); buzz(12);
+        try { d.setPointerCapture(e.pointerId); } catch (_) { /* egal */ }
+    });
+    function releaseHold() {
+        if (!holdEl) return;
+        const d = holdEl; holdEl = null;
+        d.classList.remove('open');
+        if (performance.now() - holdT > 300 && d.dataset.pid && G) {
+            const p = G.players.find(x => x.id === d.dataset.pid);
+            if (p && !p.seen) { p.seen = true; const b = document.querySelector('#pass [data-act="pass-next"]'); if (b) b.disabled = false; }
+        }
+    }
+    document.addEventListener('pointerup', releaseHold);
+    document.addEventListener('pointercancel', releaseHold);
+    window.addEventListener('blur', releaseHold);
+    document.addEventListener('contextmenu', e => { if (e.target.closest('.dig, canvas')) e.preventDefault(); });
+
+    function beginPlay() {
+        if (G.mode === 'place') startAsk();
+        else if (G.mode === 'draw') startDraw();
+        else startRound();
+    }
+
+    // =======================================================
+    // Hinweisrunde (Klassisch, Blind)
+    // =======================================================
+    function drawEvent() {
+        const avail = EVENTS.filter(e => !G.recentEvents.includes(e.id));
+        const ev = Object.assign({}, rnd(avail.length ? avail : EVENTS));
+        G.recentEvents.push(ev.id);
+        if (G.recentEvents.length > 8) G.recentEvents.shift();
+        if (ev.letter) { const L = rnd(ev.letter.split('')); ev.t = ev.t.replace('{L}', L); ev.d = ev.d.replace('{L}', L); }
+        return ev;
+    }
+    function applyOrder() {
+        let order = G.baseOrder.slice();
+        if (G.event && G.event.reverse) order = [order[0]].concat(order.slice(1).reverse());
+        G.order = order;
+        G.laps = Math.max(G.event && G.event.laps ? G.event.laps : 1, G.mode === 'blind' ? S().blindRounds : 1);
+    }
+    function startRound() {
+        clearTimers();
+        G.round++;
+        const al = alive();
+        let start = G.round === 1 ? Math.floor(Math.random() * al.length) : (G.startPtr + 1) % al.length;
+        for (let i = 0; i < al.length && al[start].role === 's'; i++) start = (start + 1) % al.length;
+        G.startPtr = start;
+        G.baseOrder = al.slice(start).concat(al.slice(0, start)).map(p => p.id);
+        G.event = S().events ? drawEvent() : null;
+        G.rerolled = false; G.turn = 0; G.allDone = false;
+        applyOrder();
+        show('clues'); renderClues(); startTurnTimer();
+    }
+    function cluesDone() { return G.allDone || G.turn >= G.order.length * G.laps; }
+    function renderClues() {
+        const len = G.order.length, done = cluesDone(), ev = G.event;
+        const cur = done ? null : P(G.order[G.turn % len]);
+        const lapNow = Math.floor(G.turn / len) + 1;
+        const nextP = !done && G.turn + 1 < len * G.laps ? P(G.order[(G.turn + 1) % len]) : null;
+        const sec = ev && ev.timer ? ev.timer : S().clueTimer;
+        const timerHtml = sec && !done ? `<div class="ring" id="ring"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg><b id="ring-t">${sec}</b></div>` : '';
+        let main;
+        if (done) {
+            main = `<div class="focus"><h2>Alle Hinweise sind gesagt</h2><p class="sub">Jetzt wird diskutiert: Wessen Hinweis passt nicht so recht?</p>
+                <button class="btn primary" data-act="to-vote">${ICON.vote}Zur Abstimmung</button>
+                <button class="btn ghost" data-act="more-clues">Noch eine Hinweisrunde</button></div>`;
+        } else if (ev && ev.all) {
+            main = `<div class="focus"><h2>Alle zugleich!</h2><p class="sub">Zählt laut bis drei, dann sagen alle gleichzeitig ihren Hinweis.</p><button class="btn primary" data-act="all-done">Erledigt</button></div>`;
+        } else {
+            main = `<div class="focus">${av(cur)}<h2>${esc(cur.name)}</h2><p class="sub">${G.turn === 0 ? 'fängt an' : 'ist dran'}${G.laps > 1 ? ` · Hinweisrunde ${lapNow} von ${G.laps}` : ''}</p>${timerHtml}
+                <button class="btn primary" data-act="clue-next">${nextP ? `Weiter zu ${esc(nextP.name)}` : 'Fertig'}</button></div>`;
+        }
+        const out = G.players.filter(p => !p.alive);
+        $('clues').innerHTML = `
+            <header class="gtop"><span class="gtitle">${G.mode === 'classic' ? `Runde ${G.round}` : 'Hinweisrunde'} · ${alive().length} im Spiel</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>
+            <div class="scroll">
+                ${ev ? `<div class="event"><span class="eic">${ev.icon}</span><div><small>Wühlkarte</small><b>${esc(ev.t)}</b><p>${esc(ev.d)}</p></div>${!G.rerolled && G.turn === 0 && !G.allDone ? `<button class="reroll" data-act="reroll" aria-label="Andere Wühlkarte ziehen">${ICON.refresh}</button>` : ''}</div>` : ''}
+                ${main}
+                <div class="queue">${G.order.map((id, i) => { const p = P(id), pos = G.turn % len; const st = done ? 'done' : ev && ev.all ? '' : i < pos ? 'done' : i === pos ? 'cur' : ''; return `<div class="qrow ${st}">${av(p)}<span class="qn">${esc(p.name)}</span>${st === 'done' ? `<span class="st">${ICON.check}</span>` : ''}</div>`; }).join('')}
+                ${out.map(p => `<div class="qrow out">${av(p)}<span class="qn">${esc(p.name)}</span><span class="rl" style="color:${ROLE[p.role].color}">${ROLE[p.role].name}</span></div>`).join('')}</div>
+                <div class="center"><button class="linkbtn" data-act="check-word">${ICON.eye}Wort vergessen?</button></div>
+            </div>`;
+    }
+    function startTurnTimer() {
+        clearInterval(G.iv); G.iv = null;
+        const sec = G.event && G.event.timer ? G.event.timer : S().clueTimer;
+        if (!sec || cluesDone() || (G.event && G.event.all)) return;
+        const end = performance.now() + sec * 1000;
+        let warned = false;
+        G.iv = setInterval(() => {
+            const left = Math.max(0, end - performance.now()), r = $('ring');
+            if (!r) return;
+            r.querySelector('.fg').style.strokeDashoffset = (169.6 * (1 - left / (sec * 1000))).toFixed(1);
+            $('ring-t').textContent = Math.ceil(left / 1000);
+            if (left <= 3000 && left > 0 && !r.dataset.t3) { r.dataset.t3 = 1; SFX.tick(); }
+            if (left <= 0 && !warned) { warned = true; r.classList.add('over'); $('ring-t').textContent = 'Zeit!'; buzz([60, 40, 60]); SFX.bad(); clearInterval(G.iv); }
+        }, 200);
+    }
+
+    // =======================================================
+    // Abstimmung
+    // =======================================================
+    function startVote(restrict = null) {
+        clearTimers();
+        const al = alive().map(p => p.id);
+        const secret = S().voteMode === 'secret';
+        G.vote = { secret, cands: restrict || al, voters: al.slice(), idx: 0, votes: {}, pick: null, stage: secret ? 'hand' : 'open', runoff: !!restrict };
+        show('vote'); renderVote();
+    }
+    function tally() {
+        const counts = {};
+        G.vote.cands.forEach(id => { counts[id] = 0; });
+        Object.values(G.vote.votes).forEach(id => { if (id in counts) counts[id]++; });
+        const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const max = rows.length ? rows[0][1] : 0;
+        return { rows, max, top: rows.filter(r => r[1] === max).map(r => r[0]) };
+    }
+    function renderVote() {
+        const v = G.vote, same = v.lastStage === v.stage;
+        v.lastStage = v.stage;
+        if (same && (v.stage === 'pick' || v.stage === 'open-pick')) keepScroll($('vote'), renderVoteInner);
+        else renderVoteInner();
+    }
+    function renderVoteInner() {
+        const v = G.vote, el = $('vote');
+        const head = `<header class="gtop"><span class="gtitle">${v.runoff ? 'Stichwahl' : v.secret ? 'Geheime Abstimmung' : 'Offene Abstimmung'}</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>`;
+        const grid = (exclude, sel) => `<div class="vgrid">${v.cands.filter(id => id !== exclude).map(id => { const p = P(id); return `<button class="vcand" data-act="vpick" data-id="${id}" aria-pressed="${sel === id}">${av(p)}<b>${esc(p.name)}</b></button>`; }).join('')}</div>`;
+        if (v.stage === 'hand') {
+            const p = P(v.voters[v.idx]);
+            el.innerHTML = `${head}<div class="pass"><div class="dots">${v.voters.map((x, i) => `<i class="${i < v.idx ? 'done' : i === v.idx ? 'cur' : ''}"></i>`).join('')}</div>
+                <div class="pass-info"><p class="lead">Gib das Handy an</p><div class="who">${av(p)}<b>${esc(p.name)}</b></div></div>
+                <div class="bubble">Die anderen schauen weg. ${esc(p.name)} tippt geheim auf den eigenen Verdacht.</div></div>
+                <div class="bottom"><button class="btn primary" data-act="vote-me">Ich bin ${esc(p.name)} – abstimmen</button></div>`;
+        } else if (v.stage === 'pick') {
+            const p = P(v.voters[v.idx]);
+            el.innerHTML = `${head}<div class="scroll"><div class="vhead"><h2>Wen verdächtigst du, ${esc(p.name)}?</h2><p>Deine Stimme bleibt geheim.</p></div>${grid(p.id, v.pick)}</div>
+                <div class="bottom"><button class="btn primary" data-act="vote-cast" ${v.pick ? '' : 'disabled'}>${ICON.check}Stimme abgeben</button></div>`;
+        } else if (v.stage === 'count') {
+            el.innerHTML = `${head}<div class="elim"><span class="av" style="--pc:var(--lamp)">🗳️</span><h2>Alle haben abgestimmt</h2><p class="sus">Gebt das Handy in die Mitte.</p></div>
+                <div class="bottom"><button class="btn primary" data-act="vote-count">Stimmen auszählen</button></div>`;
+        } else if (v.stage === 'tally') {
+            const t = tally(), sum = Math.max(1, Object.keys(v.votes).length);
+            const tie = t.top.length > 1;
+            el.innerHTML = `${head}<div class="scroll"><div class="vhead"><h2>${tie ? 'Gleichstand!' : `Die meisten Stimmen: ${esc(P(t.top[0]).name)}`}</h2><p>${tie ? `${t.top.map(id => esc(P(id).name)).join(' und ')} haben gleich viele Stimmen.` : plural(t.max, 'Stimme', 'Stimmen') + ' von ' + sum}</p></div>
+                <div class="tally">${t.rows.map(([id, c]) => { const p = P(id); return `<div class="trow ${t.top.includes(id) && c > 0 ? 'top' : ''}">${av(p)}<div><div class="nm">${esc(p.name)}</div><div class="tbar"><i data-w="${Math.round(c / sum * 100)}"></i></div></div><em>${c}</em></div>`; }).join('')}</div></div>
+                <div class="bottom">${tie ? `<div class="btn-col"><button class="btn primary" data-act="runoff">Stichwahl zwischen ${t.top.length === 2 ? 'beiden' : 'allen ' + t.top.length}</button>
+                    <div class="btn-row"><button class="btn ghost small" data-act="tie-random">Zufall entscheidet</button>${G.mode === 'classic' ? '<button class="btn ghost small" data-act="tie-skip">Niemand fliegt</button>' : ''}</div></div>`
+                    : `<button class="btn primary" data-act="elim" data-id="${t.top[0]}">${esc(P(t.top[0]).name)} fliegt raus – Rolle aufdecken</button>`}</div>`;
+            requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.tbar i').forEach(i => { i.style.width = i.dataset.w + '%'; })));
+        } else if (v.stage === 'open') {
+            el.innerHTML = `${head}<div class="elim"><h2>Auf drei zeigt ihr gleichzeitig auf euren Verdacht</h2><p class="sus">Wer die meisten Finger abbekommt, fliegt raus.</p><div class="count3" id="c3"></div></div>
+                <div class="bottom"><button class="btn primary" data-act="count3" id="c3btn">3 – 2 – 1 – zeigen!</button></div>`;
+        } else if (v.stage === 'open-pick') {
+            el.innerHTML = `${head}<div class="scroll"><div class="vhead"><h2>Wer hat die meisten Finger abbekommen?</h2><p>Tippt die Person an.</p></div>${grid(null, v.pick)}
+                <div class="btn-row" style="margin-top:12px"><button class="btn ghost small" data-act="open-again">Gleichstand – nochmal</button>${G.mode === 'classic' ? '<button class="btn ghost small" data-act="tie-skip">Niemand fliegt</button>' : ''}</div></div>
+                <div class="bottom"><button class="btn primary" data-act="elim" data-id="${v.pick || ''}" ${v.pick ? '' : 'disabled'}>${v.pick ? `${esc(P(v.pick).name)} fliegt raus` : 'Person antippen'}</button></div>`;
+        }
+    }
+    function countdown3() {
+        const box = $('c3'), btn = $('c3btn');
+        if (!box || btn.disabled) return;
+        btn.disabled = true;
+        let n = 3;
+        const step = () => {
+            if (!G || !G.vote || G.vote.stage !== 'open') return;
+            if (n === 0) { box.innerHTML = '<span>👉</span>'; buzz(80); SFX.vote(); later(() => { G.vote.stage = 'open-pick'; renderVote(); }, 700); return; }
+            box.innerHTML = `<span>${n}</span>`; SFX.tick(); buzz(20); n--; later(step, 750);
+        };
+        step();
+    }
+
+    // =======================================================
+    // Rauswurf, letzte Chance, Sieg
+    // =======================================================
+    function eliminate(id) {
+        clearTimers();
+        const p = P(id);
+        if (!p || !p.alive) return;
+        p.alive = false; G.voteNo++; G.elimOrder.push(id);
+        G.el = { id, stage: 'sus', revealed: false, picked: null };
+        show('elim'); renderElim();
+        SFX.drum(); buzz([20, 70, 20, 70, 20, 70, 40]);
+        later(() => { G.el.stage = 'role'; renderElim(); ('ms'.includes(p.role) || (p.role === 'e' && G.voteNo === 1) ? SFX.good : SFX.bad)(); }, reduced() ? 300 : 1500);
+    }
+    function classicWin() {
+        const al = alive(), gard = al.filter(p => 'ghe'.includes(p.role)).length, inf = al.filter(p => 'ms'.includes(p.role)).length;
+        if (inf === 0) return { team: 'g' };
+        if (inf >= gard) return { team: 'm', how: 'majority' };
+        return null;
+    }
+    function outcome(p) {
+        if (G.mode === 'classic') {
+            if (p.role === 's') return { guess: 'word' };
+            if (p.role === 'e' && G.voteNo === 1) return { win: { team: 'e' } };
+            const w = classicWin();
+            return w ? { win: w } : { next: true };
+        }
+        if (p.role === 'm') return { guess: G.mode === 'place' ? 'place' : 'word' };
+        return { win: { team: 'm', how: 'wrong' } };
+    }
+    function roleLine(p) {
+        if (G.mode === 'classic') {
+            if (p.role === 'm') return alive().some(x => 'ms'.includes(x.role)) ? 'Erwischt! Aber es buddelt noch jemand\u00A0…' : 'Erwischt! Der letzte Maulwurf ist raus.';
+            if (p.role === 's') return 'Ohne Wort durchgemogelt – bis jetzt. Letzte Chance: Sie darf das Gärtner-Wort raten.';
+            if (p.role === 'e') return G.voteNo === 1 ? 'Genau das wollte sie! Die Elster gewinnt allein.' : 'Zu spät für ihren Plan. Sie war ein Gärtner – daneben gegraben.';
+            if (p.role === 'h') return 'Der Igel mit der Spürnase. Ein Gärtner – daneben gegraben.';
+            return 'Ein Gärtner. Daneben gegraben!';
+        }
+        if (p.role === 'm') return `Erwischt! Letzte Chance: Er darf ${G.mode === 'place' ? 'den Ort' : 'das Wort'} raten.`;
+        return 'Ein Gärtner! Falscher Verdacht – der Maulwurf entkommt.';
+    }
+    function renderElim() {
+        const e = G.el, p = P(e.id), r = ROLE[p.role], o = outcome(p), el = $('elim');
+        const head = `<header class="gtop"><span class="gtitle">${e.self ? 'Der Maulwurf deckt auf' : 'Rauswurf'}</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>`;
+        if (e.stage === 'sus') {
+            el.innerHTML = `${head}<div class="elim">${av(p)}<h2>${esc(p.name)} fliegt raus</h2><p class="sus">und ist&nbsp;<i>.</i><i>.</i><i>.</i></p></div>`;
+            return;
+        }
+        if (e.stage === 'role') {
+            const left = alive().filter(x => 'ms'.includes(x.role)).length;
+            let btn;
+            if (o.guess === 'word') btn = `<button class="btn primary" data-act="guess-start">${ICON.bulb}Letzte Chance: Wort raten</button>`;
+            else if (o.guess === 'place') btn = `<button class="btn primary" data-act="guess-start">${ICON.pin}Letzte Chance: Ort raten</button>`;
+            else if (o.win) btn = `<button class="btn primary" data-act="finish">${ICON.flag}Zum Ergebnis</button>`;
+            else btn = `<button class="btn primary" data-act="next-round">${ICON.refresh}Nächste Hinweisrunde</button>`;
+            el.innerHTML = `${head}<div class="elim">${av(p)}<h2>${esc(p.name)} war …</h2>
+                <div class="rolecard" style="--rc:${r.color}">${ROLE_SVG[p.role]}<b>${r.name}</b><p>${roleLine(p)}</p></div>
+                ${G.mode === 'classic' && o.next ? `<p class="stats-line">Noch im Spiel: ${alive().length} · davon verdächtig: ${left}</p>` : ''}
+                <div class="btn-col">${btn}</div></div>`;
+            return;
+        }
+        if (e.stage === 'guess') {
+            const who = p.role === 's' ? 'Die Blindschleiche' : esc(p.name);
+            el.innerHTML = `${head}<div class="elim">${ROLE_SVG[p.role].replace('<svg', '<svg style="width:84px;height:84px"')}<h2>${who} rät laut</h2><p class="sus">Welches Wort hatten die Gärtner?</p>
+                ${e.revealed ? `<div class="bigword fitw" data-max="32">${esc(G.wordG)}</div><p class="sus" style="font-size:15px">War die Antwort richtig?</p>
+                    <div class="btn-col"><button class="btn good" data-act="guess-ok">${ICON.check}Richtig geraten</button><button class="btn danger" data-act="guess-no">${ICON.x}Daneben</button></div>`
+                : `<div class="btn-col"><button class="btn primary" data-act="guess-reveal">${ICON.eye}Wort aufdecken</button></div>`}</div>`;
+            fitWords(el);
+            return;
+        }
+        if (e.stage === 'place') {
+            const sorted = PLACE_LIST.slice().sort((a, b) => a.name.localeCompare(b.name, 'de'));
+            el.innerHTML = `${head}<div class="scroll"><div class="vhead"><h2>Wo seid ihr?</h2><p>${e.self ? 'Der Maulwurf tippt auf einen Ort. Nur ein Versuch!' : `${esc(p.name)} tippt auf einen Ort. Nur ein Versuch!`}</p></div>
+                <div class="pgrid">${sorted.map(pl => `<button class="pbtn ${e.picked ? (pl.name === G.place.name ? 'right' : pl.name === e.picked ? 'wrong' : '') : ''}" data-act="place-pick" data-name="${esc(pl.name)}" ${e.picked ? 'disabled' : ''}><span>${pl.icon}</span>${esc(pl.name)}</button>`).join('')}</div></div>
+                ${e.picked ? `<div class="bottom"><p class="berr" style="color:${e.picked === G.place.name ? 'var(--green)' : '#FFB09D'}">${e.picked === G.place.name ? 'Richtig! Das war der Ort.' : `Daneben – richtig war ${esc(G.place.name)}.`}</p><button class="btn primary" data-act="finish">${ICON.flag}Zum Ergebnis</button></div>` : ''}`;
+            if (e.picked) { const b = el.querySelector('.pbtn.right'); if (b) b.scrollIntoView({ block: 'center' }); }
+        }
+    }
+    function afterGuess(right) {
+        if (G.mode === 'classic') {
+            if (right) { G.pendingWin = { team: 's' }; finish(G.pendingWin); return; }
+            const w = classicWin();
+            if (w) { finish(w); return; }
+            toast('Daneben! Weiter geht’s.');
+            startRound();
+            return;
+        }
+        if (right) { finish({ team: 'm', how: 'guess' }); return; }
+        const left = alive().filter(x => x.role === 'm').length;
+        if (left > 0) { toast(`Daneben! Aber es ist noch ${left === 1 ? 'ein Maulwurf' : left + ' Maulwürfe'} im Spiel.`); startVote(); return; }
+        finish({ team: 'g' });
+    }
+    function finish(win) {
+        clearTimers();
+        G.win = win;
+        const team = win.team;
+        const isWinner = p => team === 'g' ? 'ghe'.includes(p.role) : team === 'm' ? (p.role === 'm' || (p.role === 's' && p.alive)) : p.role === team;
+        const pts = team === 'g' ? 2 : team === 'm' ? 3 : 4;
+        G.players.forEach(p => {
+            const sc = store.scores[p.id] = store.scores[p.id] || { name: p.name, av: p.av, pts: 0, games: 0, wins: 0, mole: 0, moleWins: 0, sniff: 0 };
+            sc.name = p.name; sc.av = p.av; sc.games++;
+            if ('ms'.includes(p.role)) sc.mole++;
+            p.win = isWinner(p); p.pts = p.win ? pts : 0;
+            if (p.win) { sc.wins++; sc.pts += pts; if ('ms'.includes(p.role)) sc.moleWins++; }
+            sc.sniff = (sc.sniff || 0) + (G.sniff[p.id] || 0);
+        });
+        store.history.unshift({ date: Date.now(), mode: G.mode, team, word: G.wordG || (G.place && G.place.name) || '' });
+        if (store.history.length > 40) store.history.length = 40;
+        save();
+        show('result'); renderResult();
+        (team === 'g' ? SFX.win : team === 'm' ? SFX.moleWin : SFX.win)();
+        buzz([60, 40, 60, 40, 120]);
+        if (!reduced()) setTimeout(() => confetti(team), 250);
+    }
+    function confetti(team) {
+        const colors = team === 'm' ? ['#FF7B5C', '#5C3F2A', '#FFB547', '#4D3E36'] : team === 'g' ? ['#7CC35B', '#9BD67A', '#FFB547', '#F6EEDF'] : ['#4FC3CF', '#A9B2FF', '#FFB547', '#F6EEDF'];
+        for (let i = 0; i < 34; i++) {
+            const c = document.createElement('i');
+            c.className = 'confetti';
+            const dur = 1.8 + Math.random() * 1.6;
+            c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${dur}s;animation-delay:${Math.random() * .5}s;--dx:${(Math.random() * 120 - 60).toFixed(0)}px;--rot:${(Math.random() * 720 - 360).toFixed(0)}deg`;
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), (dur + 1) * 1000);
+        }
+    }
+    function renderResult() {
+        const w = G.win, team = w.team, many = G.moles > 1, mode = G.mode;
+        let h, sub, art;
+        if (team === 'g') {
+            h = 'Garten gerettet!';
+            sub = w.how === 'selfwrong' ? 'Der Maulwurf hat sich verraten und den falschen Ort getippt.' : many ? 'Die Gärtner haben alle Maulwürfe ausgebuddelt.' : 'Die Gärtner haben den Maulwurf ausgebuddelt.';
+            art = ROLE_SVG.g;
+        } else if (team === 'm') {
+            h = 'Durchgegraben!';
+            sub = w.how === 'guess' ? (mode === 'place' ? 'Der Maulwurf hat den Ort erraten.' : 'Erwischt – aber der Maulwurf hat das Wort erraten.') : w.how === 'wrong' ? `Falscher Verdacht. ${many ? 'Die Maulwürfe bleiben' : 'Der Maulwurf bleibt'} unentdeckt.` : `${many ? 'Die Maulwürfe sind' : 'Der Maulwurf ist'} jetzt in der Überzahl.`;
+            art = moleSvg();
+        } else if (team === 's') { h = 'Die Blindschleiche gewinnt!'; sub = 'Ganz ohne Wort durchgemogelt und richtig geraten.'; art = ROLE_SVG.s; }
+        else { h = 'Die Elster gewinnt!'; sub = 'Sie wollte rausfliegen – und alle sind darauf reingefallen.'; art = ROLE_SVG.e; }
+        const wb = (label, text) => `<div class="wbox"><small>${label}</small><b class="fitw" data-max="18">${text}</b></div>`;
+        const words = mode === 'classic' ? wb('Gärtner-Wort', esc(G.wordG)) + wb('Maulwurf-Wort', esc(G.wordM))
+            : mode === 'place' ? wb('Der Ort', `${esc(G.place.icon)} ${esc(G.place.name)}`)
+            : wb('Das Wort', esc(G.wordG)) + wb('Kategorie', esc(catName(G.cat)));
+        const order = G.players.slice().sort((a, b) => (b.win - a.win) || ('ms'.includes(b.role) - 'ms'.includes(a.role)));
+        $('result').innerHTML = `
+            <header class="gtop"><span class="gtitle">Ergebnis · ${MODES[mode].name}</span><button class="ibtn" data-act="scores" aria-label="Rangliste">${ICON.trophy}</button></header>
+            <div class="scroll">
+                <div class="res-head">${art.replace('<svg', '<svg class="res-art"')}<h1>${h}</h1><p>${sub}</p></div>
+                <div class="words">${words}</div>
+                ${mode === 'draw' && G.draw ? `<img class="art-img" alt="Euer gemeinsames Bild" src="${artwork(false)}"><div class="center"><button class="linkbtn" data-act="save-art">${ICON.download}Kunstwerk speichern</button></div>` : ''}
+                <div class="rlist">${order.map(p => { const r = ROLE[p.role]; const detail = mode === 'classic' ? (p.word ? esc(p.word) : 'kein Wort') : mode === 'place' && p.role !== 'm' && S().placeRoles ? esc(p.prole) : ''; return `<div class="rrow ${p.alive ? '' : 'out'}">${av(p)}<div class="nm"><b>${esc(p.name)}</b><small><span style="color:${r.color};font-weight:800">${r.name}</span>${detail ? ' · ' + detail : ''}${p.alive ? '' : ' · raus'}</small></div><span class="plus">${p.pts ? '+' + p.pts : ''}</span></div>`; }).join('')}</div>
+            </div>
+            <div class="bottom"><div class="btn-col"><button class="btn primary" data-act="again">${ICON.refresh}Nochmal spielen</button><div class="btn-row"><button class="btn ghost small" data-act="scores">${ICON.trophy}Rangliste</button><button class="btn ghost small" data-act="to-menu">${ICON.home}Zum Menü</button></div></div></div>`;
+        fitWords($('result'));
+    }
+
+    // =======================================================
+    // Ortstermin
+    // =======================================================
+    function startAsk() {
+        clearTimers();
+        const al = alive();
+        G.asker = rnd(al).id;
+        G.tTotal = S().placeTime * 1000;
+        G.tEnd = performance.now() + G.tTotal;
+        show('ask'); renderAsk();
+        G.iv = setInterval(tickAsk, 250);
+        tickAsk();
+    }
+    function renderAsk() {
+        const p = P(G.asker);
+        $('ask').innerHTML = `
+            <header class="gtop"><span class="gtitle">Ortstermin · ${alive().length} im Spiel</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>
+            <div class="scroll">
+                <div class="bigtimer" id="bt"><svg viewBox="0 0 220 220"><circle class="bg" cx="110" cy="110" r="96"/><circle class="fg" id="bt-fg" cx="110" cy="110" r="96" stroke-dasharray="603.2" stroke-dashoffset="0"/></svg><b id="bt-t">${mmss(S().placeTime)}</b></div>
+                <div class="asker">${av(p)}<h2>${esc(p.name)} fragt zuerst</h2><p>Fragt reihum, wen ihr wollt. Direkt zurückfragen gilt nicht.</p></div>
+                <div class="btn-col">
+                    <button class="btn primary" data-act="ask-vote">${ICON.vote}Verdacht! Abstimmen</button>
+                    <button class="btn ghost" data-act="places">${ICON.pin}Alle möglichen Orte</button>
+                    <button class="btn danger" data-act="mole-reveal">${moleHead('ic')}Ich bin der Maulwurf – Ort raten</button>
+                </div>
+                <div class="center"><button class="linkbtn" data-act="check-word">${ICON.eye}Ort oder Rolle vergessen?</button></div>
+            </div>`;
+    }
+    function tickAsk() {
+        const left = Math.max(0, G.tEnd - performance.now()), s = Math.ceil(left / 1000);
+        const fg = $('bt-fg'), t = $('bt-t'), bt = $('bt');
+        if (!fg) return;
+        fg.style.strokeDashoffset = (603.2 * (1 - left / G.tTotal)).toFixed(1);
+        t.textContent = mmss(s);
+        bt.classList.toggle('hurry', s <= 30);
+        if (s <= 10 && s > 0 && G.lastTick !== s) { G.lastTick = s; SFX.tick(); }
+        if (left <= 0) { clearInterval(G.iv); G.iv = null; buzz([200, 80, 200]); SFX.bad(); toast('Die Zeit ist um – jetzt wird abgestimmt!'); startVote(); }
+    }
+
+    // =======================================================
+    // Strichweise
+    // =======================================================
+    function startDraw() {
+        clearTimers();
+        const ps = G.players.slice();
+        let start = Math.floor(Math.random() * ps.length);
+        for (let i = 0; i < ps.length && ps[start].role === 'm'; i++) start = (start + 1) % ps.length;
+        const order = ps.slice(start).concat(ps.slice(0, start));
+        G.draw = { order: order.map(p => p.id), colors: {}, lap: 1, laps: S().strokes, turn: 0, strokes: [], cur: null, hand: true, done: false };
+        order.forEach((p, i) => { G.draw.colors[p.id] = DRAW_COLORS[i % DRAW_COLORS.length]; });
+        show('draw'); renderDraw();
+    }
+    function renderDraw() {
+        const d = G.draw, p = d.done ? null : P(d.order[d.turn]), col = p ? d.colors[p.id] : '#000';
+        $('draw').innerHTML = `
+            <header class="gtop"><span class="gtitle">Strichweise · ${d.done ? 'Bild fertig' : `Runde ${d.lap} von ${d.laps}`}</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>
+            <div class="scroll">
+                <p class="catline">Kategorie für alle: <b>${esc(catName(G.cat))}</b></p>
+                ${d.done ? '<div class="vhead"><h2>Euer Kunstwerk</h2><p>Wer hat nur so getan, als wüsste er Bescheid?</p></div>' : `<div class="dhead"><span class="dot" style="background:${col}"></span><b>${esc(p.name)} zeichnet</b><small>Strich ${d.turn + 1 + (d.lap - 1) * d.order.length} von ${d.order.length * d.laps}</small></div>`}
+                <div class="cv-wrap" id="cvw"><canvas id="cv"></canvas>
+                    ${!d.done && !d.cur ? '<span class="cv-tip">Ein Strich, ohne abzusetzen</span>' : ''}
+                    ${!d.done && d.hand ? `<div class="cv-hand">${av(p)}<b>Gib das Handy an ${esc(p.name)}</b><p class="sus" style="margin:0;color:var(--soft)">Deine Farbe: <span style="display:inline-block;width:14px;height:14px;border-radius:7px;background:${col};vertical-align:-2px"></span></p><button class="btn primary" data-act="draw-me">Ich bin ${esc(p.name)} – zeichnen</button></div>` : ''}
+                </div>
+            </div>
+            <div class="bottom">${d.done ? `<button class="btn primary" data-act="to-vote">${ICON.vote}Wer ist der Maulwurf? Abstimmen</button>`
+                : `<div class="btn-row"><button class="btn ghost" style="flex:0 0 auto;width:auto" data-act="draw-undo" ${d.cur ? '' : 'disabled'}>${ICON.undo}Nochmal</button><button class="btn primary" data-act="draw-next" ${d.cur && d.cur.done ? '' : 'disabled'}>${ICON.check}Weitergeben</button></div>`}</div>`;
+        setupCanvas();
+    }
+    function setupCanvas() {
+        const cv = $('cv'), wrap = $('cvw');
+        if (!cv) return;
+        const size = wrap.clientWidth, dpr = Math.min(3, window.devicePixelRatio || 1);
+        cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        redraw(ctx, size);
+        const pos = e => { const r = cv.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)]; };
+        cv.onpointerdown = e => {
+            const d = G.draw;
+            if (d.done || d.hand || d.cur) return;
+            e.preventDefault();
+            const pid = d.order[d.turn];
+            d.cur = { pid, color: d.colors[pid], pts: [pos(e)], done: false };
+            d.strokes.push(d.cur);
+            try { cv.setPointerCapture(e.pointerId); } catch (_) { /* egal */ }
+            const tip = wrap.querySelector('.cv-tip'); if (tip) tip.remove();
+            redraw(ctx, size);
+        };
+        cv.onpointermove = e => {
+            const c = G.draw.cur;
+            if (!c || c.done) return;
+            const pt = pos(e), last = c.pts[c.pts.length - 1];
+            if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) < .004) return;
+            c.pts.push(pt);
+            ctx.strokeStyle = c.color; ctx.lineWidth = size * .014; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(last[0] * size, last[1] * size); ctx.lineTo(pt[0] * size, pt[1] * size); ctx.stroke();
+        };
+        const end = () => {
+            const c = G.draw && G.draw.cur;
+            if (!c || c.done) return;
+            c.done = true;
+            const b = document.querySelector('[data-act="draw-next"]'), u = document.querySelector('[data-act="draw-undo"]');
+            if (b) b.disabled = false; if (u) u.disabled = false;
+            SFX.tap();
+        };
+        cv.onpointerup = end; cv.onpointercancel = end;
+    }
+    function strokePath(ctx, s, size) {
+        ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineWidth = size * .014; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (s.pts.length === 1) { ctx.beginPath(); ctx.arc(s.pts[0][0] * size, s.pts[0][1] * size, size * .007, 0, Math.PI * 2); ctx.fill(); return; }
+        ctx.beginPath(); ctx.moveTo(s.pts[0][0] * size, s.pts[0][1] * size);
+        for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i][0] * size, s.pts[i][1] * size);
+        ctx.stroke();
+    }
+    function redraw(ctx, size) {
+        ctx.fillStyle = '#F6EEDF'; ctx.fillRect(0, 0, size, size);
+        G.draw.strokes.forEach(s => strokePath(ctx, s, size));
+    }
+    function artwork(withTitle) {
+        const W = 900, H = withTitle ? 1060 : 900, c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#F6EEDF'; ctx.fillRect(0, 0, W, H);
+        ctx.save(); ctx.translate(0, withTitle ? 90 : 0);
+        G.draw.strokes.forEach(s => strokePath(ctx, s, W));
+        ctx.restore();
+        if (withTitle) {
+            ctx.fillStyle = '#21170F'; ctx.font = '900 46px system-ui, Roboto, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`„${G.wordG}“`, W / 2, 62);
+            ctx.font = '700 26px system-ui, Roboto, sans-serif'; ctx.fillStyle = '#7A6450';
+            const d = new Date();
+            ctx.fillText(`Maulwurf · Strichweise · ${d.toLocaleDateString('de-DE')}`, W / 2, H - 28);
+        }
+        return c.toDataURL('image/png');
+    }
+
+    // =======================================================
+    // Dialoge: Regeln, Modi, Wort ansehen, Spielmenü
+    // =======================================================
+    function modeBlock(id) {
+        const m = MODES[id], r = MODE_RULES[id];
+        return `<div class="mblock" style="--mc:${m.color}"><div class="mh">${MODE_SVG[id]}<b>${m.name}</b></div><p>${r.goal}</p>
+            <div class="rules"><ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>
+            <h3 style="margin:10px 0 6px">Gewinnen</h3><div class="rules"><ul>${r.win.map(s => `<li>${s}</li>`).join('')}</ul></div>
+            <div class="tipbox">${ICON.bulb}<span>${r.tip}</span></div></div>`;
+    }
+    function openRules(tab = 'basics') {
+        const tabs = [['basics', 'Regeln'], ['modes', 'Modi'], ['roles', 'Rollen'], ['events', 'Wühlkarten']];
+        const ov = openSheet({ title: 'So geht Maulwurf', cls: 'tall', tabs: `<div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>`, body: '<div id="rules-body"></div>' });
+        const body = ov.querySelector('#rules-body');
+        const draw = t => {
+            ov.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+            if (t === 'basics') body.innerHTML = `<p class="sheet-text">Maulwurf ist ein Bluff-Spiel für 3 bis 20 Leute mit einem einzigen Handy. Die meisten sind <b style="color:var(--green)">Gärtner</b> und haben dasselbe Wort. Der <b style="color:var(--mole)">Maulwurf</b> hat ein anderes oder gar keins.</p>
+                <h3>Ablauf</h3><div class="rules"><ol>
+                    <li><b>Karte ziehen:</b> Das Handy geht reihum. Jeder hält seine Karte gedrückt und merkt sich, was darauf steht.</li>
+                    <li><b>Hinweise geben:</b> Reihum sagt jeder etwas zu seinem Wort. Nicht zu deutlich, sonst errät der Maulwurf das Wort. Nicht zu vage, sonst wirkst du verdächtig.</li>
+                    <li><b>Diskutieren:</b> Wessen Hinweis passt nicht? Wer hat herumgedruckst?</li>
+                    <li><b>Abstimmen:</b> Geheim mit dem Handy oder offen per Fingerzeig. Wer die meisten Stimmen hat, fliegt raus, und die App zeigt die Rolle.</li>
+                </ol></div>
+                <h3>Punkte für die Rangliste</h3><div class="rules"><ul><li>Gärtner-Sieg: <b>+2</b> für jeden Gärtner</li><li>Maulwurf-Sieg: <b>+3</b> für jeden Maulwurf</li><li>Solo-Sieg von Blindschleiche oder Elster: <b>+4</b></li></ul></div>
+                <div class="tipbox">${ICON.bulb}<span>Ihr habt euer Wort vergessen? Über „Wort vergessen?“ oder das Menü oben rechts kann jeder seine Karte nochmal ansehen.</span></div>`;
+            if (t === 'modes') body.innerHTML = Object.keys(MODES).map(modeBlock).join('');
+            if (t === 'roles') body.innerHTML = Object.entries(ROLE).map(([k, r]) => `<div class="roleinfo" style="--rc:${r.color}">${ROLE_SVG[k]}<div><b>${r.name}</b><p>${r.info}</p></div></div>`).join('');
+            if (t === 'events') body.innerHTML = `<p class="sheet-text">In Klassisch und Blind zieht jede Hinweisrunde eine Wühlkarte mit einer Spezialregel. Einmal pro Runde dürft ihr neu ziehen.</p><div class="evgrid">${EVENTS.map(e => `<div class="evi"><b><span>${e.icon}</span>${esc(e.t.replace('{L}', '…'))}</b><p>${esc(e.d.replace('{L}', '…'))}</p></div>`).join('')}</div>`;
+            body.parentElement.scrollTop = 0;
+        };
+        ov.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) draw(b.dataset.tab); });
+        draw(tab);
+    }
+    function openModeInfo(id) {
+        const ov = openSheet({ title: `Regeln: ${MODES[id].name}`, body: modeBlock(id) + (G ? '' : `<div class="btn-col" style="margin-top:12px"><button class="btn primary" data-play="${id}">${ICON.play}${MODES[id].name} spielen</button></div>`) });
+        ov.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) { closeLayer(ov.rec); openSetup(b.dataset.play); } });
+    }
+    function openCheckWord() {
+        const ov = openSheet({ title: 'Karte nochmal ansehen', body: '<div id="cw"></div>' });
+        const box = ov.querySelector('#cw');
+        const list = () => {
+            box.innerHTML = `<p class="sheet-text">Wer will nochmal schauen? Die anderen gucken weg.</p><div class="vgrid">${G.players.filter(p => p.alive).map(p => `<button class="vcand" data-cw="${p.id}">${av(p)}<b>${esc(p.name)}</b></button>`).join('')}</div>`;
+        };
+        list();
+        box.addEventListener('click', e => {
+            const b = e.target.closest('[data-cw]');
+            if (b) {
+                const p = P(b.dataset.cw);
+                box.innerHTML = `<div class="pass" style="padding:0"><div class="who">${av(p)}<b>${esc(p.name)}</b></div>${digCard(p, false)}<p class="note">Gedrückt halten, ansehen, loslassen.</p></div><div class="btn-col"><button class="btn ghost" data-cw-back>${ICON.back}Andere Person</button><button class="btn primary" data-close>Fertig</button></div>`;
+                fitWords(box);
+                return;
+            }
+            if (e.target.closest('[data-cw-back]')) list();
+        });
+    }
+    function openGameMenu() {
+        if (overlays.some(o => o.kind === 'sheet')) return;
+        const ov = openSheet({ title: 'Spielmenü', body: `
+            <button class="list-btn" data-gm="resume">${ICON.play}Weiterspielen</button>
+            <button class="list-btn" data-gm="rules">${ICON.book}Regeln: ${MODES[G.mode].name}</button>
+            ${G.revealIdx >= G.players.length ? `<button class="list-btn" data-gm="check">${ICON.eye}Karte nochmal ansehen</button>` : ''}
+            <button class="list-btn" data-gm="scores">${ICON.trophy}Rangliste</button>
+            <button class="list-btn danger" data-gm="quit">${ICON.x}Spiel abbrechen</button>` });
+        ov.addEventListener('click', e => {
+            const b = e.target.closest('[data-gm]');
+            if (!b) return;
+            const a = b.dataset.gm;
+            closeLayer(ov.rec);
+            if (a === 'rules') openModeInfo(G.mode);
+            else if (a === 'check') openCheckWord();
+            else if (a === 'scores') openScores();
+            else if (a === 'quit') confirmDialog({ title: 'Spiel abbrechen?', text: 'Diese Runde wird nicht gewertet.', ok: 'Abbrechen', onOk: () => leaveGame(false) });
+        });
+    }
+    function leaveGame(fromLayer = false) {
+        if (G) { clearTimers(); if (!fromLayer && G.layer) dropLayer(G.layer); }
+        releaseWake();
+        closeAllSheets();
+        G = null;
+        show('home'); renderHome();
+    }
+    function openPlaces() {
+        const sorted = PLACE_LIST.slice().sort((a, b) => a.name.localeCompare(b.name, 'de'));
+        openSheet({ title: `Alle ${sorted.length} Orte`, body: `<p class="sheet-text">Einer davon ist es. Der Maulwurf darf hier in Ruhe nachdenken.</p><div class="pgrid">${sorted.map(pl => `<div class="pbtn"><span>${pl.icon}</span>${esc(pl.name)}</div>`).join('')}</div>` });
+    }
+
+    // =======================================================
+    // Rangliste & Einstellungen
+    // =======================================================
+    function openScores() {
+        const rows = Object.entries(store.scores).map(([id, s]) => Object.assign({ id }, s)).filter(s => s.games > 0).sort((a, b) => b.pts - a.pts || b.wins - a.wins);
+        const best = (key, label, icon, text) => { const top = rows.slice().sort((a, b) => (b[key] || 0) - (a[key] || 0))[0]; return top && top[key] > 0 ? `<div class="titlecard"><span>${icon}</span><div><b>${label}: ${esc(top.name)}</b><small>${text(top[key])}</small></div></div>` : ''; };
+        const titles = best('moleWins', 'Meisterspion', '🕶️', n => `${plural(n, 'Sieg', 'Siege')} als Maulwurf oder Blindschleiche`) + best('sniff', 'Spürnase', '🔍', n => `${plural(n, 'geheime Stimme', 'geheime Stimmen')} auf echte Maulwürfe`);
+        const ov = openSheet({ title: 'Rangliste', body: rows.length ? `${titles ? `<div class="titles">${titles}</div>` : ''}
+            ${rows.map((s, i) => { const p = { emoji: AVATARS[(s.av || 0) % AVATARS.length], color: PCOLORS[(s.av || 0) % PCOLORS.length] }; return `<div class="score-row"><span class="rk">${i + 1}</span>${av(p)}<div class="nm"><b>${esc(s.name)}</b><small>${plural(s.wins, 'Sieg', 'Siege')} · ${plural(s.games, 'Spiel', 'Spiele')} · ${s.mole}× Maulwurf</small></div><span class="pt">${s.pts}</span></div>`; }).join('')}
+            <div class="btn-col" style="margin-top:14px"><button class="btn danger small" data-reset>${ICON.trash}Rangliste zurücksetzen</button></div>`
+            : '<p class="sheet-text">Noch keine Punkte. Nach dem ersten Spiel steht hier, wer am besten buddelt und blufft.</p>' });
+        const r = ov.querySelector('[data-reset]');
+        if (r) r.addEventListener('click', () => confirmDialog({ title: 'Rangliste zurücksetzen?', text: 'Alle Punkte und Titel werden gelöscht. Die Mitspieler bleiben.', ok: 'Zurücksetzen', onOk: () => { store.scores = {}; save(); closeAllSheets(); toast('Rangliste ist leer.'); } }));
+    }
+    function openSettings() {
+        const ov = openSheet({ title: 'Einstellungen', body: `${sw('sound', 'Töne')}${sw('vibrate', 'Vibration')}
+            <h3>Daten</h3>
+            <button class="list-btn" data-st="players">${ICON.users}Mitspielerliste leeren</button>
+            <button class="list-btn danger" data-st="reset">${ICON.trash}Alle Daten löschen</button>
+            <p class="tiny" style="text-align:left">Maulwurf ${VERSION}. Alles bleibt lokal in diesem Browser, die App lädt nichts aus dem Internet.</p>` });
+        ov.addEventListener('change', e => { const k = e.target.dataset.set; if (!k) return; S()[k] = e.target.checked; save(); if (k === 'sound' && e.target.checked) SFX.good(); if (k === 'vibrate' && e.target.checked) buzz(40); });
+        ov.addEventListener('click', e => {
+            const b = e.target.closest('[data-st]');
+            if (!b) return;
+            if (b.dataset.st === 'players') confirmDialog({ title: 'Mitspieler leeren?', text: 'Die gespeicherten Namen werden entfernt. Die Rangliste bleibt.', ok: 'Leeren', onOk: () => { store.players = []; save(); toast('Mitspielerliste ist leer.'); } });
+            else confirmDialog({ title: 'Alle Daten löschen?', text: 'Mitspieler, eigene Begriffe, Rangliste und Einstellungen werden gelöscht.', ok: 'Alles löschen', onOk: () => { try { localStorage.removeItem(STORE_KEY); } catch (er) { delete mem[STORE_KEY]; } store = fresh(); closeAllSheets(); renderHome(); toast('Alles gelöscht.'); } });
+        });
+    }
+
+    // =======================================================
+    // Eigene Wortpaare
+    // =======================================================
+    const cleanW = s => String(s == null ? '' : s).normalize('NFC').replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '').replace(/^\s*(?:[-•*·–]|\d+[.)])\s+/, '').replace(/^["„“']+|["“”']+$/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    function parseWords(text) {
+        const out = [];
+        let cat = null;
+        String(text || '').split(/\r?\n/).forEach(raw => {
+            const line = raw.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+            if (!line) return;
+            const h = line.match(/^#+\s*(.+)$/) || line.match(/^\[(.+)\]$/);
+            if (h) { cat = cleanW(h[1]); return; }
+            const parts = line.split(/\s*(?:\/|;|\||\t|\s[–-]\s)\s*/).map(cleanW).filter(Boolean);
+            if (parts.length >= 2) { out.push({ a: parts[0], b: parts[1], c: cat }); return; }
+            line.split(',').map(cleanW).filter(Boolean).forEach(w => out.push({ a: w, b: '', c: cat }));
+        });
+        return out;
+    }
+    function findCat(name) {
+        const n = norm(name), { list } = catalog();
+        return list.find(c => norm(c.name) === n) || list.find(c => c.id === n) || list.find(c => norm(c.name).split(/\s*&\s*/).includes(n)) || null;
+    }
+    function existingKeys() { const set = new Set(); catalog().list.forEach(c => c.pairs.forEach(p => set.add(p.b ? pairKey(p) : norm(p.a)))); return set; }
+    function prepWords(items, defCat) {
+        const known = existingKeys(), seen = new Set(), add = [], dups = [], newCats = new Map();
+        items.forEach(it => {
+            const key = it.b ? pairKey(it) : norm(it.a);
+            if (seen.has(key)) return;
+            seen.add(key);
+            const label = it.b ? `${it.a} / ${it.b}` : it.a;
+            if (known.has(key)) { dups.push(label); return; }
+            let c = defCat, nc = null;
+            if (it.c) { const ex = findCat(it.c); if (ex) c = ex.id; else { nc = it.c; c = null; } }
+            if (nc && !newCats.has(norm(nc))) newCats.set(norm(nc), nc);
+            add.push({ a: it.a, b: it.b, c, nc, label });
+        });
+        return { add, dups, newCats: [...newCats.values()] };
+    }
+    function ownCat() {
+        let c = store.customCats.find(x => x.name === 'Eigene Begriffe');
+        if (!c) { c = { id: 'u_' + uid(), name: 'Eigene Begriffe', icon: '⭐' }; store.customCats.push(c); }
+        return c.id;
+    }
+    function commitWords(prep) {
+        const ids = {};
+        prep.newCats.forEach(nm => { const id = 'u_' + uid(); store.customCats.push({ id, name: nm, icon: '⭐' }); ids[norm(nm)] = id; });
+        const touched = new Set();
+        prep.add.forEach(a => { const c = a.c || (a.nc ? ids[norm(a.nc)] : ownCat()); store.custom.push({ a: a.a, b: a.b, c }); touched.add(c); });
+        touched.forEach(id => { if (!S().cats.includes(id)) S().cats.push(id); });
+        save();
+    }
+    function openWords(tab = 'add') {
+        const tabs = [['add', 'Hinzufügen'], ['own', 'Eigene'], ['builtin', 'Eingebaut']];
+        const ov = openSheet({ title: 'Wortpaare & Begriffe', cls: 'tall', tabs: `<div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>`, body: '<div id="wb"></div>', onClose: () => { if ($('setup').classList.contains('on')) renderSetup(); else if ($('home').classList.contains('on')) renderHome(); } });
+        const body = ov.querySelector('#wb');
+        let cur = tab, prep = null;
+        const draw = () => {
+            ov.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === cur)));
+            const { list } = catalog();
+            if (cur === 'add') {
+                body.innerHTML = `<div class="qa"><textarea id="wt" placeholder="Ein Paar pro Zeile:&#10;Glühwein / Punsch&#10;Oma Gerda / Tante Inge&#10;&#10;Einzelwörter für Blind und Strichweise mit Komma:&#10;Kaffeeautomat, Dienstwagen&#10;&#10;# Firma  (legt die Kategorie fest)" spellcheck="false"></textarea></div>
+                    <label class="field"><span>Kategorie, wenn im Text keine steht</span><select class="select" id="wc"><option value="">⭐ Eigene Begriffe</option>${list.map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('')}</select></label>
+                    <div class="preview" id="wp">Noch nichts eingegeben.</div>
+                    <div class="btn-col" style="margin-top:10px"><button class="btn primary" id="wgo" disabled>${ICON.plus}Hinzufügen</button></div>
+                    <p class="tiny" style="text-align:left">Trenner für Paare: „/“, „;“ oder „ - “. Neue Kategorien legst du mit „# Name“ an. Gute Paare sind ähnlich, aber nicht gleich – so wie Glühwein und Punsch.</p>`;
+                const ta = body.querySelector('#wt'), sel = body.querySelector('#wc'), pv = body.querySelector('#wp'), go = body.querySelector('#wgo');
+                const refresh = () => {
+                    const items = parseWords(ta.value);
+                    prep = prepWords(items, sel.value || null);
+                    const pairs = prep.add.filter(a => a.b).length, singles = prep.add.length - pairs;
+                    go.disabled = !prep.add.length;
+                    if (!ta.value.trim()) { pv.textContent = 'Noch nichts eingegeben.'; return; }
+                    pv.innerHTML = `<b>${plural(pairs, 'neues Paar', 'neue Paare')}</b>${singles ? `, ${plural(singles, 'Einzelwort', 'Einzelwörter')}` : ''}${prep.dups.length ? `, ${prep.dups.length} schon vorhanden` : ''}${prep.newCats.length ? `, neue Kategorie: ${prep.newCats.map(esc).join(', ')}` : ''}<div class="pv">${prep.add.slice(0, 12).map(a => `<span>${esc(a.label)}</span>`).join('')}${prep.dups.slice(0, 6).map(t => `<span class="dup">${esc(t)}</span>`).join('')}</div>`;
+                };
+                ta.addEventListener('input', refresh); sel.addEventListener('change', refresh);
+                go.addEventListener('click', () => {
+                    if (!prep || !prep.add.length) return;
+                    const n = prep.add.length;
+                    commitWords(prep);
+                    ta.value = ''; refresh();
+                    toast(`${plural(n, 'Eintrag', 'Einträge')} hinzugefügt.`);
+                });
+                setTimeout(() => { try { ta.focus(); } catch (e) { /* egal */ } }, 280);
+            } else if (cur === 'own') {
+                const by = catalog().by;
+                body.innerHTML = (store.custom.length ? `<div class="wlist">${store.custom.map((u, i) => `<div class="li"><div><b>${esc(u.a)}${u.b ? ' / ' + esc(u.b) : ''}</b><small>${esc((by[u.c] || {}).name || 'Eigene Begriffe')}${u.b ? '' : ' · Einzelwort'}</small></div><button class="icon-btn danger" data-del="${i}" aria-label="Löschen">${ICON.trash}</button></div>`).join('')}</div>`
+                    : '<p class="sheet-text">Noch keine eigenen Begriffe. Insider aus eurer Runde machen das Spiel am lustigsten.</p><div class="btn-col"><button class="btn primary" data-tab="add">' + ICON.plus + 'Begriffe hinzufügen</button></div>')
+                    + `<h3>Sichern & Teilen</h3>
+                    <button class="acard" data-bk="export">${ICON.download}<span><b>Als Datei sichern</b><small>${plural(store.custom.length, 'Eintrag', 'Einträge')}, etwa zum Weitergeben.</small></span></button>
+                    <button class="acard" data-bk="copy">${ICON.list}<span><b>Als Text kopieren</b><small>Zum Einfügen per Messenger. Beim anderen unter „Hinzufügen“ einfügen.</small></span></button>
+                    <button class="acard" data-bk="import">${ICON.upload}<span><b>Datei laden</b><small>Maulwurf-Sicherung oder eine Textdatei mit Paaren.</small></span></button>`;
+            } else if (cur === 'builtin') {
+                body.innerHTML = `<p class="sheet-text">${totalPairs()} Paare in ${list.length} Kategorien. Gold umrandet: deine eigenen.</p>${list.map(c => `<details class="catacc"><summary><span style="font-size:20px">${esc(c.icon)}</span>${esc(c.name)}<em>${c.pairs.length}</em></summary><div class="pairs">${c.pairs.map(p => `<span class="${p.own ? 'own' : ''}">${esc(p.a)}${p.b ? ' / ' + esc(p.b) : ''}</span>`).join('')}</div></details>`).join('')}`;
+            }
+        };
+        ov.addEventListener('click', e => {
+            const t = e.target.closest('[data-tab]');
+            if (t) { cur = t.dataset.tab; draw(); return; }
+            const d = e.target.closest('[data-del]');
+            if (d) { const i = +d.dataset.del, gone = store.custom.splice(i, 1)[0]; save(); draw(); toast(`„${esc(gone.a)}“ gelöscht.`, { action: 'Rückgängig', onAction: () => { store.custom.splice(i, 0, gone); save(); draw(); } }); return; }
+            const b = e.target.closest('[data-bk]');
+            if (!b) return;
+            if (b.dataset.bk === 'export') {
+                if (!store.custom.length) { toast('Noch keine eigenen Begriffe.'); return; }
+                const by = catalog().by, data = { app: 'maulwurf', v: 1, words: store.custom.map(u => ({ a: u.a, b: u.b, c: (by[u.c] || {}).name || 'Eigene Begriffe' })) };
+                const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+                a.href = url; a.download = 'Maulwurf-Begriffe.json'; document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+            } else if (b.dataset.bk === 'copy') {
+                if (!store.custom.length) { toast('Noch keine eigenen Begriffe.'); return; }
+                const by = catalog().by, groups = {};
+                store.custom.forEach(u => { const n = (by[u.c] || {}).name || 'Eigene Begriffe'; (groups[n] = groups[n] || []).push(u.b ? `${u.a} / ${u.b}` : u.a); });
+                const text = Object.entries(groups).map(([n, l]) => `# ${n}\n${l.join('\n')}`).join('\n\n');
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('Als Text kopiert.'), () => toast('Kopieren hat nicht geklappt.'));
+                else toast('Kopieren wird hier nicht unterstützt.');
+            } else {
+                const fi = $('file-in');
+                fi.value = '';
+                fi.onchange = () => {
+                    const f = fi.files && fi.files[0];
+                    if (!f) return;
+                    const r = new FileReader();
+                    r.onload = () => {
+                        let items = null;
+                        try { const j = JSON.parse(String(r.result)); if (j && j.app === 'maulwurf' && Array.isArray(j.words)) items = j.words.map(w => ({ a: cleanW(w.a), b: cleanW(w.b), c: w.c })); } catch (er) { items = null; }
+                        if (!items) items = parseWords(String(r.result));
+                        const pr = prepWords(items, null);
+                        commitWords(pr);
+                        toast(`${plural(pr.add.length, 'Eintrag', 'Einträge')} geladen${pr.dups.length ? `, ${pr.dups.length} gab es schon` : ''}.`);
+                        cur = 'own'; draw();
+                    };
+                    r.readAsText(f, 'utf-8');
+                };
+                fi.click();
+            }
+        });
+        draw();
+    }
+
+    // =======================================================
+    // Ereignisse
+    // =======================================================
+    document.addEventListener('submit', e => {
+        const f = e.target.closest('[data-form="add-player"]');
+        if (!f) return;
+        e.preventDefault();
+        const inp = $('p-name');
+        if (addPlayers(inp.value)) { renderSetup(); const ni = $('p-name'); if (ni) ni.focus(); SFX.tap(); }
+        else inp.select();
+    });
+    document.addEventListener('change', e => {
+        const k = e.target.dataset && e.target.dataset.set;
+        if (!k || !$('setup').classList.contains('on') || !e.target.closest('#setup')) return;
+        S()[k] = e.target.checked; save(); renderSetup();
+    });
+    document.addEventListener('click', e => {
+        const t = e.target;
+        const segB = t.closest('[data-seg]');
+        if (segB && segB.closest('#setup')) { const k = segB.dataset.seg, v = segB.dataset.val; S()[k] = isNaN(+v) ? v : +v; save(); renderSetup(); return; }
+        const catB = t.closest('[data-cat]');
+        if (catB && catB.closest('#setup')) { const id = catB.dataset.cat, c = S().cats, i = c.indexOf(id); if (i >= 0) c.splice(i, 1); else c.push(id); save(); renderSetup(); return; }
+        const a = t.closest('[data-act]');
+        if (!a) return;
+        const act = a.dataset.act;
+        switch (act) {
+            case 'rules': openRules(); break;
+            case 'mode-info': openModeInfo(a.dataset.mode); break;
+            case 'pick-mode': openSetup(a.dataset.mode); break;
+            case 'words': openWords(); break;
+            case 'scores': openScores(); break;
+            case 'settings': openSettings(); break;
+            case 'places': openPlaces(); break;
+            case 'setup-back': if (setupLayer) closeLayer(setupLayer); else { show('home'); renderHome(); } break;
+            case 'rm-player': { const i = store.players.findIndex(p => p.id === a.dataset.id); if (i >= 0) { const gone = store.players.splice(i, 1)[0]; save(); renderSetup(); toast(`${esc(gone.name)} entfernt.`, { action: 'Rückgängig', onAction: () => { store.players.splice(i, 0, gone); save(); renderSetup(); } }); } break; }
+            case 'moles': S().moles = clamp(S().moles + (+a.dataset.d), 1, maxMoles(S().mode, Math.max(store.players.length, 3))); save(); renderSetup(); break;
+            case 'cats-all': S().cats = catalog().list.map(c => c.id); save(); renderSetup(); break;
+            case 'cats-none': S().cats = []; save(); renderSetup(); break;
+            case 'start': startGame(); break;
+            case 'gmenu': openGameMenu(); break;
+            case 'pass-next': { const p = G.players[G.revealIdx]; if (!p || !p.seen) return; G.revealIdx++; SFX.tap(); if (G.revealIdx >= G.players.length) beginPlay(); else renderPass(); break; }
+            case 'clue-next': G.turn++; SFX.tap(); renderClues(); startTurnTimer(); break;
+            case 'all-done': G.allDone = true; renderClues(); break;
+            case 'more-clues': G.laps++; G.allDone = false; if (G.event && G.event.all) G.event = null; renderClues(); startTurnTimer(); break;
+            case 'reroll': G.event = drawEvent(); G.rerolled = true; applyOrder(); G.turn = 0; renderClues(); startTurnTimer(); SFX.dig(); break;
+            case 'check-word': openCheckWord(); break;
+            case 'to-vote': startVote(); break;
+            case 'vote-me': G.vote.stage = 'pick'; G.vote.pick = null; renderVote(); break;
+            case 'vpick': G.vote.pick = a.dataset.id; SFX.tap(); renderVote(); break;
+            case 'vote-cast': {
+                const v = G.vote, voter = v.voters[v.idx];
+                if (!v.pick) return;
+                v.votes[voter] = v.pick;
+                if ('ms'.includes(P(v.pick).role)) G.sniff[voter] = (G.sniff[voter] || 0) + 1;
+                v.idx++; v.pick = null; SFX.vote(); buzz(25);
+                v.stage = v.idx >= v.voters.length ? 'count' : 'hand';
+                renderVote();
+                break;
+            }
+            case 'vote-count': G.vote.stage = 'tally'; renderVote(); SFX.drum(); break;
+            case 'runoff': startVote(tally().top); break;
+            case 'tie-random': eliminate(rnd(tally().top)); break;
+            case 'tie-skip': toast('Niemand fliegt raus. Nächste Runde!'); startRound(); break;
+            case 'count3': countdown3(); break;
+            case 'open-again': G.vote.stage = 'open'; G.vote.pick = null; renderVote(); break;
+            case 'elim': if (a.dataset.id) eliminate(a.dataset.id); break;
+            case 'guess-start': G.el.stage = P(G.el.id).role === 'm' && G.mode === 'place' ? 'place' : 'guess'; renderElim(); break;
+            case 'guess-reveal': G.el.revealed = true; renderElim(); SFX.dig(); break;
+            case 'guess-ok': afterGuess(true); break;
+            case 'guess-no': afterGuess(false); break;
+            case 'place-pick': {
+                if (G.el.picked) return;
+                G.el.picked = a.dataset.name;
+                const right = G.el.picked === G.place.name;
+                G.pendingWin = right ? { team: 'm', how: 'guess' } : { team: 'g', how: G.el.self ? 'selfwrong' : 'caught' };
+                (right ? SFX.moleWin : SFX.good)();
+                renderElim();
+                break;
+            }
+            case 'finish': {
+                const p = P(G.el.id);
+                if (G.el.stage === 'place') finish(G.pendingWin);
+                else { const o = outcome(p); finish(o.win || G.pendingWin); }
+                break;
+            }
+            case 'next-round': startRound(); break;
+            case 'ask-vote': clearTimers(); startVote(); break;
+            case 'mole-reveal': confirmDialog({ title: 'Nur für den Maulwurf', text: 'Willst du dich aufdecken und den Ort raten? Du hast genau einen Versuch. Liegst du falsch, gewinnen die Gärtner.', ok: 'Ja, ich decke mich auf', okCls: 'primary', onOk: () => { clearTimers(); const m = G.players.find(p => p.role === 'm'); G.el = { id: m.id, stage: 'place', self: true, picked: null }; show('elim'); renderElim(); } }); break;
+            case 'draw-me': G.draw.hand = false; renderDraw(); break;
+            case 'draw-undo': { const d = G.draw; if (d.cur) { d.strokes.pop(); d.cur = null; renderDraw(); } break; }
+            case 'draw-next': {
+                const d = G.draw;
+                if (!d.cur || !d.cur.done) return;
+                d.cur = null; d.turn++;
+                if (d.turn >= d.order.length) { d.turn = 0; d.lap++; }
+                if (d.lap > d.laps) { d.done = true; SFX.good(); } else { d.hand = true; SFX.tap(); }
+                renderDraw();
+                break;
+            }
+            case 'save-art': { const url = artwork(true), l = document.createElement('a'); l.href = url; l.download = 'Maulwurf-Kunstwerk.png'; document.body.appendChild(l); l.click(); l.remove(); break; }
+            case 'again': startGame(); break;
+            case 'to-menu': leaveGame(false); break;
+        }
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && overlays.length && overlays[overlays.length - 1].kind === 'sheet') closeLayer(overlays[overlays.length - 1]);
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) releaseHold(); else if (G) lockWake(); });
+    window.addEventListener('resize', () => { if (G && G.draw && $('draw').classList.contains('on')) setupCanvas(); fitWords(); });
+
+    // =======================================================
+    // Start
+    // =======================================================
+    function init() {
+        document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', ICON[el.dataset.icon] || ''));
+        $('logo').innerHTML = moleSvg();
+        const had = load();
+        const known = new Set(BUILTIN.map(c => c.id).concat(store.customCats.map(c => c.id)));
+        S().cats = S().cats.filter(id => known.has(id));
+        renderHome();
+        if (!had) save();
+    }
+    init();
+    </script>
+</body>
+</html>
