@@ -20,11 +20,11 @@ button{justify-content:center;width:44px;padding:0}
 svg{display:block}
 nav svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 a:focus-visible,button:focus-visible{outline:3px solid #ffbd52;outline-offset:4px}
-header{position:relative;justify-content:space-between;padding:clamp(12px,4vh,46px) 2% clamp(18px,4vh,46px)}
-small,.line,.num{font:bold 12px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
-small{color:#c1fa63}
-h1{font-size:clamp(46px,12vw,92px);font-weight:1000;font-style:italic;line-height:1;letter-spacing:-.07em;margin:4px 0 0;text-shadow:0 .065em #794cea}
-header svg{width:36%;max-width:202px;filter:drop-shadow(0 6px 0 #09091f)}
+header{position:relative;isolation:isolate;overflow:hidden;margin:6px 0 20px;aspect-ratio:320/118;background:linear-gradient(#30165f,#8956da 59%,#ffb890);border:3px solid #100922;box-shadow:0 4px #0e0720,0 0 0 2px #694497;border-radius:12px;container-type:inline-size}
+header div{position:absolute;left:4%;top:12%;z-index:1}
+small{font-size:3.3cqw;color:#fff4ab;text-shadow:1px 2px #351244}
+h1{font-size:11.2cqw;line-height:1;text-transform:uppercase;letter-spacing:-.06em;font-weight:1000;margin:3px 0;color:#ffdc55;-webkit-text-stroke:.35cqw #30133d;text-shadow:0 .7cqw #ea6531,0 1.3cqw #311333}
+header svg{position:absolute;inset:0;width:100%;height:100%}
 .line{color:#c6bddf;gap:14px;font-size:11px;margin:0 2px 14px}
 .line:after{content:'';height:1px;flex:1;background:#ffffff25}
 #grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,2.4vw,18px)}
@@ -43,6 +43,16 @@ a.tile:active{transform:translateY(3px)}
 .play nav{width:100%;max-width:none;padding:0 12px;height:53px;flex:none}
 iframe{width:100%;flex:1;min-height:0;border:0;background:white}
 @media(max-height:500px) and (orientation:landscape){header{padding:6px 0 14px}header svg{width:100px}h1{font-size:40px}.tile{height:90px;gap:2px}.tile svg{margin:0}}
+body{background:#10051f}
+#shell:not(.play){background:radial-gradient(ellipse at 60% 10%,#361057,transparent 65%),radial-gradient(#673995 1px,transparent 1px) 0 0/32px 32px,#130624}
+main,nav{max-width:660px}
+.tile{border:3px solid #0e061c;background:linear-gradient(145deg,#432569,#301648);border-radius:11px;box-shadow:inset 0 3px #643c8c,inset 0 -5px #27103b,0 3px #080415;gap:6px;color:#d5bfe8}
+.num{top:7%;color:#b69bce}
+a.tile{background:#ffbc44;border-color:#1d0c29;box-shadow:inset 0 4px #ffea81,inset 0 -6px #ce5723,0 3px #090315;color:#321134}
+a.tile:nth-child(2){background:#67e7ce;box-shadow:inset 0 4px #c0ffdb,inset 0 -6px #198a92,0 3px #090315}
+a.tile .num{color:#361942}
+@media(min-width:600px){header{margin-bottom:26px}.tile{height:clamp(124px,16vh,166px)}}
+@media(max-height:500px) and (orientation:landscape){header{display:none}.tile{height:86px}#grid{gap:7px}}
 </style>
 <div id="shell">
 <nav><a id="back" href="../"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>GUDE Apps</span></a>
@@ -50,13 +60,26 @@ iframe{width:100%;flex:1;min-height:0;border:0;background:white}
 <button id="full" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></nav>
 <div id="status" role="status">Freigabe wird geprüft …</div>
 <main hidden>
-<header><div><small>GUDE / Arcade</small><h1>Spiele</h1></div>
-<svg viewBox="0 0 156 90" aria-hidden="true">
-<path fill="#8a60fe" d="M43 14h10v10H43zm60 0h10v10h-10zM53 24h50v10h10v10h10v10h10v19h-10V54h-10v19h-10V63H53v10H43V54H33v19H23V54h10V44h10V34h10zM53 73h20v9H53zm30 0h20v9H83z"/>
-<path fill="#cdadff" d="M53 24h50v5H53zM43 34h10v5H43zm60 0h10v5h-10z"/>
-<path fill="#111025" d="M53 43h14v11H53zm36 0h14v11H89z"/>
-<path fill="#c1fa63" d="M53 43h10v7H53zm36 0h10v7H89zM9 21h5v6h6v5h-6v6H9v-6H3v-5h6zm126 58h4v4h-4zM71 4h4v4h-4z"/>
-<path fill="#ff91c4" d="M133 10h6v8h8v6h-8v8h-6v-8h-8v-6h8zM8 67h5v5H8z"/>
+<header><div><small>GUDE ARCADE</small><h1>Spiele</h1></div>
+<svg viewBox="0 0 320 118" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+<defs>
+<pattern id="soil" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#48205e"/><path fill="#713678" d="M1 1h7v4H1zM9 7h6v4H9z"/></pattern>
+<g id="coin"><path fill="#ed8735" d="M2 0h8v2h2v12h-2v2H2v-2H0V2h2z"/><path fill="#ffe666" d="M2 0h7v2h1v10H8v2H2v-2H0V2h2z"/><path fill="#ffac28" d="M4 3h3v8H4z"/><path fill="white" d="M2 2h2v5H2z"/></g>
+<g id="star" fill="#ffeaa3"><path d="M2 0h2v2h2v2H4v2H2V4H0V2h2z"/></g>
+<g id="ledge"><rect width="54" height="15" fill="url(#soil)"/><path fill="#129383" d="M0 0h54v6h-5v4h-5V6H32v2H18V6h-7v4H6V6H0z"/><path fill="#8bee79" d="M0 0h54v4H0z"/></g>
+</defs>
+<path fill="#6945ba" d="M0 98h44V88h12V78h10V67h20v10h12v10h10v10h14V85h13V74h12V62h10V51h20v11h10v12h12v10h12v10h23V74h14V64h12V54h12V41h10V30h20v11h10v13h10v64H0z"/>
+<path fill="#412477" d="M0 89h12V79h20v10h10v9h26V86h17v-8h14v-8h14v-9h14v9h10v9h12v9h14v8h45V86h14V76h14V64h19v12h11v10h16v9h14V83h10v-9h14v44H0z"/>
+<g fill="#e1bdff"><path d="M138 36h7v-6h7v-6h15v6h6v6h9v5h-44zM273 19h8v-6h14v6h8v5h-30z"/></g>
+<use href="#star" x="125" y="12"/><use href="#star" x="188" y="6"/><use href="#star" x="254" y="25"/><use href="#star" x="308" y="55"/><use href="#star" x="107" y="84"/>
+<use href="#ledge" x="124" y="95"/><use href="#ledge" x="192" y="73"/><use href="#ledge" x="257" y="51"/>
+<use href="#coin" x="201" y="41"/><use href="#coin" x="221" y="33"/><use href="#coin" x="240" y="19"/>
+<g transform="translate(145 65)">
+<path fill="#241233" d="M0 0h6v5h13V0h6v6h4v17h-4v5h-8v-4h-6v5H3v-6h-6V6h3z"/>
+<path fill="#ff8954" d="M2 3h2v5h17V3h2v6h3v11H0V9h2zM-8 12h5v9h-5v-3h-5v-8h5z"/>
+<path fill="#fff3c8" d="M6 13h8v4h3v-4h8v8H6zM-13 9h5v5h-5z"/><path fill="#25153b" d="M10 11h3v5h-3zm10 0h3v5h-3zm-5 6h3v2h-3z"/>
+<path fill="#ff665b" d="M-1 21h23v3H-1zM-10 23H0v3h-10z"/></g>
+<rect y="108" width="320" height="10" fill="url(#soil)"/><path fill="#37ad83" d="M0 106h320v5H0z"/><path fill="#98f57d" d="M0 105h320v3H0z"/>
 </svg></header>
 <div class="line">Spiel auswählen</div><div id="grid"></div>
 </main>
@@ -66,7 +89,7 @@ iframe{width:100%;flex:1;min-height:0;border:0;background:white}
 <script>
 'use strict';
 const $=q=>document.querySelector(q),shell=$('#shell'),back=$('#back'),statusBox=$('#status'),full=$('#full');
-const games=[{id:'flip7',title:'Flip 7',file:'flip7.html.txt',keys:['flip7_gameState','flip7_savedPlayers']}];
+const games=[{id:'flip7',title:'Flip 7',file:'flip7.html.txt',keys:['flip7_gameState','flip7_savedPlayers']},{id:'counter',title:'Counter',file:'counter.html.txt',keys:['counter_v1']}];
 const motifs=[
 'M2 2h3v1H2zm1 1h2v2H3zm6-1h3v1H9zm0 1h2v2H9zM2 5h10v6H2zM1 6h1v4H1zm11 0h1v4h-1zM4 7v2h2V7zm4 0v2h2V7zM3 11h2v2H3zm6 0h2v2H9z',
 'M2 3h2V2h2v1h2V2h2v1h2v2h1v3h-2v2H9v2H7v1H5v-2H4V9H2V7H1V4h1z',
@@ -83,7 +106,8 @@ for(let i=0;i<Math.max(9,games.length);i++){
  if(game){tile.href='#'+game.id;tile.setAttribute('aria-label',game.title+' öffnen')}
  else tile.setAttribute('aria-disabled','true');
  tile.style.setProperty('--ink',colors[(i-1)%4]);
- tile.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(game?
+ tile.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(game?.id==='counter'?
+ '<svg viewBox="0 0 60 48" aria-hidden="true"><rect x="3" y="7" width="54" height="36" rx="5" fill="#261337"/><path stroke="#fff4e3" stroke-width="21" d="M8 25h20m4 0h20"/><path stroke="#261337" stroke-width="3" d="M12 25h12m-6-6v12m18-6h12M15 3v10m30-10v10"/></svg>':game?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><g stroke="#19172b" stroke-width="2.6"><rect x="8" y="7" width="27" height="36" rx="4" fill="#9469ff" transform="rotate(-16 21 25)"/><g transform="rotate(10 37 23)"><rect x="22" y="3" width="29" height="39" rx="4" fill="#fffdf3"/><path d="M29 14h14l-9 18" fill="none" stroke-width="5"/></g></g></svg>':
  '<svg viewBox="0 0 14 14" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="'+motifs[i-1]+'"/></svg>');
  tile.append(game?game.title:'Spiel '+(i+1));$('#grid').append(tile);
@@ -157,9 +181,9 @@ function mount(game,html){
 
  const values=Object.fromEntries(game.keys.map(k=>[k,localStorage.getItem(storageKey(user,game,k))]));
  const data=JSON.stringify(values).replaceAll('<','\\u003c');
- const bridge='<script>('+gameExport.toString()+')();(()=>{const values='+data+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>values[k]??null,setItem:(key,value)=>{values[key]=String(value);parent.postMessage({key,value:values[key]},"*")}}});window.alert=message=>parent.postMessage({message},"*")})();<\/script>';
+ const bridge='<script>'+(game.id==='flip7'?'('+gameExport.toString()+')();':'')+'(()=>{const values='+data+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>values[k]??null,setItem:(key,value)=>{values[key]=String(value);parent.postMessage({key,value:values[key]},"*")}}});window.alert=message=>parent.postMessage({message},"*")})();<\/script>';
  frame=document.createElement('iframe');frame.title=game.title;frame.exportCSS=css;
- frame.setAttribute('sandbox','allow-scripts allow-downloads');
+ frame.setAttribute('sandbox',game.id==='counter'?'allow-scripts allow-forms':'allow-scripts allow-downloads');
  frame.srcdoc=html.replace(/<head>/i,head=>head+bridge);
  shell.classList.add('play');$('#name').textContent=game.title;back.href='./';back.querySelector('span').textContent='Spiele';
  shell.append(frame);

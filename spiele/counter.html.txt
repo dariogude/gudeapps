@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="form-action 'none'; connect-src 'none'"><title>Counter</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f34;--pine:#095b55;--paper:#fffefa;--line:#d6ded8;--gold:#ffbf59}
+body{margin:0;background:#f3f2ea;color:var(--ink);font:15px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:740px;margin:auto;padding:12px 12px 24px}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-1.6px;font-weight:850}h2{font-size:18px;letter-spacing:-.4px}
+.row,.name,.actions,.choice,.score{display:flex;align-items:center;gap:8px}.row,.score{justify-content:space-between}
+input,button,select{font:inherit;color:inherit;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:9px 11px;background:var(--paper)}
+input,select{width:100%;font-size:16px}
+button{cursor:pointer;font-weight:700;touch-action:manipulation}
+button:active{transform:translateY(1px)}button:disabled{opacity:.42}
+:focus-visible{outline:3px solid #e88132;outline-offset:1px}
+label,small{font-size:13px;font-weight:650}label{display:block}
+small,.hint{color:#51686a}.hint{font-size:13px;margin-top:8px}
+section,.board{background:var(--paper);border:1px solid var(--line);border-radius:20px;margin-top:10px;padding:12px}
+.name{margin-top:8px}.name button{font-size:20px;padding:4px;width:42px;border:0}
+.name b,.rank{background:#e2eee8;border-radius:50%;flex:none;display:grid;place-items:center;width:30px;height:30px;color:var(--pine)}
+.light{background:#d9ede5;color:var(--pine);border:0}
+.primary{background:var(--pine);color:white;border:0;font-size:16px;padding:14px;border-radius:15px}
+.wide{width:100%;margin-top:12px}
+.choice{padding:4px;background:#eeefe9;border-radius:14px;gap:3px;margin-top:5px}
+.choice button{flex:1;background:transparent;border:0;min-height:39px;font-size:14px;padding:7px 3px}
+.choice [aria-pressed=true]{color:white;background:var(--pine)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fields label,.rule{margin-top:9px}select,input[type=number]{margin-top:5px}
+.hero{background:#113f41;color:white;border:0;padding:17px;overflow-wrap:anywhere}
+.hero small{color:#a7e6cb;text-transform:uppercase;letter-spacing:.11em;font-size:11px}
+.hero h2{color:#ffcf74;font-size:26px;margin:5px 0}
+.hero p{font-size:13px;color:#d7e9e4}
+.board{padding:0;overflow:auto;max-height:58vh}
+table{width:100%;border-spacing:0;text-align:center;font-size:14px}
+th,td{padding:7px 5px;border-bottom:1px solid #e6e9e3;background:var(--paper)}
+thead th{font-size:12px;color:#506461;background:#e6ece5;position:sticky;top:0;z-index:2;height:42px}
+th:first-child{position:sticky;left:0;text-align:left;padding-left:9px;min-width:104px;width:38%;max-width:135px;overflow-wrap:anywhere;box-shadow:1px 0 #e6e9e3}
+thead th:first-child{z-index:3}
+.score{gap:5px;justify-content:start}.rank{width:23px;height:23px;font-size:12px}
+.lead th,.lead td{background:#fff5da}.lead .rank{background:var(--gold);color:var(--ink)}
+td strong{font-size:20px}
+td button{min-width:60px;font-size:16px;border:0;background:transparent;padding:7px}
+td .now{border:1px dashed #7ca99c;color:var(--pine);background:#eff8f4}
+td .filled{background:var(--pine);color:white}
+.actions [data-add]{padding:6px 1px}.actions{flex-wrap:wrap;margin-top:12px}.actions>*{flex:1}
+dialog{background:var(--paper);color:var(--ink);width:min(92%,420px);border:0;border-radius:22px;padding:18px}
+dialog::backdrop{background:#0b2434aa}
+dialog h2{overflow-wrap:anywhere}
+#points{font-size:30px;text-align:center;font-weight:750}
+#issue{color:#a13425;font-size:14px;margin-top:6px}
+[hidden]{display:none!important}
+@media(min-width:620px){main{padding:24px}.players{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+@media(max-width:355px){.choice button{font-size:12px;padding:5px 1px}.fields{gap:5px}.actions button{font-size:14px}.row h1{font-size:21px}}
+</style></head>
+<body><main id="app"></main><dialog id="modal"></dialog>
+<script>
+'use strict';
+const app=document.querySelector('#app'),modal=document.querySelector('#modal'),$=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const defaults=()=>({names:['',''],start:0,sign:1,best:1,end:'up',limit:100,turns:10,rows:[],done:false});
+const key='counter_v1';
+let state=JSON.parse(localStorage.getItem(key)||'null')||defaults(), draft;
+function save(){localStorage.setItem(key,JSON.stringify(state))}
+function choice(id,options,current){
+ return '<div class="choice" id="'+id+'">'+options.map(([value,text])=>'<button type="button" data-val="'+value+'" aria-pressed="'+(value===current)+'">'+text+'</button>').join('')+'</div>';
+}
+const modes={
+ plus:{start:0,sign:1,best:1,end:'up',limit:100},
+ penalty:{start:0,sign:1,best:-1,end:'up',limit:100},
+ down:{start:301,sign:-1,best:-1,end:'down',limit:0},
+ free:{start:0,sign:1,best:1,end:'manual',limit:100}
+};
+function setup(){
+ draft=structuredClone(state);draft.rows=[];draft.done=false;
+ app.innerHTML='<form id="setup"><div class="row"><h1>Spiel einrichten</h1>'+(state.rows.length?'<button type="button" id="cancel">Zur Partie</button>':'')+'</div>'+
+ '<section><div class="row"><h2>Wer spielt mit?</h2><button class="light" type="button" id="add">+ Person</button></div><div class="players" id="players"></div></section>'+
+ '<section><h2>Spielregeln</h2><label class="rule">Vorlage<select id="preset"><option value="plus">Punkte sammeln</option><option value="penalty">Strafpunkte</option><option value="down">Herunterzählen</option><option value="free">Freie Wertung</option><option value="custom" disabled>Individuell</option></select></label><div id="rules"></div></section>'+
+ '<div id="issue" role="alert"></div><button class="wide primary">'+(state.rows.length?'Neue Partie starten':'Partie starten')+' →</button></form>';
+ if($('cancel'))$('cancel').onclick=board;
+ function names(){
+  $('players').innerHTML=draft.names.map((n,i)=>'<div class="name"><b>'+(i+1)+'</b><input maxlength="32" aria-label="Name '+(i+1)+'" placeholder="Spieler '+(i+1)+'" value="'+esc(n)+'"><button type="button" aria-label="Person '+(i+1)+' entfernen" '+(draft.names.length<=2?'disabled':'')+'>×</button></div>').join('');
+  [...$('players').children].forEach((el,i)=>{
+   el.querySelector('input').oninput=e=>{draft.names[i]=e.target.value;persist()};
+   el.querySelector('button').onclick=()=>{draft.names.splice(i,1);names();persist()};
+  });
+ }
+ function persist(){if(!state.rows.length){state=structuredClone(draft);save()}}
+ names();
+ $('add').onclick=()=>{draft.names.push('');names();persist();$('players').lastElementChild.querySelector('input').focus()};
+ const match=Object.keys(modes).find(k=>Object.entries(modes[k]).every(([k,v])=>draft[k]===v));
+ $('preset').value=match||'custom';
+ $('preset').onchange=e=>{Object.assign(draft,modes[e.target.value]);rules();persist()};
+ function rules(){
+  $('rules').innerHTML='<div class="fields"><div><label class="rule">Eingabe</label>'+choice('sign',[[1,'+ Plus'],[-1,'− Minus']],draft.sign)+'</div><div><label class="rule">Es gewinnt</label>'+choice('best',[[1,'Höher'],[-1,'Niedriger']],draft.best)+'</div></div>'+
+  '<label class="rule">Spielende<select id="end"><option value="up">Punktgrenze erreicht (≥)</option><option value="down">Punktgrenze erreicht (≤)</option><option value="turns">Feste Rundenzahl</option><option value="manual">Manuell beenden</option></select></label>'+
+  '<div class="fields"><label>Startpunkte<input required type="number" min="-999999" max="999999" id="start" value="'+draft.start+'"></label><label id="cap"></label></div><p class="hint" id="example"></p>';
+  $('end').value=draft.end;
+  function custom(){$('preset').value='custom';persist();describe()}
+  function describe(){
+   $('example').textContent=(draft.best===1?'Höchste':'Niedrigste')+' Summe gewinnt. '+(draft.end==='up'||draft.end==='down'?'Die Partie endet nach der Runde, in der jemand '+(draft.end==='up'?'mindestens ':'höchstens ')+draft.limit+' Punkte hat.':'Das Vorzeichen lässt sich pro Eintrag ändern.');
+  }
+  function cap(){
+   const turns=draft.end==='turns',field=turns?'turns':'limit';
+   $('cap').innerHTML=draft.end==='manual'?'':(turns?'Runden':'Punktgrenze')+'<input required type="number" min="'+(turns?1:-999999)+'" max="'+(turns?9999:999999)+'" value="'+draft[field]+'">';
+   if($('cap').lastElementChild)$('cap').lastElementChild.oninput=e=>{draft[field]=Number(e.target.value);custom()};
+  }
+  cap();describe();
+  $('end').onchange=e=>{draft.end=e.target.value;cap();custom()};
+  $('start').oninput=e=>{draft.start=Number(e.target.value);custom()};
+  for(const id of ['sign','best'])$(id).onclick=e=>{
+   if(!e.target.dataset.val)return;
+   draft[id]=Number(e.target.dataset.val);
+   for(const b of $(id).children)b.setAttribute('aria-pressed',b===e.target);
+   custom();
+  };
+ }
+ rules();
+ $('setup').onsubmit=e=>{
+  e.preventDefault();
+  const names=draft.names.map((n,i)=>n.trim()||'Spieler '+(i+1));
+  if(new Set(names.map(n=>n.toLowerCase())).size!==names.length){$('issue').textContent='Bitte unterschiedliche Namen verwenden.';return}
+  if((draft.end==='up'&&draft.start>=draft.limit)||(draft.end==='down'&&draft.start<=draft.limit)){$('issue').textContent='Die Grenze ist schon erreicht. Passe Startpunkte oder Spielende an.';return}
+  const begin=()=>{state={...draft,names,rows:[names.map(()=>null)]};save();board();scrollTo(0,0)};
+  if(state.rows.length)ask('Bisherige Partie ersetzen?','Die bisherigen Runden werden zurückgesetzt.',begin);else begin();
+ };
+}
+function ask(title,info,ok){
+ modal.innerHTML='<h2>'+title+'</h2><p class="hint">'+info+'</p><div class="actions"><button id="no">Abbrechen</button><button class="primary" id="yes">Bestätigen</button></div>';
+ $('no').onclick=()=>modal.close();$('yes').onclick=()=>{modal.close();ok()};modal.showModal();
+}
+const totals=()=>state.names.map((_,i)=>state.rows.reduce((sum,row)=>sum+(row[i]??0),state.start));
+const fmt=x=>x===null?'…':x>0?'+'+x:String(x);
+function board(){
+ const {names,rows,best,end,turns,limit,done}=state;
+ const sums=totals(),last=rows.length-1,high=Math.max(...sums.map(n=>n*best));
+ const leaders=names.filter((_,i)=>sums[i]*best===high);
+ const goal=end==='turns'?turns+(turns===1?' Runde':' Runden'):end==='manual'?'Offenes Ende':(end==='up'?'Ab ':'Bis ')+limit+' Pkt.';
+ const tied=leaders.length>1,all=leaders.length===names.length;
+ const title=done?(tied?'Unentschieden':'Gewonnen'):(tied?'Gleichstand':'In Führung');
+ const result=all?'Alle gleichauf':leaders.map(esc).join(' · ');
+ const cols=rows.map((_,i)=>last-i);
+ app.innerHTML='<div class="row"><h2>'+(done?'Endstand':'Runde '+rows.length)+'</h2><button id="new">Neue Partie</button></div>'+
+ '<section class="hero" aria-live="polite"><small>'+title+' · '+high*best+' Pkt.</small><h2>'+result+'</h2><p>'+goal+' · '+(best===1?'Höchste':'Niedrigste')+' Summe gewinnt</p></section>'+
+ '<div class="board"><table><thead><tr><th>Person</th><th>Summe</th>'+cols.map(c=>'<th>Runde '+(c+1)+'</th>').join('')+'</tr></thead><tbody>'+
+ names.map((name,i)=>{
+  const rank=1+sums.filter(s=>s*best>sums[i]*best).length;
+  return '<tr class="'+(rank===1?'lead':'')+'"><th><div class="score"><span class="rank">'+rank+'</span>'+esc(name)+'</div></th><td><strong>'+sums[i]+'</strong></td>'+
+  cols.map(c=>'<td><button data-r="'+c+'" data-i="'+i+'" aria-label="'+esc(name)+', Runde '+(c+1)+'" class="'+(!done&&c===last?'now '+(rows[c][i]===null?'':'filled'):'')+'" '+(done?'disabled':'')+'>'+fmt(rows[c][i])+'</button></td>').join('')+'</tr>'
+ }).join('')+'</tbody></table></div>'+
+ (done?'<button class="wide primary" id="resume">Letzte Runde wieder öffnen</button>':
+ '<p class="hint">Tippe auf ein Feld zum Eintragen oder Korrigieren. Leere Felder zählen beim Abschluss als 0.</p><button class="wide primary" id="next">Runde abschließen →</button><button class="wide" id="finish">Partie beenden</button>');
+ $('new').onclick=setup;
+ if(done){$('resume').onclick=()=>{state.done=false;save();board()};return}
+ document.querySelector('table').onclick=e=>{const cell=e.target.closest('button');if(cell)entry(+cell.dataset.r,+cell.dataset.i)};
+ function finish(force){
+  rows[last]=rows[last].map(v=>v??0);
+  state.done=force||(end==='turns'&&rows.length>=turns)||(end==='up'&&sums.some(s=>s>=limit))||(end==='down'&&sums.some(s=>s<=limit));
+  if(!state.done)rows.push(names.map(()=>null));
+  save();board();scrollTo(0,0);
+ }
+ $('next').onclick=()=>{if(rows[last].includes(null))ask('Runde abschließen?','Fehlende Einträge werden als 0 gewertet.',()=>finish(false));else finish(false)};
+ $('finish').onclick=()=>ask('Partie beenden?','Der aktuelle Punktestand wird als Ergebnis gewertet.',()=>finish(true));
+}
+function entry(r,i){
+ const old=state.rows[r][i];let sign=old?Math.sign(old):state.sign;
+ modal.innerHTML='<form><small>RUNDE '+(r+1)+'</small><h2>'+esc(state.names[i])+'</h2>'+choice('direction',[[1,'+ Addieren'],[-1,'− Abziehen']],sign)+
+ '<input id="points" inputmode="numeric" aria-label="Punkte" type="number" required min="0" max="999999" placeholder="0" value="'+(old===null?'':Math.abs(old))+'"><div class="actions">'+[0,1,5,10,25].map(x=>'<button type="button" data-add="'+x+'">'+(x?'+'+x:'0')+'</button>').join('')+'</div><div class="actions"><button type="button" id="cancelScore">Abbrechen</button><button class="primary">Speichern</button></div></form>';
+ const input=$('points');
+ $('direction').onclick=e=>{if(!e.target.dataset.val)return;sign=Number(e.target.dataset.val);for(const b of $('direction').children)b.setAttribute('aria-pressed',b===e.target)};
+ modal.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const v=Number(b.dataset.add);input.value=v?Number(input.value)+v:0});
+ $('cancelScore').onclick=()=>modal.close();
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();state.rows[r][i]=sign*Number(input.value);save();modal.close();board()};
+ modal.showModal();input.focus();input.select();
+}
+if(state.rows.length)board();else setup();
+</script></body></html>
