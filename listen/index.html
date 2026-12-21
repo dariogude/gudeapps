@@ -83,7 +83,7 @@ a.pill-btn{text-decoration:none;color:inherit}
 
 /* Logo / Marken-Kachel */
 .logo{width:28px;height:28px;border-radius:7px;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;font-weight:800;font-size:14px;color:var(--ink,#fff);background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
-.logo.has-img{background:#fff}
+.logo.has-img{background:#fff;grid-template:100% / 100%}
 .logo img{width:100%;height:100%;object-fit:contain;display:block}
 .logo.sm{width:20px;height:20px;border-radius:5px;font-size:11px}
 .logo.lg{width:56px;height:56px;border-radius:12px;font-size:24px}
@@ -334,8 +334,14 @@ function inkFor(hex){
   return (0.299*r + 0.587*g + 0.114*b) > 165 ? '#1A1E23' : '#FFFFFF';
 }
 const colStyle = c => `--c1:${c.c1};--c2:${c.c2 || c.c1};--ink:${inkFor(c.c1)}`;
-const logoHTML = (c, size='') => c.icon
-  ? `<span class="logo ${size} has-img"><img src="${c.icon}" alt=""></span>`
+const marketLogos = new Set(['aldi','edeka','rewe','lidl','netto','dm','metro']);
+function logoSource(c){
+  if (c.icon) return c.icon;
+  const key = brandFor(c.name)?.[0];
+  return marketLogos.has(key) ? 'logos/' + key + '.webp' : null;
+}
+const logoHTML = (c, size='') => logoSource(c)
+  ? `<span class="logo ${size} has-img"><img src="${logoSource(c)}" alt=""></span>`
   : `<span class="logo ${size}" style="${colStyle(c)}">${esc((c.name || '?').trim().charAt(0).toUpperCase())}</span>`;
 
 /* ---------- Datenmodell ---------- */
@@ -684,7 +690,7 @@ board.addEventListener('focusout', e => {
   if (n){
     const colEl = n.closest('.col'), c = colById(colEl.dataset.col);
     const v = n.textContent.trim() || 'Ohne Namen'; c.name = v; n.textContent = v;
-    if (!c.icon){ const lg = colEl.querySelector('.col-head .logo'); if (lg) lg.textContent = v.charAt(0).toUpperCase(); }
+    if (!c.icon){ const lg = colEl.querySelector('.col-head .logo'); if (lg) lg.outerHTML = logoHTML(c); }
     renderChips();
   }
 });
@@ -1265,10 +1271,12 @@ async function exportColImage(c){
   g.fillStyle = c.c1; g.fillRect(0, 0, W / 2, 16); g.fillStyle = c.c2 || c.c1; g.fillRect(W / 2, 0, W / 2, 16);
   // Logo
   const ly = 62;
-  if (c.icon){
-    try { const im = await loadImg(c.icon);
+  const src = logoSource(c);
+  if (src){
+    try { const im = await loadImg(src);
       g.fillStyle = '#FFFFFF'; rr(g, P, ly, LOGO, LOGO, 20); g.fill(); g.save(); rr(g, P, ly, LOGO, LOGO, 20); g.clip();
-      g.drawImage(im, P, ly, LOGO, LOGO); g.restore();
+      const k = LOGO / Math.max(im.width, im.height), w = im.width*k, h = im.height*k;
+      g.drawImage(im, P+(LOGO-w)/2, ly+(LOGO-h)/2, w, h); g.restore();
     } catch {}
   } else {
     g.save(); rr(g, P, ly, LOGO, LOGO, 20); g.clip();
