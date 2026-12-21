@@ -227,10 +227,19 @@ details.srv summary{cursor:pointer;font-size:13px;color:var(--muted)}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast button{border:0;background:transparent;color:var(--accent);font-weight:700;padding:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#accessBtn{font-size:16px;padding:4px;flex-shrink:0;background:transparent}
+.person{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px;color:var(--text);overflow-wrap:anywhere;cursor:pointer}
+.person input{width:21px;height:21px;accent-color:var(--accent);flex-shrink:0}
+#accessForm h4{margin:18px 0 6px}
+#saveAccess{height:44px;width:100%;justify-content:center}
+#accessError{color:var(--danger)}
+#newListForm{align-items:center;color:var(--accent);font-weight:600;cursor:pointer}
+.visibility{font-size:12px;font-weight:600;color:var(--muted)}
+.visibility.team{color:var(--accent)}
 </style>
 </head>
 <body>
-<div id="app">
+<div id="app" hidden>
   <div id="boardView" class="view">
     <header class="bar">
       <button class="pill-btn" id="backBtn" aria-label="Alle Listen">
@@ -239,7 +248,7 @@ details.srv summary{cursor:pointer;font-size:13px;color:var(--muted)}
       </button>
       <div class="title-wrap">
         <div class="title" id="title" contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done"></div>
-        <img class="licon" id="titleIcon" alt="" hidden>
+        <button id="accessBtn" aria-label="Freigaben"></button><img class="licon" id="titleIcon" alt="" hidden>
       </div>
       <button class="pill-btn primary" id="addColBtn">+ Spalte</button>
     </header>
@@ -253,7 +262,7 @@ details.srv summary{cursor:pointer;font-size:13px;color:var(--muted)}
       <button class="tbtn" id="tClear" title="Alle Abgehakten löschen" aria-label="Alle Abgehakten löschen"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l.8 11h7.4l.8-11"/><path d="m8 11 1.6 1.6L12.5 9.6"/></g></svg></button>
       <span class="tsep"></span>
       <button class="tbtn" id="tDens" title="Spalten pro Ansicht" aria-label="Spalten pro Ansicht"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="1.5" y="1.5" width="6.5" height="13" rx="1.5"/><rect x="10" y="1.5" width="6.5" height="13" rx="1.5"/></g></svg><b id="densLbl">A</b></button>
-      <button class="tbtn" id="tShare" title="Liste teilen" aria-label="Liste teilen"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="5" r="2.2"/><circle cx="14.5" cy="15" r="2.2"/><path d="m7.5 9 5-2.8M7.5 11l5 2.8"/></g></svg></button>
+      <button class="tbtn" id="tShare" title="Als Text versenden" aria-label="Als Text versenden"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="5" r="2.2"/><circle cx="14.5" cy="15" r="2.2"/><path d="m7.5 9 5-2.8M7.5 11l5 2.8"/></g></svg></button>
       <span class="tsep"></span>
       <button class="tbtn" id="tSync" data-state="local" title="Sync &amp; Daten" aria-label="Sync und Daten"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 15.5h8.6a3.4 3.4 0 0 0 .3-6.8A5 5 0 0 0 5.3 9.6 3 3 0 0 0 6 15.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
     </div>
@@ -296,7 +305,7 @@ details.srv summary{cursor:pointer;font-size:13px;color:var(--muted)}
 'use strict';
 /* ---------- Hilfen ---------- */
 const $ = s => document.querySelector(s);
-const uid = (p='i') => p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7);
+const uid = (p='i') => p + '_' + crypto.randomUUID();
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GRIP = '<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="2" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="2" cy="13" r="1.4"/><circle cx="8" cy="13" r="1.4"/></g></svg>';
 const DOTS = '<svg width="4" height="16" viewBox="0 0 4 16" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="2.5" r="1.7"/><circle cx="2" cy="8" r="1.7"/><circle cx="2" cy="13.5" r="1.7"/></g></svg>';
@@ -355,8 +364,9 @@ function mutate(fn){
 }
 function restore(s){
   state.lists = JSON.parse(s); pending = null;
-  if (!cur()) state.current = state.lists[0].id;
-  state.view === 'board' ? renderBoard() : renderOverview();
+  if (!cur()) state.current = state.lists[0]?.id;
+  if(!state.current)state.view='overview';
+  showView(state.view);
   updUR(); schedulePersist();
 }
 function undo(){ if (!hist.u.length) return; document.activeElement?.blur?.(); hist.r.push(snapStr()); restore(hist.u.pop()); }
@@ -413,7 +423,7 @@ const newColHTML = () => `<section class="col col-new"><form id="newColForm" aut
 
 function renderBoard(){
   const L = cur();
-  titleEl.textContent = L.name;
+  titleEl.textContent = L.name;showBadge();
   const ti = $('#titleIcon'); ti.hidden = !L.icon; if (L.icon) ti.src = L.icon;
   const sl = board.scrollLeft, tops = {};
   board.querySelectorAll('.col[data-col]').forEach(c => tops[c.dataset.col] = c.querySelector('.col-body').scrollTop);
@@ -450,7 +460,7 @@ function cardHTML(l){
       <span class="card-name">${esc(l.name)}</span>${l.icon ? `<img class="licon" src="${l.icon}" alt="">` : ''}
       <button class="icon-btn card-menu" aria-label="Listen-Optionen">${DOTS}</button></div>
     <div class="card-body">
-      <span class="card-meta">${l.columns.length} ${l.columns.length === 1 ? 'Spalte' : 'Spalten'}, ${open} offen</span>
+      <span class="visibility ${shared(l.id)?'team':''}">${badge(l.id)}</span><span class="card-meta">${l.columns.length} ${l.columns.length === 1 ? 'Spalte' : 'Spalten'}, ${open} offen</span>
       <span class="card-logos">${l.columns.map(c => logoHTML(c,'sm')).join('')}</span>
       <span class="card-prev">${prev || 'Noch leer'}</span>
     </div></div>`;
@@ -461,7 +471,7 @@ function renderOverview(){
   $('#ovPinned').classList.toggle('empty-pin', !pin.length);
   $('#pinLabel').hidden = !pin.length; $('#restLabel').hidden = !pin.length;
   $('#ovGrid').innerHTML = rest.map(cardHTML).join('')
-    + `<form class="card card-new" id="newListForm" autocomplete="off"><input placeholder="+ Neue Liste" enterkeyhint="done"></form>`;
+    + `<button class="card card-new" id="newListForm">＋ Neue Liste</button>`;
   updUR();
 }
 function showView(v){
@@ -984,21 +994,87 @@ function onUp(e){
 /* ---------- Übersicht: Klicks ---------- */
 $('#ovWrap').addEventListener('click', e => {
   if (performance.now() - lastDragEnd < 200) return;
+  if(e.target.closest('#newListForm'))return accessSheet();
   const menu = e.target.closest('.card-menu');
   if (menu){ openListSheet(menu.closest('.card').dataset.list); return; }
   if (e.target.closest('[data-grip]')) return;
   const card = e.target.closest('.card[data-list]'); if (!card) return;
   state.current = card.dataset.list; board.scrollLeft = 0; showView('board');
 });
-$('#ovWrap').addEventListener('submit', e => {
-  e.preventDefault();
-  const inp = e.target.querySelector('input'), name = inp.value.trim(); if (!name) return;
-  colIdx = 0;
-  const L = { id: uid('l'), name, icon:null, pinned:false, columns:[ mkCol('Allgemein') ] };
-  mutate(() => state.lists.push(L));
-  state.current = L.id; board.scrollLeft = 0; showView('board');
-  board.querySelector('.add-item')?.click();
-});
+/* Freigaben werden separat gespeichert, damit normale Änderungen und Undo
+   niemals einen früheren Freigabestand zurückschreiben. */
+let account, permissions = new Map(), sharingVersion=0;
+const mine = id => (permissions.get(id)?.owner_id || account) === account;
+const shared = id => !!permissions.get(id)?.shared_with.length;
+const badge = id => shared(id) ? '👥 Geteilt' : '🔒 Privat';
+function showBadge(){
+  if(!cur()) return;
+  const b=$('#accessBtn');
+  b.textContent=shared(state.current)?'👥':'🔒';
+  b.setAttribute('aria-label',badge(state.current)+' · Freigaben');
+}
+$('#accessBtn').onclick=()=>accessSheet(cur());
+async function accessSheet(list){
+  const creating=!list, editable=creating || mine(list.id);
+  const old=permissions.get(list?.id), selected=old?.shared_with || [];
+  openSheet(creating?'Neue Liste':'Freigaben', '',
+    `<form id="accessForm">
+      ${creating?'<label class="sheet-label" for="listName">Name der Liste</label><input id="listName" class="field" placeholder="z. B. Urlaub" required maxlength="120">':''}
+      <h4 id="scope"></h4>
+      <p class="hint">${editable?'Wähle aus, wer mitlesen und bearbeiten darf. Ohne Auswahl bleibt die Liste privat.':'Du kannst mitarbeiten. Nur der Besitzer kann die Freigabe ändern.'}</p>
+      <div id="people" class="hint">Personen werden geladen …</div>
+      <p role="alert" id="accessError"></p>
+      ${editable?`<button class="pill-btn primary" id="saveAccess" ${creating?'':'disabled'}>${creating?'Liste erstellen':'Freigabe speichern'}</button>`:''}
+    </form>`, async e=>{
+      if(e.type==='change') return updateScope();
+      if(e.type!=='submit'||!editable||save.disabled)return;
+      const name=$('#listName')?.value.trim();
+      if(creating&&!name)return $('#listName').focus();
+      const ids=checked();
+      save.disabled=true;
+      try{
+        if(creating){
+          colIdx=0;
+          const L={id:uid('l'), name, icon:null, pinned:false, columns:[mkCol('Allgemein')],pos:(state.lists.at(-1)?.pos||0)+1024};
+          if(ids.length){
+            const {data,error}=await sb.from('einkauf_lists').insert({id:L.id,name,pos:L.pos,shared_with:ids}).select().single();
+            if(error) throw error;
+            remember(data);
+          }
+          mutate(()=>state.lists.push(L));
+          state.current=L.id;board.scrollLeft=0;closeSheet();showView('board');
+          persistNow();scheduleSync(10);
+
+        }else{
+          const {data,error}=await sb.from('einkauf_lists').update({shared_with:ids}).eq('id',list.id).eq('owner_id',account).select().single();
+          if(error) throw error;
+          remember(data);closeSheet();showBadge();renderOverview();scheduleSync(50);
+          toast(ids.length?'Liste geteilt':'Liste ist privat');
+        }
+      }catch(err){
+        if(form.isConnected){$('#accessError').textContent='Speichern fehlgeschlagen. Prüfe Verbindung und Freigabe und versuche es erneut.';save.disabled=false}
+      }
+    });
+  const form=$('#accessForm'), box=$('#people'), save=$('#saveAccess');
+  const checked=()=>Array.from(form.querySelectorAll('input:checked'),el=>el.value);
+  function updateScope(){form.querySelector('#scope').textContent=checked().length||!editable?'👥 Gemeinsam':'🔒 Privat'}
+  form.querySelector('#scope').textContent=selected.length?'👥 Gemeinsam':'🔒 Privat';
+  $('#listName')?.focus();
+  try{
+    const {data,error}=await sb.rpc('listen_people');
+    if(!form.isConnected)return;
+    if(error)throw error;
+    const people=data.filter(p=>p.person!==account && (editable || selected.includes(p.person)||p.person===old.owner_id));
+    box.innerHTML=people.map(p=>`<label class="person"><input type="checkbox" value="${esc(p.person)}" ${selected.includes(p.person)||!editable?'checked':''} ${editable?'':'disabled'}><span>${esc(p.email)}${p.person===old?.owner_id?' (Besitzer)':''}</span></label>`).join('') || 'Keine weiteren Personen mit Listen-Zugriff.';
+    if(save)save.disabled=false;
+    updateScope();
+  }catch{box.textContent='Personenauswahl offline oder nicht verfügbar.'}
+}
+function remember(r){
+  sharingVersion++;
+  permissions.set(r.id,{owner_id:r.owner_id,shared_with:r.shared_with});
+  metaSet('permissions',[...permissions]);
+}
 
 /* ---------- Bild-Upload (quadratisch, klein) ---------- */
 /* Logo wird komplett eingepasst (nicht beschnitten), 96×96 px, WebP – typ. 3–10 KB */
@@ -1054,14 +1130,14 @@ function openItemSheet(id){
      <button class="pill-btn danger" data-act="del">Löschen</button>`,
     `<div class="sheet-label">Verschieben nach</div>
      <div class="target-grid">${L.columns.filter(c => c.id !== f.col.id).map(c => targetBtn(L, c)).join('')}</div>
-     ${others.map(l => `<div class="sheet-label">${esc(l.name)}${l.icon ? `<img class="licon sm" src="${l.icon}" alt="">` : ''}</div>
+     ${others.map(l => `<div class="sheet-label">${badge(l.id)} · ${esc(l.name)}${l.icon ? `<img class="licon sm" src="${l.icon}" alt="">` : ''}</div>
        <div class="target-grid">${l.columns.map(c => targetBtn(l, c)).join('')}</div>`).join('')}`,
     e => {
       if (e.type !== 'click') return;
       const b = e.target.closest('[data-to]');
       if (b){
         const TL = state.lists.find(l => l.id === b.dataset.list), to = TL.columns.find(c => c.id === b.dataset.to);
-        mutate(() => { f.col.items.splice(f.idx, 1); f.item.done = false; appendOpen(to, f.item); });
+        mutate(() => { f.col.items.splice(f.idx, 1); f.item.done = false; appendOpen(to, TL.id===L.id ? f.item : {...f.item,id:uid()}); });
         closeSheet(); renderBoard();
         toast(TL.id === L.id ? `Nach ${to.name} verschoben` : `Nach ${TL.name} › ${to.name} verschoben`, 'Rückgängig', undo);
         return;
@@ -1126,7 +1202,8 @@ function openListSheet(id){
   const l = state.lists.find(x => x.id === id);
   openSheet(l.name,
     `<button class="pill-btn" data-act="pin">${PIN} ${l.pinned ? 'Lösen' : 'Anheften'}</button>
-     <button class="pill-btn danger" data-act="del">Liste löschen</button>`,
+     <button class="pill-btn primary" data-act="access">Freigaben</button>
+     ${mine(id)?'<button class="pill-btn danger" data-act="del">Liste löschen</button>':''}`,
     `<div class="sheet-label">Name</div><input class="field" id="lnameIn" value="${esc(l.name)}" enterkeyhint="done">
      <div class="sheet-label">Bild (erscheint hinter dem Namen)</div>
      <div class="logo-row">${l.icon ? `<img class="licon" style="width:56px;height:56px;border-radius:12px" src="${l.icon}" alt="">` : ''}
@@ -1136,6 +1213,7 @@ function openListSheet(id){
       if (e.type === 'change' && e.target.id === 'lnameIn'){ const v = e.target.value.trim(); if (v){ mutate(() => l.name = v); renderOverview(); $('#sheetTitle').textContent = v; } return; }
       if (e.type !== 'click') return;
       const act = e.target.closest('[data-act]')?.dataset.act;
+      if(act==='access')return accessSheet(l);
       if (act === 'pin'){ mutate(() => l.pinned = !l.pinned); closeSheet(); renderOverview(); toast(l.pinned ? 'Angeheftet' : 'Nicht mehr angeheftet', 'Rückgängig', undo); }
       if (act === 'upload') pickImage(d => { mutate(() => l.icon = d); renderOverview(); openListSheet(id); });
       if (act === 'rmimg'){ mutate(() => l.icon = null); renderOverview(); openListSheet(id); }
@@ -1244,7 +1322,7 @@ function toast(msg, act, fn){
    schreibt nur Geändertes nach IndexedDB und markiert es für den Upload.
    Konflikte: pro Zeile gewinnt die jüngere Änderung (updated_at), der Server prüft das zusätzlich per Trigger.
    ===================================================================== */
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const APP_ID = 'listen';                               // Kennung in GUDE Apps (Freigaben)
 const TABLES = ['lists','cols','items'];
 const SERVER_TABLE = { lists:'einkauf_lists', cols:'einkauf_cols', items:'einkauf_items' };
@@ -1254,12 +1332,12 @@ let ready = false;
 
 /* ---------- IndexedDB, defensiv (keine feste Versionsnummer, Stores werden bei Bedarf nachgerüstet) ---------- */
 const IDB = (() => {
-  const NAME = 'listen-db', STORES = { rows:'k', meta:'key' };
+  const NAME = ()=>'listen-db.'+account, STORES = { rows:'k', meta:'key' };
   let db = null, opening = null;
   function attach(d){ d.onversionchange = () => { d.close(); db = null; }; d.onclose = () => { db = null; }; db = d; return d; }
   function openOnce(){
     return new Promise((res, rej) => {
-      const r = indexedDB.open(NAME);
+      const r = indexedDB.open(NAME());
       r.onupgradeneeded = () => { const d = r.result; for (const [s,k] of Object.entries(STORES)) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath:k }); };
       r.onerror = () => rej(r.error);
       r.onblocked = () => rej(new Error('IndexedDB blockiert'));
@@ -1267,7 +1345,7 @@ const IDB = (() => {
         const d = r.result, missing = Object.keys(STORES).filter(s => !d.objectStoreNames.contains(s));
         if (!missing.length){ res(attach(d)); return; }
         const v = d.version + 1; d.close();
-        const r2 = indexedDB.open(NAME, v);
+        const r2 = indexedDB.open(NAME(), v);
         r2.onupgradeneeded = () => { const d2 = r2.result; for (const [s,k] of Object.entries(STORES)) if (!d2.objectStoreNames.contains(s)) d2.createObjectStore(s, { keyPath:k }); };
         r2.onsuccess = () => res(attach(r2.result));
         r2.onerror = () => rej(r2.error);
@@ -1297,6 +1375,7 @@ const IDB = (() => {
   }
   return {
     ensure,
+    forget: keys => tx('rows','readwrite',s=>keys.forEach(k=>s.delete(k))),
     all: store => tx(store, 'readonly', s => new Promise(r => { const q = s.getAll(); q.onsuccess = () => r(q.result || []); })),
     put: (store, recs) => recs.length ? tx(store, 'readwrite', s => { recs.forEach(x => s.put(x)); }) : Promise.resolve(),
     get: (store, key) => tx(store, 'readonly', s => new Promise(r => { const q = s.get(key); q.onsuccess = () => r(q.result); })),
@@ -1399,27 +1478,17 @@ function rebuildState(){
   for (const k of known.values()) if (!k.row.deleted) by[k.row.t].push(k.row);
   const sort = a => a.sort((x, y) => x.pos - y.pos);
   const listIds = new Set(by.lists.map(l => l.id)), colIds = new Set(by.cols.filter(c => listIds.has(c.list_id)).map(c => c.id));
+  by.items=by.items.filter(i=>known.get("cols:"+i.col_id)?.row.list_id===i.list_id);
   base = new Map();
   for (const r of [...by.lists, ...by.cols.filter(c => listIds.has(c.list_id)), ...by.items.filter(i => colIds.has(i.col_id))]) base.set(r.t + ':' + r.id, JSON.stringify(norm(r.t, r)));
-  const itemsOf = {}; sort(by.items).forEach(i => (itemsOf[i.col_id] ||= []).push({ id:i.id, text:i.text, done:i.done, imp:i.imp, pos:i.pos }));
-  const colsOf = {};  sort(by.cols).forEach(c => (colsOf[c.list_id] ||= []).push({ id:c.id, name:c.name, c1:c.c1, c2:c.c2, icon:c.icon, pos:c.pos, doneOpen:!!doneOpen[c.id], items:itemsOf[c.id] || [] }));
+  const itemsOf = Object.create(null); sort(by.items).forEach(i => (itemsOf[i.col_id] ||= []).push({ id:i.id, text:i.text, done:i.done, imp:i.imp, pos:i.pos }));
+  const colsOf = Object.create(null);  sort(by.cols).forEach(c => (colsOf[c.list_id] ||= []).push({ id:c.id, name:c.name, c1:c.c1, c2:c.c2, icon:c.icon, pos:c.pos, doneOpen:!!doneOpen[c.id], items:itemsOf[c.id] || [] }));
   state.lists = sort(by.lists).map(l => ({ id:l.id, name:l.name, icon:l.icon, pinned:l.pinned, pos:l.pos, columns:colsOf[l.id] || [] }));
-  if (!state.lists.length){
-    colIdx = 0;
-    state.lists = [{ id:uid('l'), name:'Einkaufsliste', icon:null, pinned:true, columns:[ mkCol('Allgemein') ] }];
-  }
-  if (!cur()) state.current = state.lists[0].id;
+  if (!cur()) state.current = state.lists[0]?.id;
+  if(!state.current)state.view='overview';
 }
-function seedDefaults(){
-  const cols = [['c_allgemein','Allgemein'],['c_aldi','ALDI'],['c_edeka','EDEKA / Rewe'],['c_lidl','LIDL'],['c_netto','Netto'],['c_dm','dm'],['c_metro','METRO']];
-  const rows = [norm('lists', { id:'l_einkauf', name:'Einkaufsliste', pinned:true, pos:1024 })];
-  cols.forEach(([id, name], i) => { const [c1, c2] = colorsFor(name, i); rows.push(norm('cols', { id, list_id:'l_einkauf', name, c1, c2, pos:(i + 1) * 1024 })); });
-  rows.forEach(r => known.set(r.t + ':' + r.id, { row:{ ...r, updated_at:SEED_TS, deleted:false }, sig:JSON.stringify(r), dirty:true }));
-  idbPut(rows.map(r => ({ k:r.t + ':' + r.id, row:known.get(r.t + ':' + r.id).row, dirty:true })));
-}
-
 /* ---------- Einstellungen pro Gerät ---------- */
-const PREFS_KEY = 'listen.prefs';
+let PREFS_KEY = 'listen.prefs.';
 function loadPrefs(){
   try { const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
     Object.assign(state, { density:p.density || 'auto', hideDone:!!p.hideDone, filters:p.filters || {}, current:p.current || null, view:p.view === 'overview' ? 'overview' : 'board' });
@@ -1498,6 +1567,9 @@ function mergeRows(t, srvRows, fromImport = false){
   const recs = []; let changed = 0;
   for (const s of srvRows){
     if (!s || !s.id) continue;
+    if(![s.id,s.col_id,s.list_id].every(v=>v==null||/^[a-zA-Z0-9_-]+$/.test(v)))continue;
+    if(s.icon&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(s.icon))s.icon=null;
+    for(const prop of ['c1','c2'])if(s[prop]&&!/^#[a-f0-9]{6}$/i.test(s[prop]))s[prop]=null;
     const r = { ...norm(t, s), updated_at:new Date(tsMs(s.updated_at)).toISOString(), deleted:!!s.deleted };
     const key = t + ':' + r.id, k = known.get(key);
     const newer = !k || tsMs(r.updated_at) > tsMs(k.row.updated_at);
@@ -1521,23 +1593,64 @@ function applyRemote(){
   persistNow();                                         // eigene, noch ungespeicherte Änderungen zuerst sichern
   rebuildState();
   hist.u.length = 0; hist.r.length = 0;                 // alte Schnappschüsse würden Änderungen anderer überschreiben
-  state.view === 'board' ? renderBoard() : renderOverview();
+  showView(state.view);
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (applyPending) applyRemote(); }, 60));
 setInterval(() => { if (applyPending) applyRemote(); }, 1500);
+
+// Eine entzogene Freigabe erzeugt für den früheren Empfänger kein Realtime-Event.
+// Deshalb vor jedem Upload auch die vollständige Liste sichtbarer IDs prüfen.
+async function reconcile(){
+  if(!await remote.hasApp(APP_ID)){lock('Keine Freigabe für Listen.');throw Error('Keine Freigabe')}
+  const version=sharingVersion, next=new Map();
+  for(let offset=0;;offset+=1000){
+    const {data,error}=await sb.from('einkauf_lists').select('id,owner_id,shared_with').order('id').range(offset,offset+999);
+    if(error) throw error;
+    for(const {id,owner_id,shared_with} of data)next.set(id,{owner_id,shared_with});
+    if(data.length<1000)break;
+  }
+  if(version!==sharingVersion){syncAgain=true;return}
+  const changed=JSON.stringify([...next])!==JSON.stringify([...permissions]);
+  const lost=[...permissions.keys()].filter(id=>!next.has(id));
+  for(const [k,v] of known)if(v.row.t==='lists'&&!next.has(v.row.id)&&!v.dirty&&!lost.includes(v.row.id))lost.push(v.row.id);
+  if(lost.length){
+    if(ready){document.activeElement?.blur();persistNow();closeSheet();if(drag)onCancel({pointerId:drag.id});pending=null}
+    const removed=[];
+    for(const [key,{row}] of known)if(lost.includes(row.t==='lists'?row.id:row.list_id)){
+      known.delete(key);base.delete(key);removed.push(key);
+    }
+    if(ready){
+      hist.u.length=hist.r.length=0;rebuildState();
+      board.innerHTML='';titleEl.textContent='';chips.innerHTML='';renderOverview();showView('overview');
+      toast('Listenfreigaben wurden aktualisiert');
+    }
+    if(idbOk)await IDB.forget(removed);
+  }
+  if(changed||lost.length){
+    permissions=next;
+    for(const t of TABLES)await metaSet('cursor:'+t,null);
+    await metaSet('permissions',[...permissions]);
+    if(ready){showBadge();if(state.view==='overview')renderOverview()}
+  }
+}
+function lock(message){
+  ready=false;noAccess=true;stopRealtime();
+  document.body.innerHTML='<main style="padding:40px 20px"><a class="pill-btn" href="../">← GUDE Apps</a><p>'+esc(message)+'</p><button class="pill-btn primary" onclick="location.reload()">Erneut versuchen</button></main>';
+}
 
 /* ---------- Sync-Lauf ---------- */
 let syncing = false, syncAgain = false, syncT = 0;
 function scheduleSync(ms = 1500){ clearTimeout(syncT); syncT = setTimeout(syncNow, ms); }
 async function syncNow(){
   clearTimeout(syncT);
-  if (!remote || !session || noAccess) return;
+  if (!ready || !remote || !session || noAccess) return;
   if (!navigator.onLine){ setStatus('offline'); return; }
   if (syncing){ syncAgain = true; return; }
   syncing = true; setStatus('sync');
   let remoteChanged = 0;
   try {
     persistNow();
+    await reconcile();
     // 1) Hochladen (Antwort des Servers wird zurückgemischt, falls er eine neuere Version behalten hat)
     for (const t of TABLES){
       const dirty = [...known.entries()].filter(([, v]) => v.dirty && v.row.t === t);
@@ -1576,7 +1689,7 @@ async function syncNow(){
 }
 addEventListener('online', () => scheduleSync(300));
 addEventListener('offline', () => { if (session) setStatus('offline'); });
-setInterval(() => { if (session && !document.hidden) syncNow(); }, 60000);
+setInterval(() => { if (session && !document.hidden) syncNow(); }, 20000);
 
 function startRealtime(){
   if (!remote?.subscribe || rtChannel) return;
@@ -1594,10 +1707,10 @@ async function initRemote(){
   }
   remote.onAuth?.((ev, s) => {
     session = s || null;
-    if (ev === 'SIGNED_OUT'){ stopRealtime(); setStatus('local'); }
+    if(ev==='SIGNED_OUT'||(account&&account!==s?.user.id)){lock('Sitzung beendet.');location.replace('../')}
   });
   try { session = await remote.getSession(); } catch { session = null; }
-  if (session){ if (await checkAccess()){ startRealtime(); syncNow(); } } else setStatus('local');
+  
 }
 /* Freigabe in GUDE Apps prüfen. Ohne Freigabe kein Sync (die Datenbank würde ohnehin ablehnen). */
 let noAccess = false;
@@ -1640,7 +1753,7 @@ async function importBackup(file){
     let n = 0;
     for (const t of TABLES) n += mergeRows(t, data.rows.filter(r => r.t === t), true);
     rebuildState(); hist.u.length = 0; hist.r.length = 0;
-    state.view === 'board' ? renderBoard() : renderOverview();
+    showView(state.view);
     scheduleSync(300);
     toast(n ? `${n} Einträge aus dem Backup übernommen` : 'Backup ist nicht neuer als der aktuelle Stand');
   } catch(e){ toast('Backup konnte nicht gelesen werden: ' + (e.message || e)); }
@@ -1704,22 +1817,45 @@ function openSettings(){
 
 /* ---------- Start ---------- */
 async function boot(){
+  await initRemote();
+  if(!session)return lock('Bitte melde dich bei GUDE Apps an.');
+  account=session.user.id;PREFS_KEY+=account;
   loadPrefs();
+  if(!state.current)state.view="overview";
   try {
     await IDB.ensure();
+    permissions=new Map(await metaGet('permissions')||[]);
     const recs = await IDB.all('rows');
     recs.forEach(rec => { if (rec?.row?.t) known.set(rec.k, { row:rec.row, sig:JSON.stringify(norm(rec.row.t, rec.row)), dirty:!!rec.dirty }); });
   } catch(e){ idbOk = false; console.warn('IndexedDB', e); toast('Lokaler Speicher nicht verfügbar – Änderungen gehen beim Schließen verloren'); }
-  if (!known.size) seedDefaults();
+  if(navigator.onLine){
+    try{
+      await reconcile();
+      for(const t of TABLES){
+        let offset=0;
+        for(;;){
+          const {data,error}=await sb.from(SERVER_TABLE[t]).select('*').order('id').range(offset,offset+999);
+          if(error)throw error;
+          mergeRows(t,data);
+          if(data.length<1000)break;
+          offset+=1000;
+        }
+      }
+      await metaSet('verified',true);
+    }catch(e){if(!noAccess)lock('Listen konnten nicht geladen werden. Bitte prüfe die Verbindung.');return}
+  }else if(!await metaGet('verified'))return lock('Beim ersten Start ist eine Verbindung erforderlich.');
+  if(noAccess)return;
+  $('#app').hidden=false;
   rebuildState();
   ready = true;
   renderDoneBtn();
   showView(state.view);
   setStatus('local');
-  initRemote();
+  startRealtime();syncNow();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('../sw.js', { scope:'../' }).catch(() => {});
 }
-boot();
+addEventListener('pageshow', e=>{if(e.persisted)location.reload()});
+boot().catch(()=>lock('Bitte öffne Listen erneut.'));
 
 </script>
 </body>
