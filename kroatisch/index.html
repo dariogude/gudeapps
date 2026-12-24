@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#A51F32">
+<title>Kroatisch · GUDE Apps</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+body{margin:0;font:16px/1.5 system-ui;color:#44232A;background:#FFF1F1}
+main{max-width:420px;padding:24px;margin:12vh auto}a{color:#A51F32}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#warning{position:fixed;bottom:0;background:#902e23;color:white;padding:12px;z-index:2}
+</style>
+</head>
+<body>
+<main><a href="../">← GUDE Apps</a><h1>Kroatisch</h1><p role="status">Lernkarten werden geladen …</p></main>
+<div id="warning" hidden role="alert">Lernstand konnte nicht gespeichert werden. Bitte sichere ihn unter „Mehr“ als Backup.</div>
+<script src="../shared/config.js"></script>
+<script src="../shared/supabase-2.118.0.js"></script>
+<script>
+'use strict';
+let trainer,uid,client;
+function stop(text){
+ trainer?.remove();trainer=null;
+ document.querySelector('main').hidden=false;
+ document.querySelector('p').textContent=text;
+}
+async function content(path){
+ const r=await fetch(path);
+ if(!r.ok)throw Error(path);
+ return r.text();
+}
+// Sandbox: nur den privaten Lernstand des angemeldeten Kontos übergeben.
+function bridge(saved){
+ let value=saved;
+ Object.defineProperty(window,'localStorage',{value:{
+  getItem:key=>key==='rijeci.v1'?value:null,
+  setItem:(key,v)=>{if(key==='rijeci.v1'){value=String(v);parent.postMessage({progress:value},'*')}}
+ }});
+}
+addEventListener('message',e=>{
+ if(!trainer||!uid||e.source!==trainer.contentWindow||e.origin!=='null'||!e.data)return;
+ if(e.data.home===true){location.replace('../');return}
+ if(typeof e.data.progress!=='string')return;
+ try{localStorage.setItem('gude.rijeci.v1.'+uid,e.data.progress);document.querySelector('#warning').hidden=true}
+ catch{document.querySelector('#warning').hidden=false}
+});
+async function openTrainer(){
+ try{
+  client=supabase.createClient(GUDE_APPS.supabaseUrl,GUDE_APPS.supabaseKey);
+  const {data:{session}}=await client.auth.getSession();
+  if(!session)return stop('Bitte melde dich zuerst bei GUDE Apps an.');
+  uid=session.user.id;
+  client.auth.onAuthStateChange((event,s)=>{
+   if(event==='SIGNED_OUT'||(s&&s.user.id!==uid)){uid=null;stop('Bitte melde dich erneut an.')}
+  });
+  const {data,error}=await client.rpc('has_app',{p_app:'kroatisch'});
+  if(error)throw error;
+  if(!data)return stop('Für Kroatisch fehlt dir die Freigabe.');
+  const [html,json]=await Promise.all([content('trainer.html.txt'),content('aufbau.json')]);
+  const pack=JSON.parse(json);
+  if(!uid||pack.format!=='rijeci-pack'||pack.cards.length!==1335||pack.decks.length!==31||pack.lessons.length!==22||pack.forms.length!==16||!html.includes('installBundledContent'))throw Error();
+  const encode=v=>JSON.stringify(v).replaceAll('<','\\u003c');
+  let saved=null;
+  try{saved=localStorage.getItem('gude.rijeci.v1.'+uid)}catch{document.querySelector('#warning').hidden=false}
+  const scripts='<script type="application/json" id="gude-aufbau">'+encode(pack)+'<\/script><script>('+bridge.toString()+')('+encode(saved)+')<\/script>';
+  trainer=document.createElement('iframe');trainer.title='Kroatisch – Riječi';
+  trainer.setAttribute('sandbox','allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox');
+  trainer.setAttribute('allowfullscreen','');
+  trainer.referrerPolicy='no-referrer';
+  trainer.srcdoc=html.replace('</head>',()=>scripts+'</head>');
+  document.body.append(trainer);document.querySelector('main').hidden=true;
+ }catch{stop('Kroatisch konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite erneut.')}
+}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+openTrainer();
+</script>
+</body></html>

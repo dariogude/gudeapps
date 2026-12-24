@@ -18,6 +18,7 @@ apps/
 ├─ kochbuch/index.html     Rezepte + Wochenplan   → Tabellen kochbuch_*
 ├─ fitness/index.html      Übungen, Pläne, Kalender → bisherige Fitness-Tabellen
 ├─ listen/index.html       Einkaufslisten         → Tabellen einkauf_*
+├─ kroatisch/              Kroatisch/Riječi, Aufbaupaket, Lernstand lokal pro Konto
 └─ _db/                    SQL-Skripte (werden von GitHub Pages nicht veröffentlicht)
 ```
 
