@@ -26,6 +26,7 @@
   --again: #C2352B; --again-wash: #FBEBE9;
   --hard: #A2650F;  --hard-wash: #FBF1E0;
   --good: #2C7A4C;  --good-wash: #E6F3EB;
+  --perfect: #1F6B40; --on-perfect: #FFFFFF; /* „Sitzt perfekt“: dunkelgrün gefüllt */
   --input: #FFF8DA; --input-line: #DCC57A; --input-focus: #B8962A;
   --seq0: #D7DCE5; --seq1: #B8C6F3; --seq2: #6F8AE6; --seq3: #2346C0;
   --hero: #2346C0; --hero-ink: #FFFFFF; --hero-ink2: rgba(255,255,255,.8); --hero-btn: #FFFFFF; --hero-btn-ink: #19349A; --hero-btn-press: #DDE5FB;
@@ -47,6 +48,7 @@
     --royal: #8EA6FF; --royal-press: #B4C4FF; --royal-wash: #1E2A4D; --on-royal: #0D1322;
     --again: #FF8B80; --again-wash: #3A1F22; --hard: #E7AA4F; --hard-wash: #33281A;
     --good: #6DC795; --good-wash: #18302A;
+    --perfect: #2C7A4C;
     --input: #2A2714; --input-line: #6B5F2A; --input-focus: #C9AE4C;
     --seq0: #2C3651; --seq1: #3C4F8F; --seq2: #6380E6; --seq3: #A9BAFF;
     --hero: #24388F; --hero-ink2: rgba(255,255,255,.78); --hero-btn: #EEF1FA; --hero-btn-ink: #15203B; --hero-btn-press: #CFD8F3;
@@ -63,6 +65,7 @@
   --royal: #8EA6FF; --royal-press: #B4C4FF; --royal-wash: #1E2A4D; --on-royal: #0D1322;
   --again: #FF8B80; --again-wash: #3A1F22; --hard: #E7AA4F; --hard-wash: #33281A;
   --good: #6DC795; --good-wash: #18302A;
+  --perfect: #2C7A4C;
   --input: #2A2714; --input-line: #6B5F2A; --input-focus: #C9AE4C;
   --seq0: #2C3651; --seq1: #3C4F8F; --seq2: #6380E6; --seq3: #A9BAFF;
   --hero: #24388F; --hero-ink2: rgba(255,255,255,.78); --hero-btn: #EEF1FA; --hero-btn-ink: #15203B; --hero-btn-press: #CFD8F3;
@@ -126,7 +129,7 @@ a { color: var(--royal); }
 .focusbar .num { transition: opacity var(--t2) var(--ease); }
 .focusbar.chip-on .num { opacity: 0; }
 .plan-chip svg { width: 16px; height: 16px; stroke-width: 2.6; color: var(--good); }
-.plan-chip.r1 svg { color: var(--again); } .plan-chip.r2 svg { color: var(--hard); }
+.plan-chip.r1 svg { color: var(--again); } .plan-chip.r2 svg { color: var(--hard); } .plan-chip.r5 svg { color: var(--perfect); }
 
 main { width: 100%; max-width: 640px; margin: 0 auto; overflow-x: clip;
   padding: 4px 20px calc(var(--tab-h) + env(safe-area-inset-bottom) + 32px); }
@@ -243,6 +246,7 @@ main.wide { max-width: 1080px; }
 .hero .tip-btn[aria-expanded="true"] { background: rgba(255,255,255,.18); color: var(--hero-ink); }
 .hero-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 18px; }
 .hero-count { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--hero-ink2); }
+.hero-wait { display: block; margin-top: 2px; font-size: 13.5px; }
 .hero-count b { display: block; margin-bottom: 6px; font-family: var(--serif); font-weight: 600; font-size: 56px; line-height: .95; letter-spacing: -.02em;
   font-variant-numeric: lining-nums tabular-nums; color: var(--hero-ink); }
 .hero-btn { background: var(--hero-btn); color: var(--hero-btn-ink); }
@@ -424,8 +428,15 @@ textarea.field { min-height: 88px; resize: vertical; line-height: 1.45; }
 .rate.suggest { box-shadow: 0 0 0 2px var(--c); }
 .rate.r1 { --c: var(--again); --w: var(--again-wash); } .rate.r2 { --c: var(--hard); --w: var(--hard-wash); }
 .rate.r3 { --c: var(--good); --w: var(--good-wash); }
-.rate-foot { display: flex; align-items: center; justify-content: space-between; min-height: 38px; margin-top: 4px; }
+.rate-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; margin-top: 4px; }
 .rate-foot .link { padding: 8px 2px; font-size: 14.5px; }
+.rate-foot .spacer { flex: 1; }
+/* „Sitzt perfekt“: klein wie „Kannte ich schon“, dunkelgrün gefüllt – verschiebt um mindestens 30 Tage */
+.perfect { position: relative; flex: none; height: 32px; padding: 0 13px; border: 0; border-radius: 16px; background: var(--perfect); color: var(--on-perfect);
+  font: 600 14.5px/1 var(--sans); white-space: nowrap; transition: transform var(--t1), filter var(--t1); }
+.perfect::after { content: ''; position: absolute; inset: -7px -4px; }
+.perfect:active { transform: scale(.95); filter: brightness(.9); }
+@media (max-width: 359px) { .rate-foot .link, .perfect { font-size: 13.5px; } .perfect { padding: 0 10px; } }
 .kbd-hint { display: none; text-align: center; font-size: 12px; color: var(--ink3); margin-top: 8px; }
 @media (hover: hover) and (pointer: fine) { .kbd-hint { display: block; } }
 /* Aufdecken: Linie zieht sich, Antwort und Knöpfe steigen kurz versetzt auf (.jr = just revealed) */
@@ -563,6 +574,7 @@ textarea.field { min-height: 88px; resize: vertical; line-height: 1.45; }
 .chart rect.hit { fill: transparent; cursor: pointer; }
 .chart .axis { stroke: var(--rule2); stroke-width: 1; }
 .chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .ref { stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 4 4; pointer-events: none; }
 .chart text { fill: var(--ink3); font-size: 11px; font-family: var(--sans); }
 .chart .bar { fill: var(--royal); transform-box: fill-box; transform-origin: 50% 100%; transition: fill var(--t1); }
 .chart .bar.dim { fill: var(--seq1); }
@@ -1345,7 +1357,7 @@ if (typeof module !== 'undefined') module.exports = FSRS;
 
 /* WorkWords – Business-English-Vokabeltrainer. Alle Daten bleiben lokal (localStorage).
    Wochenplan: Vokabeln täglich (fest), Wochenübungen und Lesson frei innerhalb der Kalenderwoche. */
-const APP_VERSION = '0.4.1';
+const APP_VERSION = '0.5.0';
 const STORE_KEY = 'workwords.v1';
 const pack = JSON.parse(document.getElementById('aufbau').textContent);
 const topics = new Map(pack.decks.map((d,i)=>[d.name,'business-'+(i+1)]));
@@ -1404,7 +1416,7 @@ for (const [a, b] of RELATED_RAW) for (const [x, y] of [[slug(a), slug(b)], [slu
 // ---------- Zustand ----------
 function defaults() {
   return { v: 3, created: Date.now(), onboarded: false,
-    settings: { newPerDay: 6, retention: 0.9, recv: true, prod: true, typing: true, accent: 'en-GB', autoplay: false,
+    settings: { newPerDay: 6, dailyCap: 25, restRecv: true, restMastered: true, retention: 0.9, recv: true, prod: true, typing: true, accent: 'en-GB', autoplay: false,
       theme: 'auto', dayStart: 4, haptics: true, autoStart: false, extrasPerWeek: 3, lessons: true,
       decks: ['mine', ...DECKS.map((d) => d.id)] },
     cards: {}, custom: [], packs: [], notes: {}, suspended: {}, days: {}, log: [], extras: [], lessonsDone: {}, lessonLog: [], weeks: {} };
@@ -1502,13 +1514,16 @@ function fmtIn(days) {
   if (days < 365) return `in ${Math.round(days / 30.4)} Monaten`;
   return `in ${(days / 365).toFixed(1).replace('.', ',')} Jahren`;
 }
+const fmtInDays = (days) => (days >= 14 && days < 60 ? `in ${days} Tagen` : fmtIn(days)); // „Sitzt perfekt“: die 30 Tage wörtlich
 
 // ---------- Karten & Planung ----------
 const key = (id, t) => id + '|' + t;
 const types = () => [S.settings.recv && 'r', S.settings.prod && 'p'].filter(Boolean);
 function cardLevel(c) { if (!c) return 0; if (c.st !== 2) return 1; return c.s >= 21 ? 3 : 2; }
 function wordLevel(w) {
-  const cs = types().map((t) => S.cards[key(w.id, t)]);
+  let ts = types(); const r = S.cards[key(w.id, 'r')];
+  if (ts.length > 1 && r && restKind(w, 'r', r) === 'p') ts = ['p']; // Verstehen ruht: Der Stand des Begriffs hängt an der Anwenden-Karte
+  const cs = ts.map((t) => S.cards[key(w.id, t)]);
   if (cs.every((c) => !c)) return 0;
   if (cs.some((c) => !c || c.st !== 2)) return 1;
   return cs.every((c) => c.s >= 21) ? 3 : 2;
@@ -1532,9 +1547,20 @@ function urgency(c, today) { return c.st !== 2 ? -1 : FSRS.retrievability(Math.m
 function activeWords() { const a = new Set(S.settings.decks); return WORDS.filter((w) => a.has(w.deck) && !S.suspended[w.id]); }
 
 const REQ_SOON = 3, REQ_LATER = 6; // Wiedervorlage in der laufenden Runde (Positionen)
-/** Berechnet die Folge einer Bewertung g (1–4) – ohne Seiteneffekte. */
+const PERFECT_DAYS = 30;           // „Sitzt perfekt“: frühestens nach so vielen Tagen wieder
+const REST_AFTER = 7;              // Verstehen ruht, sobald Anwenden so viele Tage Stabilität hat
+const MASTER_DAYS = 100;           // ab dieser Stabilität gilt eine Karte als gemeistert
+const REST_R = 0.8;                // Gemeistertes kommt erst zur Kontrolle, wenn die Abrufwahrscheinlichkeit so weit gefallen ist
+/** Berechnet die Folge einer Bewertung g (1–5) – ohne Seiteneffekte. */
 function schedule(prev, g, today, preview) {
   const dr = S.settings.retention, MAX = 36500;
+  if (g === 5) { // „Sitzt perfekt“: wie „Kannte ich schon“, aber frühestens in 30 Tagen wieder
+    const c = schedule(prev, 4, today, true).card;
+    c.s = Math.max(c.s, PERFECT_DAYS);
+    const ivl = Math.max(PERFECT_DAYS, FSRS.nextInterval(c.s, dr));
+    Object.assign(c, { st: 2, step: 0, due: today + ivl }); if (c.pass == null) c.pass = today;
+    return { card: c, ivl };
+  }
   const ivlOf = (s, elapsed) => { const i = FSRS.nextInterval(s, dr); return preview ? i : FSRS.fuzz(i, elapsed, MAX); };
   if (!prev) {
     const m = FSRS.nextState(null, 0, g);
@@ -1563,6 +1589,21 @@ function schedule(prev, g, today, preview) {
   return { card: c, ivl };
 }
 
+/** Entlastung der Tagesrunde – ohne die gespeicherten Karten zu ändern (Schalter aus: alles kommt wie geplant zurück).
+ *  'p': Die Verstehen-Karte ruht, solange die Anwenden-Karte desselben Begriffs sitzt (Wiederholung, Stabilität ab REST_AFTER).
+ *  'm': Gemeistertes (Stabilität ab MASTER_DAYS) kommt erst zur Kontrolle, wenn die Abrufwahrscheinlichkeit auf REST_R gefallen ist. */
+function restKind(w, t, c) {
+  const st = S.settings;
+  if (!c || c.st !== 2) return '';
+  if (t === 'r' && st.restRecv && st.prod && st.recv) { const p = S.cards[key(w.id, 'p')]; if (p && p.st === 2 && p.s >= REST_AFTER) return 'p'; }
+  return st.restMastered && c.s >= MASTER_DAYS ? 'm' : '';
+}
+/** Tag, an dem die Karte in der Tagesrunde wieder dran ist. Infinity: ruht, solange Anwenden sitzt. */
+function dueDay(w, t, c) {
+  const k = restKind(w, t, c);
+  return k === 'p' ? Infinity : k === 'm' ? Math.max(c.due, c.last + FSRS.nextInterval(c.s, REST_R)) : c.due;
+}
+
 /** Reihenfolge neuer Begriffe: eigene/importierte und mitgelieferte abwechselnd, Themen im Wechsel (Interleaving). */
 function newOrder(words) {
   const by = new Map();
@@ -1577,9 +1618,11 @@ function newOrder(words) {
   return out;
 }
 
-/** Karten für eine Runde. Ohne Angabe: die Tagesrunde – Fälliges plus die neuen Begriffe des Tages.
+/** Karten für eine Runde. Ohne Angabe: die Tagesrunde – Fälliges plus die neuen Begriffe des Tages, zusammen höchstens
+ *  settings.dailyCap Karten (0 = ohne Grenze). Wiederholungen kommen zuerst, die ältesten vorn; Neues füllt die übrigen Plätze.
+ *  Was heute schon beantwortet ist, zählt mit – auch aus freien Runden. Ruhende Karten (dueDay) lässt die Tagesrunde aus.
  *  opt.free: freie Runde mit höchstens opt.limit Karten – Fälliges zuerst, dann Neues, dann vorgezogene Wiederholungen
- *  der wackeligsten Karten. opt.filter schränkt auf Vokabeln oder Phrasen ein. */
+ *  der wackeligsten Karten (auch ruhende). opt.filter schränkt auf Vokabeln oder Phrasen ein. */
 function buildQueue(opt = {}) {
   const today = dayIndex(), st = S.settings, ts = types(), free = !!opt.free, limit = opt.limit || 10;
   const learn = [], due = [], newR = [], newP = [], early = [];
@@ -1592,23 +1635,32 @@ function buildQueue(opt = {}) {
       if (!c) continue;
       const sib = S.cards[key(w.id, t === 'r' ? 'p' : 'r')];
       if (ts.length > 1 && sib && sib.last === today && c.last !== today) continue; // Geschwister nicht am selben Tag
-      if (c.due > today) { if (c.st === 2 && c.last < today) ahead.push({ k: key(w.id, t), c }); continue; }
+      if (dueDay(w, t, c) > today) { if (c.st === 2 && c.last < today) ahead.push({ k: key(w.id, t), c }); continue; }
       cand.push({ k: key(w.id, t), c });
     }
     if (cand.length > 1) cand = [cand.sort((a, b) => urgency(a.c, today) - urgency(b.c, today))[0]];
     for (const x of cand) (x.c.st === 2 ? due : learn).push(x);
     const fresh = ts.includes('p') && !p && (!ts.includes('r') || (r && r.pass != null && r.pass < today && r.last < today && !cand.length));
-    if (ts.includes('r') && !r) newR.push(w);
+    if (ts.includes('r') && !r && !cand.length) newR.push(w); // nie zwei Karten desselben Begriffs in einer Runde
     if (fresh) newP.push(w);
     else if (free && !cand.length && ahead.length) early.push(ahead.sort((a, b) => urgency(a.c, today) - urgency(b.c, today))[0]);
   }
   const ds = S.days[today] || {};
   const orderR = newOrder(newR), orderP = newP.sort((a, b) => (S.cards[key(a.id, 'r')] || {}).pass - (S.cards[key(b.id, 'r')] || {}).pass);
   shuffle(due).sort((a, b) => a.c.due - b.c.due);
-  let head = learn, revs = due, selR, selP;
+  let head = learn, revs = due, selR, selP, wait = 0;
   if (!free) {
-    selR = orderR.slice(0, Math.max(0, st.newPerDay - (ds.n || 0)));
-    selP = orderP.slice(0, Math.max(0, st.newPerDay - (ds.np || 0)));
+    const qR = orderR.slice(0, Math.max(0, st.newPerDay - (ds.n || 0))), qP = orderP.slice(0, Math.max(0, st.newPerDay - (ds.np || 0)));
+    if (st.dailyCap > 0) {
+      // Plätze für heute: die Grenze abzüglich der heute schon beantworteten Karten und der angefangenen von früher
+      let room = Math.max(0, st.dailyCap - capUsed(ds) - learn.filter((x) => x.c.last < today).length);
+      revs = due.slice(0, room); wait = due.length - revs.length; room -= revs.length;
+      selR = []; selP = [];
+      while (room > 0 && (qP.length || qR.length)) { // abwechselnd Anwenden und Verstehen
+        if (qP.length) { selP.push(qP.shift()); room--; }
+        if (room > 0 && qR.length) { selR.push(qR.shift()); room--; }
+      }
+    } else { selR = qR; selP = qP; }
   } else {
     head = learn.slice(0, limit); revs = due.slice(0, limit - head.length);
     let room = limit - head.length - revs.length;
@@ -1632,26 +1684,41 @@ function buildQueue(opt = {}) {
   }
   const rk = revs.map((x) => x.k), merged = rk.slice();
   news.forEach((k, i) => merged.splice(Math.round((i + 1) * rk.length / (news.length + 1)) + i, 0, k));
-  return { queue: head.map((x) => x.k).concat(merged), counts: { learn: head.length, review: rk.length, newR: selR.length, newP: selP.length } };
+  return { queue: head.map((x) => x.k).concat(merged), counts: { learn: head.length, review: rk.length, newR: selR.length, newP: selP.length, wait } };
 }
+/** Karten, die heute schon auf die Tagesgrenze zählen: jede fällige oder neue Karte einmal (cq). Tage aus älteren Versionen
+ *  kennen den Zähler nicht – dort gilt die Summe aus fälligen Wiederholungen und neuen Karten. */
+const capUsed = (ds) => (ds.cq != null ? ds.cq : (ds.rr || 0) + (ds.n || 0) + (ds.np || 0));
 function estimateMin(c) { return Math.max(1, Math.round(((c.learn + c.review) * 9 + c.newR * 26 + c.newP * 20) / 60)); }
-/** Voraussichtliche Tagesrunde von morgen: fällige Wiederholungen (eine Karte je Begriff) plus die neuen Karten des Tages. */
+/** Voraussichtliche Tagesrunde von morgen: fällige Wiederholungen (eine Karte je Begriff) plus die neuen Karten des Tages,
+ *  zusammen höchstens die Tagesgrenze. */
 function tomorrowCount() {
-  const next = dayIndex() + 1, ts = types(), cap = S.settings.newPerDay;
+  const next = dayIndex() + 1, ts = types(), perDay = S.settings.newPerDay, cap = S.settings.dailyCap;
   let due = 0, nR = 0, nP = 0;
   for (const w of activeWords()) {
     const r = S.cards[key(w.id, 'r')], p = S.cards[key(w.id, 'p')];
-    const has = ts.some((t) => { const c = S.cards[key(w.id, t)]; return c && c.due <= next; });
+    const has = ts.some((t) => { const c = S.cards[key(w.id, t)]; return c && dueDay(w, t, c) <= next; });
     if (has) due++;
     if (ts.includes('r') && !r) nR++;
     if (ts.includes('p') && !p && !has && (!ts.includes('r') || (r && r.pass != null))) nP++;
   }
-  return due + Math.min(nR, cap) + Math.min(nP, cap);
+  const n = due + Math.min(nR, perDay) + Math.min(nP, perDay);
+  return cap > 0 ? Math.min(cap, n) : n;
 }
 function dueOn(di) {
   let n = 0;
-  for (const w of activeWords()) for (const t of types()) { const c = S.cards[key(w.id, t)]; if (c && c.due === di) n++; }
+  for (const w of activeWords()) for (const t of types()) { const c = S.cards[key(w.id, t)]; if (c && dueDay(w, t, c) === di) n++; }
   return n;
+}
+/** Ruhende Karten der aktiven Begriffe: Verstehen (Anwenden sitzt) und Gemeistertes. */
+function restCounts() {
+  const today = dayIndex(), o = { p: 0, m: 0, cards: 0 };
+  for (const w of activeWords()) for (const t of types()) {
+    const c = S.cards[key(w.id, t)]; if (!c) continue;
+    o.cards++; const k = restKind(w, t, c);
+    if (k === 'p') o.p++; else if (k === 'm' && dueDay(w, t, c) > today) o.m++;
+  }
+  return o;
 }
 
 // ---------- Antwort prüfen ----------
@@ -1713,7 +1780,7 @@ function speak(text) {
 }
 
 // ---------- Bewertung & Tooltips ----------
-const RATE_NAME = { 1: 'Nicht gewusst', 2: 'Mit Mühe', 3: 'Gewusst', 4: 'Kannte ich schon' };
+const RATE_NAME = { 1: 'Nicht gewusst', 2: 'Mit Mühe', 3: 'Gewusst', 4: 'Kannte ich schon', 5: 'Sitzt perfekt' };
 const RATE_ICON = { 1: 'no', 2: 'meh', 3: 'yes' };
 /** Info-Knopf mit Tooltip. content ist Text (wird escaped) oder – bei html=true – eigenes, vertrauenswürdiges HTML. */
 function tipBtn(content, label, html) {
@@ -1765,7 +1832,7 @@ window.addEventListener('popstate', () => {
 function openRound(round) {
   const reuse = takeOver();
   UI.session = Object.assign({ done: 0, revealed: false, typed: '', check: null, hint: false, t0: Date.now(), cardT0: Date.now(),
-    tally: [0, 0, 0, 0, 0], newCount: 0, missed: [], undo: [] }, round);
+    tally: [0, 0, 0, 0, 0, 0], newCount: 0, missed: [], undo: [] }, round);
   UI.tab = round.home;
   if (!S.onboarded) { S.onboarded = true; save(); }
   if (!reuse) pushLayer();
@@ -1804,7 +1871,7 @@ function suggested() {
 function rate(g) {
   const ss = UI.session, cur = current(); if (!ss || !cur || !ss.revealed) return;
   const today = dayIndex(), prev = cur.c ? Object.assign({}, cur.c) : undefined;
-  const ahead = !!prev && prev.st === 2 && prev.due > today; // freie Runde: Wiederholung vor dem geplanten Termin
+  const ahead = !!prev && prev.st === 2 && dueDay(cur.w, cur.t, prev) > today; // freie Runde: vor dem Termin oder ruhend
   ghostCard(g >= 3 ? 'fly' : 'sink'); // gewusst: fliegt weg – sonst sinkt die Karte zurück in den Stapel
   ss.undo.push({ k: cur.k, prev, day: today, prevDay: S.days[today] ? Object.assign({}, S.days[today]) : undefined,
     queue: ss.queue.slice(), done: ss.done, tally: ss.tally.slice(), missed: ss.missed.slice(), newCount: ss.newCount, logLen: S.log.length });
@@ -1813,6 +1880,7 @@ function rate(g) {
   S.cards[cur.k] = res.card;
   const ds = S.days[today] || (S.days[today] = { n: 0, np: 0, rv: 0, rr: 0, ok: 0, ms: 0 });
   ds.ms += Math.min(60000, Date.now() - ss.cardT0); ds.rv++;
+  if (!ahead && (!prev || prev.last < today)) ds.cq = capUsed(ds) + 1; // zählt einmal auf die Tagesgrenze, Vorgezogenes und Ruhendes nicht
   if (!prev) { if (cur.t === 'r') ds.n++; else ds.np++; ss.newCount++; }
   if (prev && prev.st === 2 && !ahead) { ds.rr++; if (g > 1) ds.ok++; } // Behaltensquote: nur fällige Wiederholungen
   if (!ds.done && !buildQueue().queue.length) { ds.done = 1; UI.justDone = 'day'; } // Tagesrunde leer: der Tag bekommt seinen Haken
@@ -1826,7 +1894,7 @@ function rate(g) {
   if (S.settings.haptics && navigator.vibrate) { try { navigator.vibrate(g === 1 ? [10, 50, 10] : 8); } catch (e) { /* egal */ } }
   if (!ss.queue.length) { finishSession(false); return; }
   render(); markCard('rise'); autoplay('front');
-  showPlanChip(g, res.requeue === REQ_SOON ? 'gleich nochmal' : res.requeue != null ? 'später nochmal' : 'wieder ' + fmtIn(res.ivl));
+  showPlanChip(g, res.requeue === REQ_SOON ? 'gleich nochmal' : res.requeue != null ? 'später nochmal' : 'wieder ' + (g === 5 ? fmtInDays : fmtIn)(res.ivl));
 }
 function undo() {
   const ss = UI.session; if (!ss || !ss.undo.length) return;
@@ -1984,8 +2052,11 @@ function homeTip(c) {
   if (c.learn + c.review) p.push(plural(c.learn + c.review, 'Wiederholung', 'Wiederholungen'));
   if (c.newR) p.push(plural(c.newR, 'neuer Begriff', 'neue Begriffe'));
   if (c.newP) p.push(`${c.newP} erstmals aktiv anwenden`);
+  if (c.wait) p.push(`<br>${waitText(c.wait)} Die Grenze von ${S.settings.dailyCap} Karten pro Tag stellst du unter Mehr → Lernen ein.`);
   return p.join('<br>');
 }
+/** Fällige Wiederholungen, die heute nicht mehr in die Tagesgrenze passen. */
+const waitText = (n) => `${plural(n, 'weitere Wiederholung ist', 'weitere Wiederholungen sind')} fällig und ${n === 1 ? 'rückt' : 'rücken'} an den nächsten Tagen nach.`;
 /** Aufgabenliste. Zeilen mit act sind Knöpfe; erledigte Zeilen ohne act stehen nur da (grüner Haken). */
 function planList(items) {
   return `<ul class="plan">${items.map((x) => {
@@ -2025,14 +2096,14 @@ function viewHome() {
     hero = `<section class="hero">
       <div class="hero-top"><h2>Heute</h2>${tipBtn(homeTip(c), 'Was steht heute an?', true)}</div>
       <div class="hero-main">
-        <p class="hero-count"><b>${n}</b>${n === 1 ? 'Karte' : 'Karten'}, ca. ${estimateMin(c)} Min.</p>
+        <p class="hero-count"><b>${n}</b>${n === 1 ? 'Karte' : 'Karten'}, ca. ${estimateMin(c)} Min.${c.wait ? `<span class="hero-wait">${c.wait} ${c.wait === 1 ? 'wartet' : 'warten'}</span>` : ''}</p>
         <button class="mini-stack" data-act="start" tabindex="-1" aria-hidden="true"><i></i><i></i><span class="mini-card"><span class="mini-rule"></span><span class="mini-word${en ? ' en' : ''}"${en ? ' lang="en"' : ''}>${esc(en ? fw.en : fw.de)}</span></span></button>
       </div>
       <button class="btn block big hero-btn" data-act="start">Start</button></section>`;
   } else {
     hero = `<section class="hero done">
-      <div class="hero-top"><h2>Heute</h2></div>
-      <div class="hero-done">${DONE_MARK}<p>Alles erledigt<span>morgen ca. ${plural(tomorrowCount(), 'Karte', 'Karten')}</span></p></div>
+      <div class="hero-top"><h2>Heute</h2>${c.wait ? tipBtn(`Die Tagesrunde ist durch. ${waitText(c.wait)}<br><br>Wer mag, holt sie mit „Frei weiterlernen“ schon heute – dort kommen sie zuerst.`, 'Was wartet noch?', true) : ''}</div>
+      <div class="hero-done">${DONE_MARK}<p>${c.wait ? 'Tagesrunde geschafft' : 'Alles erledigt'}<span>${c.wait ? `${c.wait} ${c.wait === 1 ? 'wartet' : 'warten'} · ` : ''}morgen ca. ${plural(tomorrowCount(), 'Karte', 'Karten')}</span></p></div>
       <button class="btn quiet block" data-act="free" data-kind="all">Frei weiterlernen</button></section>`;
   }
   const html = `${hero}${weekCard()}`;
@@ -2077,8 +2148,8 @@ function viewSession() {
   const ss = UI.session, cur = current(); if (!cur) return '';
   const { w, c, t } = cur, isNew = !c, prod = t === 'p';
   const long = w.en.length > 24 ? ' long' : '';
-  const ahead = !isNew && c.st === 2 && c.due > dayIndex();
-  const pills = `${isNew ? '<span class="pill new">Neu</span>' : ahead ? '<span class="pill">Vorgezogen</span>' : ''}<span class="pill ${prod ? 'prod' : ''}">${prod ? 'Anwenden' : 'Verstehen'}</span>`;
+  const ahead = !isNew && c.st === 2 && dueDay(w, t, c) > dayIndex(), rest = ahead && c.due <= dayIndex();
+  const pills = `${isNew ? '<span class="pill new">Neu</span>' : ahead ? `<span class="pill">${rest ? 'Ruht' : 'Vorgezogen'}</span>` : ''}<span class="pill ${prod ? 'prod' : ''}">${prod ? 'Anwenden' : 'Verstehen'}</span>`;
   let body;
   if (!prod) {
     body = `<div class="hw-row"><h2 class="hw${long}" lang="en">${esc(w.en)}</h2>
@@ -2103,15 +2174,16 @@ function viewSession() {
       <p class="kbd-hint">Leertaste: aufdecken</p>`;
   } else {
     const sug = suggested(), today = dayIndex();
-    const plan = [1, 2, 3].concat(isNew ? [4] : []).map((g) => {
+    const plan = [1, 2, 3].concat(isNew ? [4] : [], [5]).map((g) => {
       const r = schedule(c, g, today, true);
-      return `<b>${RATE_NAME[g]}:</b> ${r.requeue === REQ_SOON ? 'gleich nochmal' : r.requeue != null ? 'später in dieser Runde' : fmtIn(r.ivl)}`;
+      return `<b>${RATE_NAME[g]}:</b> ${r.requeue === REQ_SOON ? 'gleich nochmal' : r.requeue != null ? 'später in dieser Runde' : (g === 5 ? fmtInDays : fmtIn)(r.ivl)}`;
     });
     actions = `<div class="rate-grid" role="group" aria-label="Wusstest du es?">${[1, 2, 3].map((g) =>
       `<button class="rate r${g}${sug === g ? ' suggest' : ''}" data-act="rate" data-g="${g}">${ICON[RATE_ICON[g]]}<b>${RATE_NAME[g]}</b></button>`).join('')}</div>
-      <div class="rate-foot">${isNew ? `<button class="link" data-act="rate" data-g="4">Kannte ich schon</button>` : '<span></span>'}
+      <div class="rate-foot">${isNew ? `<button class="link" data-act="rate" data-g="4">Kannte ich schon</button>` : ''}<span class="spacer"></span>
+        <button class="perfect" data-act="rate" data-g="5">Sitzt perfekt</button>
         ${tipBtn('Nächste Wiederholung<br>' + plan.join('<br>'), 'Was passiert nach der Bewertung?', true)}</div>
-      <p class="kbd-hint">Tasten 1–3 bewerten${isNew ? ', 4 = kannte ich schon' : ''}, U nimmt zurück</p>`;
+      <p class="kbd-hint">Tasten 1–3 bewerten${isNew ? ', 4 = kannte ich schon' : ''}, 5 = sitzt perfekt, U nimmt zurück</p>`;
   }
   return `<div class="session">
     <div class="pile" data-n="${Math.max(0, Math.min(2, ss.queue.length - 1))}">
@@ -2127,10 +2199,11 @@ function toolsHtml(w) {
     <button class="link" data-act="open-word" data-id="${esc(w.id)}">${(S.notes[w.id] || {}).own ? 'Eigenen Satz ändern' : 'Eigenen Satz schreiben'}</button></div>`;
 }
 function viewSummary() {
-  const s = UI.summary, ok = s.tally[2] + s.tally[3] + s.tally[4], secs = Math.round(s.ms / 1000);
+  const s = UI.summary, ok = s.tally[2] + s.tally[3] + s.tally[4] + (s.tally[5] || 0), secs = Math.round(s.ms / 1000);
   const q = buildQueue(), left = !s.free && q.queue.length;
   const open = s.free ? [] : weekPlan().items.filter((x) => !x.run).slice(0, 2).map(weekRow);
-  const sub = s.free ? `Frei gelernt: ${KIND[s.free].name}.` : left ? `Noch ${plural(q.queue.length, 'Karte', 'Karten')} offen.` : `Morgen: ca. ${plural(tomorrowCount(), 'Karte', 'Karten')}.`;
+  const sub = s.free ? `Frei gelernt: ${KIND[s.free].name}.` : left ? `Noch ${plural(q.queue.length, 'Karte', 'Karten')} offen.`
+    : `Morgen: ca. ${plural(tomorrowCount(), 'Karte', 'Karten')}.${q.counts.wait ? ` ${q.counts.wait} ${q.counts.wait === 1 ? 'wartet' : 'warten'} noch.` : ''}`;
   return `<section class="summary">
     <div class="result-head">${s.early ? '' : DONE_MARK}<div>
       <p class="big">${s.early ? 'Pause – Fortschritt gespeichert.' : 'Runde geschafft.'}</p>
@@ -2211,7 +2284,7 @@ function wordBodyHtml() {
 
 // ---------- Rendering: Statistik ----------
 function niceMax(v) { if (v <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
-function barChart(id, vals, days, today, unit) {
+function barChart(id, vals, days, today, unit, ref) {
   const W = 340, H = 132, top = 14, bottom = 20, n = vals.length, band = W / n, bw = Math.min(16, band - 6);
   const max = niceMax(Math.max(1, ...vals)), ph = H - top - bottom;
   const bars = vals.map((v, i) => {
@@ -2223,7 +2296,8 @@ function barChart(id, vals, days, today, unit) {
   }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(unit)} pro Tag">
     <line class="grid" x1="0" x2="${W}" y1="${top}" y2="${top}"/><text x="0" y="${top - 4}">${max.toLocaleString('de-DE')}</text>
-    <line class="axis" x1="0" x2="${W}" y1="${H - bottom}" y2="${H - bottom}"/>${bars}</svg>`;
+    <line class="axis" x1="0" x2="${W}" y1="${H - bottom}" y2="${H - bottom}"/>${bars}${
+    ref > 0 && ref <= max ? `<line class="ref" x1="0" x2="${W}" y1="${(H - bottom - ref / max * ph).toFixed(1)}" y2="${(H - bottom - ref / max * ph).toFixed(1)}"/>` : ''}</svg>`;
 }
 const tile = (label, value, unit, sub) => `<div class="tile"><span class="t-l">${label}</span><b class="t-v">${value}${unit ? ` <small>${unit}</small>` : ''}</b><span class="t-s">${sub}</span></div>`;
 /** Zeile einer Balkenliste: Name (mit Zusatz), schmaler Balken für einen Anteil 0–1 oder eigener Inhalt, Wert. */
@@ -2250,7 +2324,8 @@ function viewStats() {
   const byT = { r: [0, 0], p: [0, 0] }; // fällige Wiederholungen der letzten 30 Tage, getrennt nach Kartentyp
   for (const [ts, k, g, pst] of S.log) { const a = byT[k.slice(-1)]; if (!a || pst !== 2 || dayIndex(ts) < today - 29) continue; a[1]++; if (g > 1) a[0]++; }
   const d14 = range(today - 13, today), rv = d14.map((d) => D(d).rv || 0);
-  const f14 = range(today + 1, today + 14), fc = f14.map(dueOn);
+  const f14 = range(today + 1, today + 14), fc = f14.map(dueOn), cap = S.settings.dailyCap, capLine = cap > 0 && cap <= niceMax(Math.max(1, ...fc));
+  const rc = restCounts();
   const act = activeWords(), lvOf = (ws) => { const l = [0, 0, 0, 0]; ws.forEach((w) => l[wordLevel(w)]++); return l; };
   const lv = lvOf(act), learned = (l) => l[1] + l[2] + l[3], sum = (l) => l[0] + learned(l);
   const total = Object.values(S.days).reduce((a, d) => a + (d.rv || 0), 0), activeDays = Object.values(S.days).filter((d) => d.rv).length;
@@ -2283,13 +2358,16 @@ function viewStats() {
     </section>
     <section class="panel chart">${H('Antworten pro Tag', 'Letzte 14 Tage. Tippe auf einen Balken für den Wert.')}${barChart('rv', rv, d14, today, 'Antworten')}
       <p class="cap" id="cap-rv">Ø ${avg} pro Tag</p></section>
-    <section class="panel chart">${H('Vorschau', 'Fällige Wiederholungen der nächsten 14 Tage – ohne neue Begriffe.')}${barChart('fc', fc, f14, today, 'Wiederholungen')}
-      <p class="cap" id="cap-fc">Morgen ${fc[0]}, Spitze ${Math.max(...fc)}</p></section>
-    <section class="panel">${H('Wortschatz', LEGEND_TIP.split('<br><br>')[1])}
+    <section class="panel chart">${H('Vorschau', `Fällige Wiederholungen der nächsten 14 Tage – ohne neue Begriffe und ohne ruhende Karten.${cap > 0 ? `<br><br>Tagesgrenze: ${cap} Karten. Was darüber liegt, rückt an den Folgetagen nach.` : ''}`)}${barChart('fc', fc, f14, today, 'Wiederholungen', cap)}
+      <p class="cap" id="cap-fc">Morgen ${fc[0]}, Spitze ${Math.max(...fc)}${capLine ? ` · gestrichelt: Tagesgrenze ${cap}` : ''}</p></section>
+    <section class="panel">${H('Wortschatz', LEGEND_TIP.split('<br><br>')[1] + (rc.p + rc.m ? `<br><br><b>Ruht zurzeit:</b> Karten, die die Tagesrunde auslässt – Verstehen, solange Anwenden sitzt, und Gemeistertes ab ${MASTER_DAYS} Tagen Stabilität. Ein- und ausschalten unter Mehr → Lernen.` : ''))}
       ${stackHtml(lv)}
       <div class="legend"><span><i style="background:var(--seq0)"></i>Neu ${lv[0]}</span><span><i style="background:var(--seq1)"></i>In Arbeit ${lv[1]}</span><span><i style="background:var(--seq2)"></i>Jung ${lv[2]}</span><span><i style="background:var(--seq3)"></i>Gefestigt ${lv[3]}</span></div>
       <p class="sub-cap">Gelernt nach Art</p>
       <div class="mlist">${kindRow('vocab')}${kindRow('phrase')}</div>
+      ${rc.p + rc.m ? `<p class="sub-cap">Ruht zurzeit, von ${plural(rc.cards, 'Karte', 'Karten')}</p>
+      <div class="mlist" id="rest-list">${S.settings.restRecv && S.settings.recv && S.settings.prod ? meterRow('Verstehen', 'Anwenden sitzt', rc.p / rc.cards, rc.p) : ''}${
+        S.settings.restMastered ? meterRow('Gemeistert', `ab ${MASTER_DAYS} Tagen`, rc.m / rc.cards, rc.m) : ''}</div>` : ''}
     </section>
     <section class="panel">${H('Übungen', 'Anteil richtiger Antworten über alle Runden – Wochenübungen und Grammatik-Lessons.')}
       ${Object.keys(agg).length ? `<div class="mlist">${[['cloze', 'Lückentext'], ['syn', 'Synonyme'], ['pairs', 'Zuordnen'], ['gram', 'Grammatik']].map(([k, name]) => {
@@ -2301,8 +2379,10 @@ function viewStats() {
 }
 
 // ---------- Rendering: Mehr ----------
+const STEP = { extrasPerWeek: { max: 7 }, dailyCap: { min: 10, max: 100, by: 5, off: true } }; // off: unter dem Minimum steht „aus“ (0)
+const stepText = (k, v) => ((STEP[k] || {}).off && !v ? 'aus' : String(v));
 function stepper(k, v) {
-  return `<div class="stepper"><button data-act="step" data-k="${k}" data-d="-1" aria-label="weniger">−</button><output class="num">${v}</output><button data-act="step" data-k="${k}" data-d="1" aria-label="mehr">+</button></div>`;
+  return `<div class="stepper"><button data-act="step" data-k="${k}" data-d="-1" aria-label="weniger">−</button><output class="num">${stepText(k, v)}</output><button data-act="step" data-k="${k}" data-d="1" aria-label="mehr">+</button></div>`;
 }
 const seg = (k, opts, cur) => {
   const i = Math.max(0, opts.findIndex(([v]) => String(cur) === String(v)));
@@ -2317,7 +2397,10 @@ function setRow(title, tip, control, sub) {
 function viewMore() {
   const st = S.settings, standalone = matchMedia('(display-mode: standalone)').matches;
   return `<div class="set-group"><h3>Lernen</h3>
-    ${setRow('Neue Begriffe', 'Anwenden-Karten kommen ab dem Folgetag in gleicher Zahl dazu.', stepper('newPerDay', st.newPerDay), 'pro Tag')}
+    ${setRow('Neue Begriffe', 'Anwenden-Karten kommen ab dem Folgetag in gleicher Zahl dazu. Mit Tagesgrenze ist das die Obergrenze: Neues füllt nur die Plätze, die die Wiederholungen frei lassen.', stepper('newPerDay', st.newPerDay), 'pro Tag')}
+    ${setRow('Karten pro Tag', 'Obergrenze für die Tagesrunde. Fällige Wiederholungen kommen zuerst, neue Begriffe füllen die übrigen Plätze. Was nicht mehr hineinpasst, rückt an den nächsten Tagen nach.\n\nFreie Runden gehen immer – auch über die Grenze hinaus.', stepper('dailyCap', st.dailyCap), st.dailyCap ? 'höchstens, in der Tagesrunde' : 'ohne Grenze')}
+    ${setRow('Verstehen ruhen lassen', `Sitzt ein Begriff beim Anwenden (Stabilität ab ${REST_AFTER} Tagen), pausiert seine Verstehen-Karte: Die Anwenden-Karte übt denselben Begriff in der schwereren Richtung. Geht Anwenden einmal schief, kommt die Verstehen-Karte zurück.\n\nDas schafft Platz für neue Begriffe. Der Lernstand bleibt gespeichert – Schalter aus, und alles ist wieder wie geplant fällig. Nach längerer Zeit warten dann entsprechend viele Karten.`, sw('restRecv', st.restRecv, 'Verstehen ruhen lassen'), 'sobald Anwenden sitzt')}
+    ${setRow('Gemeistertes ruhen lassen', `Karten mit einer Stabilität ab ${MASTER_DAYS} Tagen kommen erst zur Kontrolle, wenn die Abrufwahrscheinlichkeit auf ${pct(REST_R)} gefallen ist – frühestens nach knapp einem Jahr.\n\nBei einem neuen Begriff reicht dafür: „Sitzt perfekt“ und bei der Kontrolle nach ${PERFECT_DAYS} Tagen gewusst.`, sw('restMastered', st.restMastered, 'Gemeistertes ruhen lassen'), `ab ${MASTER_DAYS} Tagen Stabilität`)}
     ${setRow('Zielquote', 'So viel sollst du bei einer Wiederholung noch wissen. Höher heißt sicherer, aber mehr Wiederholungen pro Tag. 90 % ist der übliche Standard.', seg('retention', [[0.85, '85 %'], [0.9, '90 %'], [0.95, '95 %']], st.retention))}
     ${setRow('Verstehen', 'Karten Englisch → Deutsch', sw('recv', st.recv, 'Verstehen-Karten'))}
     ${setRow('Anwenden', 'Karten Deutsch → Englisch im Lückensatz', sw('prod', st.prod, 'Anwenden-Karten'))}
@@ -2361,8 +2444,10 @@ function viewMethod() {
   ${P('Verteilt statt am Stück', 'Gleich viel Übungszeit, über Tage verteilt, führt zu deutlich besserem Langzeitbehalten als Pauken – auch bei Vokabelkarten. Wer Abrufen und Verteilen kombiniert und Fehler sofort nachlernt, betreibt „successive relearning“.', 'Eine kurze Runde pro Tag, fest eingeplant. Nicht Gewusstes kommt in derselben Runde wieder, bis es sitzt.', 'Cepeda et al. (2006); Kornell (2009); Rawson & Dunlosky (2022)')}
   ${P('Planung mit FSRS-6', 'FSRS modelliert für jede Karte Stabilität, Schwierigkeit und aktuelle Abrufwahrscheinlichkeit und setzt die nächste Wiederholung auf den Zeitpunkt, an dem diese auf deine Zielquote fällt. Der Algorithmus ist quelloffen, in Benchmarks gegen SM-2 überlegen und seit Version 23.10 in Anki integriert.', 'Standardparameter von FSRS-6, geprüft gegen die Referenzbibliothek ts-fsrs. Zielquote einstellbar; die nächsten Intervalle zeigt das ⓘ neben den Bewertungsknöpfen. Wer frei weiterlernt, zieht Wiederholungen vor – FSRS rechnet die kürzere Pause mit ein.', 'Ye, Su & Cao (2022); Su et al. (2023); open-spaced-repetition')}
   ${P('Fehler sind erlaubt', 'Auch ein erfolgloser Abrufversuch verbessert das anschließende Lernen – vorausgesetzt, die richtige Antwort folgt sofort.', 'Neue Begriffe erscheinen zuerst als Frage im Kontext: raten, aufdecken, bewerten.', 'Kornell, Hays & Bjork (2009)')}
-  ${P('Kein Abhaken nach Gefühl', 'Frisch Gelerntes fühlt sich vertraut an; Lernende sortieren Karten deshalb zu früh aus und lernen schlechter.', 'Es gibt kein „kann ich“-Abhaken. Leichte Karten bleiben im Plan, nur mit langen Abständen.', 'Kornell & Bjork (2008)')}
+  ${P('Kein Abhaken nach Gefühl allein', 'Frisch Gelerntes fühlt sich vertraut an; Lernende sortieren Karten deshalb zu früh aus und lernen schlechter.', `„Sitzt perfekt“ schiebt eine Karte um mindestens ${PERFECT_DAYS} Tage nach hinten, hakt sie aber nicht ab: Sie kommt zur Kontrolle zurück. Ruhen darf eine Karte erst, wenn spätere Abrufe geklappt haben (Stabilität ab ${MASTER_DAYS} Tagen) – und auch dann nur bis zur nächsten Kontrolle.`, 'Kornell & Bjork (2008)')}
   ${P('Verstehen und Anwenden sind zwei Fähigkeiten', 'Ein Wort zu kennen umfasst Form, Bedeutung und Gebrauch – inklusive Kollokationen und Register. Rezeptives und produktives Wissen entwickeln sich nicht automatisch gemeinsam.', 'Zwei Karten pro Begriff: „Verstehen“ (Englisch → Deutsch) und ab dem Folgetag „Anwenden“ (Deutsch → Englisch im Lückensatz), getrennt geplant.', 'Nation (2022)')}
+  ${P('Eine Tagesgrenze, die hält', 'Jede neue Karte zieht Wiederholungen nach sich. Ohne Grenze wächst die Tagesrunde über Monate auf ein Vielfaches der neuen Karten. Bewährte Praxis in Karteikarten-Programmen: Wiederholungen haben Vorrang, Neues kommt nur, wenn Platz ist – wer mit Rückstand Neues nachlegt, vergrößert ihn. Wie oft eine Karte kommt, hängt an der Zielquote: Eine niedrigere Quote spart Wiederholungen und kostet etwas Behalten.', `${S.settings.dailyCap ? `Höchstens ${S.settings.dailyCap} Karten pro Tag (einstellbar)` : 'Eine Obergrenze pro Tag (zurzeit aus)'}: erst Fälliges, dann Neues. Damit trotzdem Neues nachkommt, ruhen zwei Sorten Karten: Verstehen, solange Anwenden sitzt, und Gemeistertes bis zur Kontrolle bei ${pct(REST_R)} Abrufwahrscheinlichkeit. Gespeichert bleibt alles; beide Regeln lassen sich unter Mehr → Lernen abschalten.`, 'Anki-Handbuch, Deck Options (Tagesgrenzen, Desired Retention)')}
+  ${P('Was die Ruhe-Regel annimmt', 'Die Lernrichtung prägt, was hängen bleibt: Rezeptives und produktives Üben führen zu unterschiedlichem Wissen. Welche Richtung insgesamt mehr bringt, ist nicht eindeutig – in einer Studie lag bei gleicher Lernzeit die rezeptive Aufgabe vorn, mit mehr Zeit für die produktive Aufgabe diese. Dass eine sitzende Anwenden-Karte das Verstehen mit erhält, ist plausibel, aber nicht direkt gemessen.', 'Die Verstehen-Karte ruht erst, wenn Anwenden in der Wiederholung ist, und kommt zurück, sobald Anwenden einmal schiefgeht. In freien Runden und Wochenübungen tauchen ruhende Begriffe weiter auf. Wer sichergehen will, schaltet die Regel ab – dann kommt weniger Neues nach.', 'Webb (2005)')}
   ${P('Abwechslung mit Zweck', 'Ein ausgewogener Wortschatzkurs verbindet Bedeutung, Gebrauch und gezieltes Sprachwissen. Synonyme vernetzen Wörter (Assoziationen sind ein eigener Aspekt des Wortwissens), Lückentexte üben den Gebrauch im Satz, kurze Grammatik-Lessons liefern gezieltes Regelwissen.', 'Wochenübungen in einstellbarer Zahl und eine Grammatik-Lesson – frei wählbar innerhalb der Kalenderwoche. Beides verändert die FSRS-Planung nicht.', 'Nation (2022)')}
   ${P('Chunks statt Einzelwörter', 'Business English besteht zu großen Teilen aus festen Wendungen; deren gezieltes Lernen ist gut untersucht.', 'Gelernt werden ganze Wendungen mit typischen Kollokationen und Beispielsatz.', 'Boers & Lindstromberg (2012)')}
   ${P('Kontrast zur Muttersprache', 'Explizites Gegenüberstellen von Erst- und Fremdsprache samt Übersetzen in beide Richtungen verbesserte das Lernen von Wörtern und Kollokationen.', 'Eigenes Deck für False Friends und typische Fehler, Hinweise direkt auf den Karten.', 'Laufer & Girsai (2008)')}
@@ -2386,7 +2471,9 @@ function viewMethod() {
     <li>${SRC('Rawson, K. A., & Dunlosky, J. (2022). Successive relearning: An underexplored but potent technique for obtaining and maintaining knowledge. <i>Current Directions in Psychological Science, 31</i>(4), 362–368.', '10.1177/09637214221100484')}</li>
     <li>${SRC('Rogers, T. B., Kuiper, N. A., & Kirker, W. S. (1977). Self-reference and the encoding of personal information. <i>Journal of Personality and Social Psychology, 35</i>(9), 677–688.', '10.1037/0022-3514.35.9.677')}</li>
     <li>${SRC('Su, J., Ye, J., Nie, L., Cao, Y., & Chen, Y. (2023). Optimizing spaced repetition schedule by capturing the dynamics of memory. <i>IEEE Transactions on Knowledge and Data Engineering</i>.', '10.1109/TKDE.2023.3251721')}</li>
+    <li>${SRC('Webb, S. (2005). Receptive and productive vocabulary learning: The effects of reading and writing on word knowledge. <i>Studies in Second Language Acquisition, 27</i>(1), 33–52.', '10.1017/S0272263105050023')}</li>
     <li>${SRC('Ye, J., Su, J., & Cao, Y. (2022). A stochastic shortest path algorithm for optimizing spaced repetition scheduling. <i>Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining</i>, 4381–4390.', '10.1145/3534678.3539081')}</li>
+    <li>Anki Manual: Deck Options (Daily Limits, FSRS). <a href="https://docs.ankiweb.net/deck-options.html" target="_blank" rel="noopener">docs.ankiweb.net/deck-options.html</a></li>
     <li>open-spaced-repetition: FSRS-6 und Benchmark. <a href="https://github.com/open-spaced-repetition/srs-benchmark" target="_blank" rel="noopener">github.com/open-spaced-repetition</a></li>
   </ul></section></div>`;
 }
@@ -2422,8 +2509,9 @@ function memText(c, today, isP, w) {
     return S.settings.recv && !(r && r.pass != null) ? 'Startet nach dem ersten Erfolg beim Verstehen' : 'Startet als neue Karte';
   }
   if (c.st !== 2) return 'In Arbeit, heute fällig';
-  const R = FSRS.retrievability(Math.max(0, today - c.last), c.s);
-  return `Nächste Wiederholung ${fmtIn(c.due - today)}<br>Abrufwahrscheinlichkeit heute ${pct(R)}<br>Stabilität ${fmtIvl(Math.round(c.s)).replace('heute', 'unter 1 Tag')}`;
+  const R = FSRS.retrievability(Math.max(0, today - c.last), c.s), dd = dueDay(w, isP ? 'p' : 'r', c);
+  const next = dd === Infinity ? 'Ruht, solange Anwenden sitzt' : dd > c.due && dd > today ? `Gemeistert, Kontrolle ${fmtIn(dd - today)}` : `Nächste Wiederholung ${fmtIn(dd - today)}`;
+  return `${next}<br>Abrufwahrscheinlichkeit heute ${pct(R)}<br>Stabilität ${fmtIvl(Math.round(c.s)).replace('heute', 'unter 1 Tag')}`;
 }
 function sheetWord(id) {
   const w = WORD[id]; if (!w) return '';
@@ -2560,9 +2648,12 @@ const ACT = {
     el.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c === el));
     const b = $('#wbody'); if (!b) { render(); return; }
     b.innerHTML = wordBodyHtml(); b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap'); },
-  step(el) { const k = el.dataset.k, max = k === 'extrasPerWeek' ? 7 : 30, v = Math.min(max, Math.max(0, S.settings[k] + +el.dataset.d)); S.settings[k] = v; save();
+  step(el) { const k = el.dataset.k, o = STEP[k] || {}, d = +el.dataset.d, cur = +S.settings[k] || 0;
+    let v = cur + d * (o.by || 1);
+    if (o.off) v = !cur ? (d > 0 ? o.min : 0) : v < o.min ? 0 : v;
+    v = Math.min(o.max || 30, Math.max(0, v)); S.settings[k] = v; save();
     const out = el.parentElement.querySelector('output');
-    if (out && out.textContent !== String(v)) { out.textContent = v; out.style.setProperty('--dy', (+el.dataset.d > 0 ? 7 : -7) + 'px');
+    if (out && out.textContent !== stepText(k, v)) { out.textContent = stepText(k, v); out.style.setProperty('--dy', (d > 0 ? 7 : -7) + 'px');
       out.classList.remove('tick'); void out.offsetWidth; out.classList.add('tick'); }
     updateBadges(); },
   set(el) { const k = el.dataset.k, raw = el.dataset.v, box = el.parentElement; S.settings[k] = isNaN(+raw) ? raw : +raw; save();
@@ -2620,7 +2711,7 @@ document.addEventListener('keydown', (e) => {
   if (!UI.session || UI.tab !== sessHome()) return;
   const ss = UI.session;
   if (!ss.revealed && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
-  else if (ss.revealed && (/^[1-3]$/.test(e.key) || (e.key === '4' && current() && !current().c))) { e.preventDefault(); rate(+e.key); }
+  else if (ss.revealed && (/^[1-35]$/.test(e.key) || (e.key === '4' && current() && !current().c))) { e.preventDefault(); rate(+e.key); }
   else if (ss.revealed && (e.key === ' ' || e.key === 'Enter') && !e.target.closest('button')) { e.preventDefault(); rate(suggested() || 3); }
   else if (e.key === 'u' || e.key === 'U') undo();
   else if (e.key === 's' || e.key === 'S') { const c = current(); if (c) speak(c.w.en); }
