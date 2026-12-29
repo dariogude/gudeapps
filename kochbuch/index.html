@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="same-origin">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#1a1410">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +18,7 @@
 <!-- GUDE Apps: Server und Supabase-Bibliothek kommen zentral aus ../shared/
      (Projekt und Schlüssel nur in shared/config.js pflegen) -->
 <script src="../shared/config.js"></script>
+<script src="../shared/session.js"></script>
 <script>
   window.SUPABASE_CONFIG = {
     url:     (window.GUDE_APPS || {}).supabaseUrl || '',
@@ -2134,7 +2137,10 @@ const Cloud = {
   },
 
   async signOut() {
-    if (this.enabled) await this.client.auth.signOut();
+    if (this.enabled) {
+      const { error } = await this.client.auth.signOut();
+      if (error) throw error;
+    }
   }
 };
 
@@ -2195,8 +2201,10 @@ async function handleAuthSubmit() {
         'Noch kein Konto? <a onclick="toggleAuthMode()">Registrieren</a>';
       setAuthMsg('Konto erstellt. Du kannst dich jetzt anmelden.', 'ok');
     } else {
-      const { error } = await Cloud.signIn(email, password);
+      const { data, error } = await Cloud.signIn(email, password);
       if (error) throw error;
+      GudeSession.watch(Cloud.client.auth, data.user.id);
+      document.getElementById('auth-password').value = '';
       // Erfolg → App starten
       hideAuthScreen();
       await bootApp();
@@ -2214,13 +2222,8 @@ async function handleLogout() {
   try {
     await Cloud.signOut();
   } catch (e) {
-    console.error('Logout-Fehler:', e);
+    showToast('Abmeldung fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen.', 'error');
   }
-  // Zustand leeren und zurück zum Login
-  State.recipes = [];
-  State.plan = {};
-  showView('list');
-  showAuthScreen();
 }
 
 
@@ -2412,7 +2415,7 @@ function renderStats() {
       const n = catCollection.get(c) || 0;
       const pct = Math.round(n / maxCat * 100);
       return `<div class="stat-bar-row">
-        <div class="stat-bar-head"><span class="name"><span class="e">${CAT_EMOJI[c] || '🥘'}</span>${c}</span><span class="cnt">${n}</span></div>
+        <div class="stat-bar-head"><span class="name"><span class="e">${CAT_EMOJI[c] || '🥘'}</span>${escapeHtml(c)}</span><span class="cnt">${n}</span></div>
         <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%"></div></div>
       </div>`;
     }).join('');
@@ -2467,7 +2470,7 @@ function renderStats() {
         <div class="stat-big"><div class="num">${daysWithMeal}</div><div class="lbl">Tage geplant</div></div>
       </div>
       <div class="settings-card" style="margin-top:10px;">
-        <div class="settings-stat"><span class="label">Häufigste Kategorie</span><span class="value">${topCatName}</span></div>
+        <div class="settings-stat"><span class="label">Häufigste Kategorie</span><span class="value">${escapeHtml(topCatName)}</span></div>
         <div class="settings-stat"><span class="label">🥡 Reste</span><span class="value">${leftovers}×</span></div>
         <div class="settings-stat"><span class="label">🍽 Essen gehen</span><span class="value">${eatingout}×</span></div>
         <div class="settings-stat"><span class="label">Freitext-Einträge</span><span class="value">${freetext}×</span></div>
@@ -2604,9 +2607,7 @@ function renderList() {
   }
 
   list.innerHTML = items.map(r => {
-    const thumb = r.photo
-      ? `style="background-image:url('${r.photo}')"`
-      : '';
+    const thumb = photoStyle(r.photo);
     const emoji = r.photo ? '' : (CAT_EMOJI[r.category] || '🥘');
     const metaParts = [];
     const total = totalTime(r);
@@ -2616,15 +2617,15 @@ function renderList() {
     const hasThermomix = r.thermomix && (r.thermomixLink || '').trim();
     const tagRow = (r.category || hasThermomix) ? `
       <div class="tag-row">
-        ${r.category ? `<div class="recipe-tag"><span class="tag-icon">${CAT_EMOJI[r.category] || '🥘'}</span>${r.category}</div>` : ''}
+        ${r.category ? `<div class="recipe-tag"><span class="tag-icon">${CAT_EMOJI[r.category] || '🥘'}</span>${escapeHtml(r.category)}</div>` : ''}
         ${hasThermomix ? `<div class="tmx-marker" title="Thermomix-Rezept">™️</div>` : ''}
       </div>` : '';
     return `
-      <div class="recipe-card" onclick="openDetail('${r.id}')">
+      <div class="recipe-card" data-recipe="${escapeHtml(r.id)}" onclick="openDetail(this.dataset.recipe)">
         <div class="recipe-thumb" ${thumb}>${emoji}</div>
         <div class="recipe-info">
           <div class="recipe-name">${escapeHtml(r.name)}</div>
-          <div class="recipe-meta">${metaParts.map(p => `<span>${p}</span>`).join('')}</div>
+          <div class="recipe-meta">${metaParts.map(p => `<span>${escapeHtml(p)}</span>`).join('')}</div>
           ${tagRow}
         </div>
       </div>`;
@@ -2665,7 +2666,7 @@ function openDetail(id, returnTo) {
 
   const hero = document.getElementById('detail-hero');
   if (r.photo) {
-    hero.style.backgroundImage = `url('${r.photo}')`;
+    hero.style.backgroundImage = photoBackground(r.photo);
     hero.textContent = '';
   } else {
     hero.style.backgroundImage = '';
@@ -2682,10 +2683,10 @@ function renderDetailBody(r) {
 
   const metaParts = [];
   const total = totalTime(r);
-  if (total != null) metaParts.push(`<div class="meta-chip">⏱ ${total} min gesamt</div>`);
-  if (r.workTime != null) metaParts.push(`<div class="meta-chip">🔪 ${r.workTime} min Arbeit</div>`);
-  if (r.cookTime != null) metaParts.push(`<div class="meta-chip">🍲 ${r.cookTime} min Kochen</div>`);
-  if (r.category) metaParts.push(`<div class="meta-chip">🏷 ${r.category}</div>`);
+  if (total != null) metaParts.push(`<div class="meta-chip">⏱ ${escapeHtml(total)} min gesamt</div>`);
+  if (r.workTime != null) metaParts.push(`<div class="meta-chip">🔪 ${escapeHtml(r.workTime)} min Arbeit</div>`);
+  if (r.cookTime != null) metaParts.push(`<div class="meta-chip">🍲 ${escapeHtml(r.cookTime)} min Kochen</div>`);
+  if (r.category) metaParts.push(`<div class="meta-chip">🏷 ${escapeHtml(r.category)}</div>`);
   const hasThermomix = r.thermomix && (r.thermomixLink || '').trim();
   if (hasThermomix) metaParts.push(`<div class="meta-chip tmx-chip">™️ Thermomix</div>`);
 
@@ -2937,7 +2938,7 @@ function renderPhotoSlot() {
   if (State.coverPhoto) {
     slot.innerHTML = `
       <div class="photo-preview-wrap">
-        <img class="photo-preview" src="${State.coverPhoto}" alt="Vorschau">
+        <img class="photo-preview" src="${escapeHtml(State.coverPhoto)}" alt="Vorschau">
         <button class="photo-remove" onclick="removeCoverPhoto()">×</button>
       </div>`;
   } else {
@@ -3596,7 +3597,7 @@ function renderDaySheetEntries(key) {
       const r = State.recipes.find(x => x.id === en.recipeId);
       if (r) {
         return `<div class="sheet-entry">
-          <div class="sheet-entry-name linked" onclick="openRecipeFromSheet('${r.id}')">
+          <div class="sheet-entry-name linked" data-recipe="${escapeHtml(r.id)}" onclick="openRecipeFromSheet(this.dataset.recipe)">
             <b>${escapeHtml(r.name)}</b>
             <div class="sheet-entry-sub">aus Kochbuch · tippen zum Öffnen</div>
           </div>
@@ -3807,18 +3808,18 @@ function renderPicker() {
   }
 
   list.innerHTML = items.map(r => {
-    const thumb = r.photo ? `style="background-image:url('${r.photo}')"` : '';
+    const thumb = photoStyle(r.photo);
     const emoji = r.photo ? '' : (CAT_EMOJI[r.category] || '🥘');
     const total = totalTime(r);
     const meta = [];
     if (total != null) meta.push(`⏱ ${total} min`);
     if (r.category) meta.push(r.category);
     return `
-      <div class="recipe-card" onclick="chooseRecipeForDay('${r.id}')">
+      <div class="recipe-card" data-recipe="${escapeHtml(r.id)}" onclick="chooseRecipeForDay(this.dataset.recipe)">
         <div class="recipe-thumb" ${thumb}>${emoji}</div>
         <div class="recipe-info">
           <div class="recipe-name">${escapeHtml(r.name)}</div>
-          <div class="recipe-meta">${meta.map(m => `<span>${m}</span>`).join('')}</div>
+          <div class="recipe-meta">${meta.map(m => `<span>${escapeHtml(m)}</span>`).join('')}</div>
         </div>
       </div>`;
   }).join('');
@@ -4236,6 +4237,14 @@ function formatBytes(bytes) {
 /* ─────────────────────────────────────────
    13. HELPERS
    ───────────────────────────────────────── */
+// Bildadresse als CSS-Zeichenkette behandeln, danach als HTML-Attribut maskieren.
+function photoBackground(photo) {
+  return 'url(' + JSON.stringify(String(photo)) + ')';
+}
+function photoStyle(photo) {
+  return photo ? 'style="background-image:' + escapeHtml(photoBackground(photo)) + '"' : '';
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -4319,6 +4328,7 @@ async function init() {
   }
 
   if (session) {
+    GudeSession.watch(Cloud.client.auth, session.user.id);
     // Bereits eingeloggt → direkt starten
     await bootApp();
   } else {

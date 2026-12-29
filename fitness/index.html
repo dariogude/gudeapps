@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="same-origin">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#185FA5">
 <meta name="mobile-web-app-capable" content="yes">
@@ -259,6 +261,7 @@ input.i:focus,select.i:focus,textarea.i:focus{border-color:var(--blue);box-shado
 
 <!-- GUDE Apps: Server und Supabase-Bibliothek kommen zentral aus ../shared/ -->
 <script src="../shared/config.js"></script>
+<script src="../shared/session.js"></script>
 <script src="../shared/supabase-2.118.0.js"></script>
 <script type="module">
 const { createClient } = window.supabase;
@@ -364,17 +367,13 @@ const roman=n=>ROMAN[n]||String(n+1);
 /* ============================================================
    Lesecache (IndexedDB)
    ============================================================ */
-function idb(){return new Promise((res,rej)=>{
-  const r=indexedDB.open('fitnessplanner',1);
-  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('kv'))r.result.createObjectStore('kv')};
-  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
-})}
-async function cacheGet(k){try{const db=await idb();return await new Promise(res=>{
-  const t=db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result??null);t.onerror=()=>res(null)})}
-  catch(e){return null}}
-async function cacheSet(k,v){try{const db=await idb();const tx=db.transaction('kv','readwrite');
-  tx.objectStore('kv').put(v,k);}catch(e){}}
-async function cacheClear(){try{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').clear()}catch(e){}}
+async function restoreFitness(id){
+  const snap=await GudeSession.readFitness(id);
+  if(!snap || !GudeSession.current(id)) return false;
+  S.EX=snap.EX; S.PLANS=snap.PLANS; S.CAL=snap.CAL;
+  S.fromCache=true; S.cacheAt=snap.at;
+  return true;
+}
 
 /* ============================================================
    Fehlerübersetzung
@@ -410,6 +409,8 @@ function mapPlan(r){return {id:r.id,code:r.code,name:r.name,focus:r.focus||'sons
   fav:!!r.favorite,notes:r.notes||'',items:Array.isArray(r.items)?r.items:[]}}
 
 async function loadAll({silent}={}){
+  const id=S.user?.id;
+  if(!GudeSession.current(id)) return;
   if(!silent) setBusy(true);
   try{
     const [ex,wo,ca]=await Promise.all([
@@ -417,6 +418,7 @@ async function loadAll({silent}={}){
       sb.from('workouts').select('*'),
       sb.from('calendar').select('*')
     ]);
+    if(!GudeSession.current(id)) return;
     for(const r of [ex,wo,ca]) if(r.error) throw r.error;
 
     S.EX=ex.data.map(mapEx);
@@ -428,11 +430,10 @@ async function loadAll({silent}={}){
         free:Array.isArray(r.items)?r.items:null, title:r.title||''};
     });
     S.online=true; S.fromCache=false; S.loadErr=null;
-    cacheSet('snapshot',{at:Date.now(),EX:S.EX,PLANS:S.PLANS,CAL:S.CAL});
+    GudeSession.saveFitness(id,{at:Date.now(),EX:S.EX,PLANS:S.PLANS,CAL:S.CAL});
   }catch(e){
     S.online=false; S.loadErr=friendly(e);
-    const snap=await cacheGet('snapshot');
-    if(snap){S.EX=snap.EX;S.PLANS=snap.PLANS;S.CAL=snap.CAL;S.fromCache=true;S.cacheAt=snap.at}
+    await restoreFitness(id);
   }finally{ setBusy(false); }
 }
 
@@ -1657,16 +1658,17 @@ const A = {
     const {data,error}=await sb.auth.signInWithPassword({email,password});
     if(error){renderLogin(friendly(error));return}
     S.user=data.user;
+    GudeSession.watch(sb.auth,S.user.id);
     await loadAll();
     $root().innerHTML=shell();
     render();
   },
   async logout(){
     if(!confirm('Abmelden? Der lokale Zwischenspeicher wird geleert.'))return;
-    await sb.auth.signOut();
-    await cacheClear();
-    S.user=null;S.EX=[];S.PLANS=[];S.CAL={shared:{},private:{}};S.stack=[];S.tab='heute';S.view=null;
-    render();
+    try{
+      const {error}=await sb.auth.signOut();
+      if(error) throw error;
+    } catch { toast('Abmeldung fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen.'); }
   },
   async retry(){
     await loadAll();
@@ -1699,8 +1701,8 @@ window.addEventListener('offline',()=>{ S.online=false; renderBanner() });
     const {data}=await sb.auth.getSession();
     if(data&&data.session){
       S.user=data.session.user;
-      const snap=await cacheGet('snapshot');
-      if(snap){S.EX=snap.EX;S.PLANS=snap.PLANS;S.CAL=snap.CAL;S.fromCache=true;S.cacheAt=snap.at;
+      GudeSession.watch(sb.auth,S.user.id);
+      if(await restoreFitness(S.user.id)){
         S.ready=true;$root().innerHTML=shell();render()}
       await loadAll();
     }

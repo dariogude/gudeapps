@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="same-origin">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#E9ECEF" media="(prefers-color-scheme: light)">
@@ -179,10 +181,11 @@ button:disabled{opacity:.55;cursor:default}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="shared/config.js"></script>
+<script src="shared/session.js"></script>
 <script src="shared/supabase-2.118.0.js"></script>
 <script>
 'use strict';
-const HUB_VERSION = '1.0.0';
+const HUB_VERSION = '1.0.1';
 const MAX_APPS = 9;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -244,10 +247,19 @@ $('#loginForm').addEventListener('submit', async e => {
   } catch(ex){ $('#loginErr').textContent = errText(ex); btn.disabled = false; }
 });
 
+function appURL(a){
+  try {
+    const target = new URL(a.url || (a.id + '/'), location.href);
+    const root = new URL('./', location.href);
+    if (target.origin === root.origin && target.pathname.startsWith(root.pathname)
+        && !target.username && !target.password) return target.href;
+  } catch {}
+  return null;
+}
 function renderBoard(anim){
-  const list = apps.slice(0, MAX_APPS);
+  const list = apps.filter(appURL).slice(0, MAX_APPS);
   let html = list.map((a, i) => {
-    const href = new URL(a.url || (a.id + '/'), location.href).href;
+    const href = appURL(a);
     return `<a class="tile" href="${esc(href)}" style="--c:${esc(a.color || '#68717B')};--i:${i}" data-app="${esc(a.id)}" aria-label="${esc(a.name)}${a.description ? ': ' + esc(a.description) : ''}">
       <span class="in">${iconOf(a)}<span class="tx"><span class="nm">${esc(a.name)}</span>${a.description ? `<span class="ds">${esc(a.description)}</span>` : ''}</span></span></a>`;
   }).join('');
@@ -267,31 +279,36 @@ function renderNote(){
   if (!apps.length){ n.className = 'note muted'; n.hidden = false; n.textContent = 'Für dein Konto ist noch keine App freigegeben. Ein Admin kann dir Apps freigeben, danach hier neu laden.'; return; }
   n.hidden = true;
 }
-async function loadApps(){
+async function loadApps(id){
   try {
     const [list, adm, any] = await Promise.all([
       sb.from('platform_apps').select('id,name,description,url,icon,color,sort').eq('active', true).order('sort'),
       sb.rpc('is_platform_admin'),
       sb.rpc('platform_has_admin')
     ]);
+    if (!GudeSession.current(id)) return;
     if (list.error) throw list.error;
     apps = list.data || []; isAdmin = !adm.error && !!adm.data; hasAdmin = any.error ? true : !!any.data; offline = false;
     try { localStorage.setItem(cacheKey(), JSON.stringify({ apps, isAdmin })); } catch {}
   } catch(e){
+    if (!GudeSession.current(id)) return;
     let c = null; try { c = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch {}
     if (!c) throw e;
     apps = c.apps || []; isAdmin = !!c.isAdmin; hasAdmin = true; offline = true;
   }
 }
 async function showHome(anim){
+  const id = session?.user?.id;
+  GudeSession.watch(sb.auth, id);
+  if (!GudeSession.current(id)) return;
   show('home');
   $('#date').textContent = dateText();
   $('#acctBtn').textContent = initial(session?.user?.email);
   // Sofort den letzten Stand zeigen, dann frisch laden
   try { const c = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); if (c){ apps = c.apps || []; isAdmin = !!c.isAdmin; renderBoard(false); } } catch {}
-  try { await loadApps(); }
+  try { await loadApps(id); }
   catch(e){ const n = $('#note'); n.className = 'note err'; n.hidden = false; n.textContent = errText(e); renderBoard(false); return; }
-  renderBoard(anim); renderNote();
+  if (GudeSession.current(id)){ renderBoard(anim); renderNote(); }
 }
 async function claimAdmin(){
   const b = $('#claimBtn'); if (b) b.disabled = true;
@@ -323,7 +340,13 @@ $('#acctBtn').onclick = () => {
     <p class="meta">Die Anmeldung gilt für alle Apps. GUDE Apps ${HUB_VERSION}</p>`,
     async e => {
       const act = e.target.closest('[data-act]')?.dataset.act;
-      if (act === 'logout'){ await sb.auth.signOut(); session = null; showLogin(); }
+      if (act === 'logout'){
+        try {
+          const { error } = await sb.auth.signOut();
+          if (error) throw error;
+          // SIGNED_OUT beendet alle mit diesem Konto geöffneten Ansichten.
+        } catch { toast('Abmeldung fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen.'); }
+      }
       if (act === 'access') openAccess();
     });
 };
@@ -381,7 +404,6 @@ async function boot(){
   if (!window.supabase?.createClient){ showLogin('Supabase-Bibliothek fehlt (shared/supabase-2.118.0.js).'); return; }
   sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);   // Standard-Sitzungsspeicher = gemeinsam für alle Apps
   try { session = (await sb.auth.getSession()).data.session; } catch { session = null; }
-  sb.auth.onAuthStateChange((ev, s) => { session = s; if (ev === 'SIGNED_OUT') showLogin(); });
   session ? showHome(true) : showLogin();
 }
 boot();
