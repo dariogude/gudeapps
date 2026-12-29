@@ -1,0 +1,13 @@
+# Nur lokale Konfiguration, Schlüssel und Datenbanksicherungen
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+*.dump
+*.sql.gz
+/backups/
+/supabase/.temp/
+__pycache__/
