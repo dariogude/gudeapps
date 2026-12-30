@@ -65,6 +65,8 @@ button:disabled{opacity:.55;cursor:default}
   background-image:linear-gradient(155deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.05) 40%,rgba(255,255,255,0) 62%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.18);
   container-type:inline-size;transition:transform .09s ease,filter .12s ease;-webkit-user-select:none;user-select:none}
+.tile.baustelle{--c:#FFD447;color:#412D06}
+.tile.baustelle:is(:hover,:active){transform:none;filter:none}
 .tile:active{transform:scale(.965)}
 @media (hover:hover){ .tile:hover{filter:brightness(1.07)} }
 .tile .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(10px,10cqi,20px)}
@@ -182,7 +184,7 @@ button:disabled{opacity:.55;cursor:default}
 <script src="shared/supabase-2.118.0.js"></script>
 <script>
 'use strict';
-const HUB_VERSION = '1.0.0';
+const HUB_VERSION = '1.1.0';
 const MAX_APPS = 9;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -191,6 +193,8 @@ let sb = null, session = null, isAdmin = false, hasAdmin = true, apps = [], offl
 
 /* ---------- Symbole je App (24er Raster, Linien). Unbekannte Apps zeigen das Emoji aus der Datenbank. ---------- */
 const ICONS = {
+  baustelle:'<rect x="2" y="7" width="20" height="7" rx="1"/><path d="M5 7V4m14 3V4M5 14v6m14-6v6M3 20h4m10 0h4M3 13l4-6m2 7 5-7m2 7 5-7"/>',
+  wwm:'<path d="M7.5 3.5h9L22 12l-5.5 8.5h-9L2 12z"/><path d="M9.6 9a2.45 2.45 0 1 1 3.8 2.1Q12 12 12 13.2M12 16.3v.1"/>',
   kochbuch:'<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-5Z"/><path d="M2.5 12.5H4M20 12.5h1.5"/><path d="M8.5 4.2c.8.7.8 1.6 0 2.3M12 3.5c.8.7.8 1.6 0 2.3M15.5 4.2c.8.7.8 1.6 0 2.3"/>',
   vokabeln:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9h4m-4 4h3m7-4h4m-4 4h3"/>',
   spiele:'<path d="M8 6h8c3 0 4 3 5 9 .5 4-2 5-4 3l-2-2H9l-2 2c-2 2-4.5 1-4-3C4 9 5 6 8 6Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2-2h.1"/>',
@@ -245,8 +249,17 @@ $('#loginForm').addEventListener('submit', async e => {
 });
 
 function renderBoard(anim){
-  const list = apps.slice(0, MAX_APPS);
+  const list = apps.slice();
+  const pos = list.findIndex(a => a.id === 'wwm');
+  // Platz 7 reservieren, solange der Hub dafür Platz hat. Keine zusätzliche Freigabe.
+  if (pos >= 0 && pos <= 6 && list.length < MAX_APPS) {
+    const slots = Array(Math.min(6 - pos, MAX_APPS - list.length - 1)).fill(null);
+    list.splice(pos, 0, ...slots, { placeholder:true });
+  }
+  list.splice(MAX_APPS);
   let html = list.map((a, i) => {
+    if (!a) return '<span class="slot" aria-hidden="true"></span>';
+    if (a.placeholder) return `<span class="tile baustelle" style="--i:${i}"><span class="in">${svgOf('baustelle')}<span class="tx"><span class="nm">In Arbeit</span><span class="ds">Hier entsteht eine neue App</span></span></span></span>`;
     const href = new URL(a.url || (a.id + '/'), location.href).href;
     return `<a class="tile" href="${esc(href)}" style="--c:${esc(a.color || '#68717B')};--i:${i}" data-app="${esc(a.id)}" aria-label="${esc(a.name)}${a.description ? ': ' + esc(a.description) : ''}">
       <span class="in">${iconOf(a)}<span class="tx"><span class="nm">${esc(a.name)}</span>${a.description ? `<span class="ds">${esc(a.description)}</span>` : ''}</span></span></a>`;

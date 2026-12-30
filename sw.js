@@ -3,7 +3,7 @@
    - Versionierte Bibliothek, Icons: aus dem Cache
    - Supabase und alle fremden Adressen: nie abfangen
    Neue App: Ordner in PRECACHE ergänzen und CACHE hochzählen (dann sofort offline verfügbar). */
-const CACHE = 'gude-apps-v16';
+const CACHE = 'gude-apps-v17';
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest',
   './shared/config.js', './shared/supabase-2.118.0.js', './shared/progress-sync-v1.js',
@@ -12,7 +12,7 @@ const PRECACHE = [
   './listen/logos/aldi.webp', './listen/logos/dm.webp', './listen/logos/edeka.webp', './listen/logos/lidl.webp', './listen/logos/metro.webp', './listen/logos/netto.webp', './listen/logos/rewe.webp',
   './kroatisch/', './kroatisch/trainer.html.txt', './kroatisch/aufbau.json',
   './vokabeln/', './vokabeln/trainer.html.txt', './vokabeln/aufbau.json',
-  './kochbuch/', './fitness/', './listen/', './spiele/', './spiele/flip7.html.txt', './spiele/counter.html.txt', './spiele/qwirkle.html.txt', './spiele/cascadia.html.txt', './spiele/kopfnuss.html.txt', './spiele/maulwurf.html.txt'
+  './WWM/WWM.html', './kochbuch/', './fitness/', './listen/', './spiele/', './spiele/flip7.html.txt', './spiele/counter.html.txt', './spiele/qwirkle.html.txt', './spiele/cascadia.html.txt', './spiele/kopfnuss.html.txt', './spiele/maulwurf.html.txt'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
