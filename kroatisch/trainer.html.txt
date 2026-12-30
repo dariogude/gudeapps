@@ -872,6 +872,38 @@ button.drop:active { transform: scale(.985); border-color: var(--royal); }
 .gude-home,.gude-fullscreen {font-size:23px;flex-shrink:0}
 @media(display-mode:standalone),(display-mode:fullscreen){.gude-fullscreen{display:none}}
 button,nav,header{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
+/* Kleine Hinweise auf Abruf: nicht dauerhaft mehr Text auf der Lernkarte. */
+.hr-gloss,.translation-link{font:inherit;color:inherit;line-height:inherit;padding:0;border:0;background:none;text-align:inherit;cursor:pointer;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;}
+.hr-gloss:focus-visible,.translation-link:focus-visible{outline:2px solid var(--royal);outline-offset:2px;border-radius:3px;}
+.translation-link{font-family:var(--sans);font-style:normal;font-size:12.5px;font-weight:600;color:var(--royal);padding:3px 0;}
+#tip{white-space:pre-line;overflow-wrap:anywhere;}
+/* Kurzes Handy-Display: die Karte darf innen scrollen; Bewertungen bleiben sichtbar. */
+@media (max-width:600px) and (max-height:850px){
+ main:has(.card-session.revealed){padding:3px 12px 0;}
+ .card-session.revealed{height:calc(100dvh - var(--top-h) - var(--tab-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);min-height:0;max-height:100%;padding-top:2px;gap:6px;}
+ .card-session.revealed .pile{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;margin-bottom:0;scrollbar-width:thin;padding-bottom:8px;}
+ .card-session.revealed .pile::before,.card-session.revealed .pile::after{display:none;}
+ .card-session.revealed .card{padding:0 16px 14px;}
+ .card-session.revealed .card .meta{min-height:34px;margin:0 -16px 10px;padding:0 9px 0 16px;font-size:12px;gap:5px;}
+ .card-session.revealed .hw{font-size:clamp(24px,7vw,32px);line-height:1.13;}
+ .card-session.revealed .gram{font-size:13px;margin:2px 0 0;gap:5px;}
+ .card-session.revealed .ex{font-size:17px;margin:9px 0 0;line-height:1.38;}
+ .card-session.revealed .answer{margin-top:12px;padding-top:10px;}
+ .card-session.revealed .answer .de-main{font-size:19px;}
+ .card-session.revealed .colloc{font-size:15px;margin-top:8px;}
+ .card-session.revealed .note{font-size:13px;margin:8px 0 0;line-height:1.35;}
+ .card-session.revealed .card-tools{margin:5px -5px -5px;}
+ .card-session.revealed .card-tools .link{padding:6px 5px;font-size:13px;}
+ .card-session.revealed .mine{margin-top:8px;padding:6px 8px;font-size:14px;}
+ .card-session.revealed .actions{position:static;flex:0 0 auto;margin:0;padding:0;background:var(--paper);}
+ .card-session.revealed .rate{min-height:50px;gap:2px;border-radius:11px;padding:3px 2px;}
+ .card-session.revealed .rate svg{width:20px;height:20px;}
+ .card-session.revealed .rate b{font-size:clamp(11.5px,3.4vw,14px);}
+ .card-session.revealed .rate-foot{min-height:34px;margin-top:2px;}
+ .card-session.revealed .rate-foot .link{font-size:12.5px;padding:5px 0;}
+ .card-session.revealed .kbd-hint{display:none;}
+}
+
 </style>
 </head>
 <body>
@@ -980,7 +1012,7 @@ const CARDS = [
 ["ich","Koliko imaš godina?","phr","","Wie alt bist du?","{Koliko imaš godina}? – Imam trideset godina.","Wie alt bist du? – Ich bin dreißig Jahre alt.","Koliko imate godina? (Sie)","Wörtlich: Wie viele Jahre hast du?"],
 ["ich","Čime se bavite?","phr","","Was machen Sie beruflich?","{Čime se bavite}? – Radim u banci.","Was machen Sie beruflich? – Ich arbeite in einer Bank.","Čime se baviš? (du)",""],
 ["zahl","jedan","num","jedna, jedno","eins; ein","Imam {jednu} sestru.","Ich habe eine Schwester.","jedan sat; jedna kava","Richtet sich nach dem Nomen: jedan brat, jedna sestra, jedno dijete."],
-["zahl","dva","num","dvije (f)","zwei","Molim {dva} piva.","Zwei Bier, bitte.","dvije kave","Nach 2, 3 und 4 steht der Genitiv Singular: dva piva."],
+["zahl","dva","num","dvije (f)","zwei","Molim {dva} piva.","Zwei Bier, bitte.","dvije kave","dva bei maskulinen und neutralen Nomen, dvije bei femininen: dva piva, dvije kave. Bei 2–4 entspricht die Mengenform bei m/n dem Genitiv Singular, bei f dem Nominativ/Akkusativ Plural."],
 ["zahl","tri","num","","drei","Imamo {tri} sobe.","Wir haben drei Zimmer.","",""],
 ["zahl","četiri","num","","vier","Stol za {četiri} osobe, molim.","Einen Tisch für vier Personen, bitte.","",""],
 ["zahl","pet","num","","fünf","Vlak kasni {pet} minuta.","Der Zug hat fünf Minuten Verspätung.","","Ab 5 steht der Genitiv Plural: pet minuta."],
@@ -1579,7 +1611,7 @@ const LESSONS = [
         ex: [['Dolazim iz Njemačke.', 'Ich komme aus Deutschland.'], ['Kava bez šećera, molim.', 'Kaffee ohne Zucker, bitte.']] },
       { h: 'Mengen und „gibt es nicht“', when: 'nach puno, malo, koliko, nekoliko – und nach nema', form: 'puno vremena · malo kruha · nema problema',
         ex: [['Nemam vremena.', 'Ich habe keine Zeit.'], ['Nema kruha.', 'Es gibt kein Brot.']] }],
-    signal: 'Zahlen: 1 + Nominativ (jedan sat) · 2, 3, 4 + Genitiv Singular (dva sata) · ab 5 + Genitiv Plural (pet sati).',
+    signal: 'Zahlen: 1 passt zum Satzkasus (jedan sat) · 2–4: Mengenform, m/n wie Genitiv Singular, f wie Nominativ/Akkusativ Plural (dva sata, dvije kave) · ab 5 in der Grundform: Genitiv Plural (pet sati).',
     note: 'Auch Besitz drückt man mit dem Genitiv aus: auto moga brata – das Auto meines Bruders.',
     pitfalls: [['čaša voda', 'čaša vode'], ['iz Njemačka', 'iz Njemačke'], ['pet sat', 'pet sati']],
     quiz: [
@@ -1588,7 +1620,7 @@ const LESSONS = [
       ['Kava bez ___.', ['šećera', 'šećer', 'šećeru'], 0, 'bez + Genitiv, maskulin: -a.', 'Kaffee ohne Zucker.'],
       ['Nemam ___.', ['vremena', 'vrijeme', 'vremenu'], 0, 'Nach nemam steht der Genitiv.', 'Ich habe keine Zeit.'],
       ['Hotel je blizu ___.', ['plaže', 'plaža', 'plaži'], 0, 'blizu + Genitiv, feminin: -e.', 'Das Hotel ist in Strandnähe.'],
-      ['Čekam već dva ___.', ['sata', 'sat', 'sati'], 0, 'Nach 2, 3, 4: Genitiv Singular.', 'Ich warte schon zwei Stunden.'],
+      ['Čekam već dva ___.', ['sata', 'sat', 'sati'], 0, 'Bei sat (maskulin) entspricht die Mengenform nach 2–4 dem Genitiv Singular: sata.', 'Ich warte schon zwei Stunden.'],
       ['Vožnja traje pet ___.', ['sati', 'sata', 'sat'], 0, 'Ab 5: Genitiv Plural.', 'Die Fahrt dauert fünf Stunden.'],
       ['Danas sam kod ___.', ['kuće', 'kuća', 'kući'], 0, 'kod + Genitiv.', 'Heute bin ich zu Hause.']] },
   { id: 'l09', title: 'Vergangenheit', goal: 'biti + Partizip: was war und was man getan hat',
@@ -1655,7 +1687,7 @@ const LESSONS = [
     blocks: [
       { h: '1 und 2 richten sich nach dem Geschlecht', when: 'jedan, jedna, jedno · dva, dvije', form: 'jedan sok · jedna kava · jedno pivo · dva soka · dvije kave',
         ex: [['Jednu kavu, molim.', 'Einen Kaffee, bitte.'], ['Dvije kave i dva soka.', 'Zwei Kaffee und zwei Säfte.']] },
-      { h: 'Welche Form nach der Zahl?', when: '2 bis 4: Genitiv Singular · ab 5: Genitiv Plural', form: 'dva piva · tri kave · pet piva · pet kava',
+      { h: 'Welche Form nach der Zahl?', when: '2 bis 4: Mengenform, m/n wie Genitiv Singular, f wie Nom./Akk. Plural · ab 5: Genitiv Plural', form: 'dva piva · tri kave · pet piva · pet kava',
         ex: [['Molim tri piva.', 'Drei Bier, bitte.'], ['Ostajemo pet dana.', 'Wir bleiben fünf Tage.']] },
       { h: 'Uhrzeit', when: 'u + Zahl + sati', form: 'u osam sati · u pola devet (halb neun) · u podne (mittags)',
         ex: [['Vidimo se u sedam sati.', 'Wir sehen uns um sieben Uhr.'], ['Koliko je sati? – Deset je sati.', 'Wie spät ist es? – Es ist zehn Uhr.']] }],
@@ -1665,10 +1697,10 @@ const LESSONS = [
     quiz: [
       ['Molim ___ kavu.', ['jednu', 'jedan', 'jedno'], 0, 'kava ist feminin; im Akkusativ: jednu.', 'Einen Kaffee, bitte.'],
       ['Molim ___ kave.', ['dvije', 'dva', 'jednu'], 0, 'Feminin: dvije.', 'Zwei Kaffee, bitte.'],
-      ['Molim dva ___.', ['piva', 'pivo', 'pive'], 0, 'Nach 2 bis 4: Genitiv Singular.', 'Zwei Bier, bitte.'],
+      ['Molim dva ___.', ['piva', 'pivo', 'pive'], 0, 'Bei pivo (neutrum) entspricht die Mengenform nach 2–4 dem Genitiv Singular: piva.', 'Zwei Bier, bitte.'],
       ['Ostajemo pet ___.', ['dana', 'dan', 'dani'], 0, 'Ab 5: Genitiv Plural.', 'Wir bleiben fünf Tage.'],
       ['Vidimo se u osam ___.', ['sati', 'sata', 'sat'], 0, 'Ab 5: Genitiv Plural – sati.', 'Wir sehen uns um acht Uhr.'],
-      ['Vlak polazi u tri ___.', ['sata', 'sati', 'sat'], 0, 'Nach 2 bis 4: Genitiv Singular – sata.', 'Der Zug fährt um drei Uhr ab.'],
+      ['Vlak polazi u tri ___.', ['sata', 'sati', 'sat'], 0, 'Bei sat (maskulin) entspricht die Mengenform nach 2–4 dem Genitiv Singular: sata.', 'Der Zug fährt um drei Uhr ab.'],
       ['Wie heißt 12?', ['dvanaest', 'dvadeset', 'dva deset'], 0, '11 bis 19 enden auf -naest.'],
       ['Jedno ___, molim.', ['pivo', 'kava', 'sok'], 0, 'jedno passt nur zum Neutrum: pivo.', 'Ein Bier, bitte.']] }
 ];
@@ -1904,7 +1936,7 @@ const FORMS = [
       ['Marko i Ivan su ___ kod kuće.', ['bili', 'bile', 'bio'], 0, 'Zwei Männer → Plural maskulin: bili.', 'Marko und Ivan waren zu Hause.']] },
 
   { id: 'f10', kind: 'spec', tag: 'Zahlen', title: 'Zahlen und Nomen', goal: 'jedna kava, dvije kave, pet kava',
-    rule: '1 + Nominativ · 2, 3, 4 + Genitiv Singular · ab 5 + Genitiv Plural.',
+    rule: '1 stimmt im Satzkasus überein · 2–4: Mengenform, m/n wie Genitiv Singular, f wie Nom./Akk. Plural · ab 5 in der Grundform: Genitiv Plural.',
     notes: ['2 hat zwei Formen: dva (maskulin, neutral) und dvije (feminin) – dva piva, dvije kave.',
       'Es zählt die letzte Ziffer: 21 → dvadeset jedan sat, 22 → dvadeset dva sata, 25 → dvadeset pet sati.',
       'Einige Formen im Genitiv Plural merken: sati, mjeseci, ljudi, karata, studenata.',
@@ -1917,13 +1949,13 @@ const FORMS = [
       ['karta', 'Karte, Ticket', 'karta|karte|karte|karte|karata|karata', { heads: 'numf', note: 'Genitiv Plural mit eingeschobenem a' }],
       ['student', 'Student', 'student|studenta|studenta|studenta|studenata|studenata', { note: 'Genitiv Plural mit eingeschobenem a' }]],
     quiz: [
-      ['Dvije ___, molim.', ['kave', 'kava', 'kavu'], 0, '2 + Genitiv Singular: kave.', 'Zwei Kaffee, bitte.'],
+      ['Dvije ___, molim.', ['kave', 'kava', 'kavu'], 0, 'kava ist feminin. Nach dvije steht hier die Mengenform kave (wie Nominativ/Akkusativ Plural).', 'Zwei Kaffee, bitte.'],
       ['Pet ___, molim.', ['karata', 'karte', 'karta'], 0, 'Ab 5 steht der Genitiv Plural: karata.', 'Fünf Karten, bitte.'],
       ['Sada je sedam ___.', ['sati', 'sata', 'sat'], 0, '7 → Genitiv Plural: sati.', 'Es ist jetzt sieben Uhr.'],
-      ['Čekam već dva ___.', ['sata', 'sati', 'sat'], 0, '2 + Genitiv Singular: sata.', 'Ich warte schon zwei Stunden.'],
+      ['Čekam već dva ___.', ['sata', 'sati', 'sat'], 0, 'Mengenform nach dva, bei sat (maskulin) wie Genitiv Singular: sata.', 'Ich warte schon zwei Stunden.'],
       ['Imam trideset ___.', ['godina', 'godine', 'godinu'], 0, '30 → Genitiv Plural: godina.', 'Ich bin dreißig Jahre alt.'],
-      ['Ostajemo tri ___.', ['dana', 'dan', 'dani'], 0, '3 + Genitiv Singular: dana.', 'Wir bleiben drei Tage.'],
-      ['Jedno ___, molim.', ['pivo', 'piva', 'pivu'], 0, '1 + Nominativ.', 'Ein Bier, bitte.'],
+      ['Ostajemo tri ___.', ['dana', 'dan', 'dani'], 0, 'Mengenform nach tri, bei dan (maskulin) wie Genitiv Singular: dana.', 'Wir bleiben drei Tage.'],
+      ['Jedno ___, molim.', ['pivo', 'piva', 'pivu'], 0, 'Bei jedno (neutrum) ist der Akkusativ wie der Nominativ: pivo.', 'Ein Bier, bitte.'],
       ['Koliko ___ ima u grupi?', ['ljudi', 'čovjek', 'ljude'], 0, 'koliko + Genitiv Plural; der Plural von čovjek ist ljudi.', 'Wie viele Leute sind in der Gruppe?']] },
 
   { id: 'f11', kind: 'verb', tag: 'Zeitform', title: 'Zukunft', goal: 'Ja ću raditi. – Radit ću.',
@@ -2038,7 +2070,7 @@ if (typeof module !== 'undefined') module.exports = FSRS;
 /* Riječi – Kroatisch-Vokabeltrainer (A1–A2) für Deutschsprachige, aufgebaut wie WorkWords. Alle Daten bleiben lokal (localStorage).
    Das Feld „en“ ist der Begriff in der Lernsprache (hier Kroatisch) – der Name stammt aus WorkWords und bleibt, damit beide Apps gleich gebaut sind.
    Wochenplan: Vokabeln täglich (fest), Wochenübungen und Lesson frei innerhalb der Kalenderwoche. */
-const APP_NAME = 'Riječi', APP_VERSION = '0.5.0';
+const APP_NAME = 'Riječi', APP_VERSION = '0.5.1';
 const STORE_KEY = 'rijeci.v1';
 const LANG = 'hr', TTS_LANG = 'hr-HR';
 const DAY = 86400000;
@@ -2152,7 +2184,7 @@ function rebuildWords() {
   DECK = Object.fromEntries(ALL_DECKS.map((d) => [d.id, d]));
   WORDS = S.custom.map((c) => Object.assign({ pos: '', forms: '', reg: '', exde: '', col: [], note: '', syn: [] }, c, { deck: DECK[c.deck] ? c.deck : 'mine', user: true })).concat(BUILTIN);
   WORD = Object.fromEntries(WORDS.map((w) => [w.id, w]));
-  buildGroups();
+  buildGroups(); rebuildGloss();
 }
 /** Verwandte Begriffe: gleiche Schreibweise, gemeinsames Synonym, gemeinsame Übersetzung oder ausdrücklich verknüpft (rel).
  *  In den Übungen sind sie nie falsche Antwort füreinander und stehen nie in derselben Zuordnen-Runde. */
@@ -2616,7 +2648,7 @@ function rate(g) {
   if (!prev) { if (cur.t === 'r') ds.n++; else ds.np++; ss.newCount++; }
   if (prev && prev.st === 2 && !ahead) { ds.rr++; if (g > 1) ds.ok++; } // Behaltensquote: nur fällige Wiederholungen
   if (!ds.done && !buildQueue().queue.length) { ds.done = 1; UI.justDone = 'day'; } // Tagesrunde leer: der Tag bekommt seinen Haken
-  S.log.push([Date.now(), cur.k, g, ahead ? 4 : prev ? prev.st : 0, prev ? today - prev.last : 0]); // 4 = vorgezogen
+  S.log.push([Date.now(), cur.k, g, ahead ? 4 : prev ? prev.st : 0, prev ? today - prev.last : 0, ss.t0]); // 4 = vorgezogen
   ss.queue.shift();
   if (res.requeue != null) ss.queue.splice(Math.min(res.requeue, ss.queue.length), 0, cur.k);
   ss.done++; ss.tally[g]++;
@@ -2997,20 +3029,62 @@ function awardsPanel(H) {
     <div class="legend"><span><i class="lg gold">${ICON.star}</i>hervorragend</span><span><i class="lg done">${CHECK}</i>gut</span></div></section>`;
 }
 
+/* Übersetzungen der mitgelieferten Wortverbindungen. Der gespeicherte Wortschatz bleibt unverändert. */
+const COL_DE = {"Vidimo se kasnije.":"Bis später! / Wir sehen uns später.","Hvala lijepa!":"Vielen Dank!","Puno hvala!":"Vielen Dank!","Molim vas …":"Ich bitte Sie … / Bitte …","Molim? (Wie bitte?)":"Wie bitte?","Oprosti! (du)":"Entschuldige!","Izvoli. (du)":"Bitte schön! / Hier, bitte.","ne znam":"Ich weiß es nicht.","ne mogu":"Ich kann nicht.","Kako si? (du)":"Wie geht es dir?","Kako se zoveš? (du)":"Wie heißt du?","Odakle si? (du)":"Woher kommst du?","iz Austrije":"aus Österreich","iz Švicarske":"aus der Schweiz","Govorite li engleski?":"Sprechen Sie Englisch?","Možete li govoriti sporije?":"Können Sie langsamer sprechen?","Na zdravlje!":"Zum Wohl! / Gesundheit!","velika obitelj":"große Familie","mama (Mama)":"Mama","tata (Papa)":"Papa","stariji brat":"älterer Bruder","mlađi brat":"jüngerer Bruder","kćerka (ugs.)":"Tochter","dvoje djece":"zwei Kinder","suprug (förmlich)":"Ehemann","supruga (förmlich)":"Ehefrau","prijateljica (Freundin)":"Freundin","ime i prezime":"Vor- und Nachname","susjeda (Nachbarin)":"Nachbarin","Koliko imate godina? (Sie)":"Wie alt sind Sie?","Čime se baviš? (du)":"Was machst du beruflich?","jedan sat":"eine Stunde","jedna kava":"ein Kaffee","dvije kave":"zwei Kaffee / zwei Tassen Kaffee","dvadeset jedan (21)":"einundzwanzig","četrdeset (40)":"vierzig","šezdeset (60)":"sechzig","dvjesto (200)":"zweihundert","dvije tisuće (2000)":"zweitausend","prvi put (zum ersten Mal)":"zum ersten Mal","drugi put (ein andermal)":"ein andermal","pola sata (halbe Stunde)":"halbe Stunde","puno hvala":"vielen Dank","malo kasnije":"etwas später","broj sobe":"Zimmernummer","svaki put":"jedes Mal","svaki dan":"jeden Tag","cijeli dan":"den ganzen Tag","idući tjedan":"nächste Woche","prošli tjedan":"letzte Woche","Nova godina":"Neujahr","ove godine":"dieses Jahr","danas navečer":"heute Abend","prekosutra (übermorgen)":"übermorgen","sad (Kurzform)":"jetzt","ujutro (morgens)":"morgens","navečer (abends)":"abends","noću (nachts)":"nachts","u pet sati":"um fünf Uhr","pola sata":"eine halbe Stunde","Sada je osam sati.":"Es ist jetzt acht Uhr.","vikendom (an Wochenenden)":"an Wochenenden","ljeti (im Sommer)":"im Sommer","zimi (im Winter)":"im Winter","prije godinu dana (vor einem Jahr)":"vor einem Jahr","nakon (ebenfalls: nach)":"nach","svježi kruh":"frisches Brot","mineralna voda":"Mineralwasser","obična voda":"normales Wasser / Leitungswasser","kava s mlijekom":"Kaffee mit Milch","točeno pivo (Fassbier)":"Fassbier","crno vino (Rotwein)":"Rotwein","bijelo vino":"Weißwein","sok od naranče":"Orangensaft","riba na žaru (gegrillter Fisch)":"gegrillter Fisch","riblja juha":"Fischsuppe","miješana salata":"gemischter Salat","pomfrit (Pommes)":"Pommes","sol i papar":"Salz und Pfeffer","bez šećera":"ohne Zucker","maslinovo ulje":"Olivenöl","kuglica sladoleda":"eine Kugel Eis","riblji restoran":"Fischrestaurant","konobarica (Kellnerin)":"Kellnerin","stol za dvoje":"Tisch für zwei","čaša vode":"ein Glas Wasser","platiti gotovinom (bar zahlen)":"bar zahlen","još jedan":"noch einer / noch ein","još malo":"noch ein bisschen","glavno jelo (Hauptgericht)":"Hauptgericht","odvojeno (getrennt)":"getrennt","dućan (ugs.)":"Geschäft / Laden","pet eura":"fünf Euro","kupovati (einkaufen, regelmäßig kaufen)":"einkaufen, regelmäßig kaufen","Koliko koštaju? (mehrere)":"Wie viel kosten sie?","Ne sviđa mi se.":"Das gefällt mir nicht.","pola kilograma":"ein halbes Kilogramm","kila (ugs.)":"Kilo","previše skupo":"zu teuer","autobusni kolodvor":"Busbahnhof","avion (ugs.)":"Flugzeug","povratna karta (Rückfahrkarte)":"Rückfahrkarte","glavni kolodvor":"Hauptbahnhof","aerodrom (ugs.)":"Flughafen","autocesta (Autobahn)":"Autobahn","stari grad (Altstadt)":"Altstadt","na selu (auf dem Land)":"auf dem Land","blizu hotela (+ Gen.)":"in der Nähe des Hotels","Gdje su …? (Plural)":"Wo sind …?","benzinska (ugs.)":"Tankstelle","na moru (am Meer)":"am Meer","na more (ans Meer)":"ans Meer","pješčana plaža (Sandstrand)":"Sandstrand","jednokrevetna soba":"Einzelzimmer","dvokrevetna soba":"Doppelzimmer","godišnji odmor (Jahresurlaub)":"Jahresurlaub","krema za sunčanje":"Sonnencreme","noćenje s doručkom":"Übernachtung mit Frühstück","pogled na more":"Meerblick","bračni krevet (Doppelbett)":"Doppelbett","upaliti svjetlo (Licht anmachen)":"Licht anmachen","prizemlje (Erdgeschoss)":"Erdgeschoss","zahod":"Toilette","idem kući (ich gehe nach Hause)":"ich gehe nach Hause","klima-uređaj":"Klimaanlage","perilica rublja":"Waschmaschine","perilica posuđa (Spülmaschine)":"Spülmaschine","ja sam":"ich bin","mi smo":"wir sind","nemam (ich habe nicht)":"ich habe nicht","neću (ich will nicht)":"ich will nicht","znati plivati (schwimmen können)":"schwimmen können","ići pješice (zu Fuß gehen)":"zu Fuß gehen","dolaziti (regelmäßig kommen)":"regelmäßig kommen","Što radiš?":"Was machst du?","ne radi (funktioniert nicht)":"funktioniert nicht","gledati televiziju":"fernsehen","Čujemo se! (Wir hören uns!)":"Wir hören uns!","volim te (ich liebe dich)":"ich liebe dich","volim čitati":"Ich lese gern.","Treba mi … (ich brauche …)":"ich brauche …","zvati se (heißen)":"heißen","dobro (adv.: gut)":"gut","polako (adv.: langsam, gemächlich)":"langsam, gemächlich","Sretan put! (Gute Reise!)":"Gute Reise!","Točno! (Genau!)":"Genau!","šta (ugs.)":"was","kad (Kurzform)":"wann / als","koliko dugo (wie lange)":"wie lange","u hotel (ins Hotel)":"ins Hotel","na plaži":"am Strand","na plažu":"an den Strand","od … do … (von … bis …)":"von … bis …","sa šećerom":"mit Zucker","ti (du)":"du","on (er)":"er","ona (sie)":"sie","mi (wir)":"wir","vi (ihr, Sie)":"ihr, Sie","oni (sie)":"sie","tvoj (dein)":"dein","naš (unser)":"unser","vaš (euer, Ihr)":"euer, Ihr","taj (der da)":"der da","Ništa za to! (Macht nichts!)":"Macht nichts!","vrlo (ebenfalls: sehr)":"sehr","isto (ugs.: auch)":"auch","plave oči":"blaue Augen","zubar (Zahnarzt)":"Zahnarzt","liječnica (Ärztin)":"Ärztin","doktor":"Arzt / Doktor","prehlađen (erkältet)":"erkältet","Zdravo! (Hallo!)":"Hallo!","boli me …":"Mir tut … weh.","alergičan na (allergisch gegen)":"allergisch gegen","Muka mi je. (Mir ist übel.)":"Mir ist übel.","lijepo vrijeme":"schönes Wetter","nemam vremena":"Ich habe keine Zeit.","Pada kiša. (Es regnet.)":"Es regnet.","bura (kalter Fallwind an der Küste)":"kalter Fallwind an der Küste","Pada snijeg.":"Es schneit.","oblačno (bewölkt)":"bewölkt","Hladno je.":"Es ist kalt.","Vruće je.":"Es ist heiß.","cvijeće (Blumen, Sammelwort)":"Blumen, Sammelwort","unutra (drinnen)":"drinnen","suh (trocken)":"trocken","na poslu (bei der Arbeit)":"bei der Arbeit","muzika (ugs.)":"Musik","igrati se (spielen, von Kindern)":"spielen, von Kindern","šetnja (Spaziergang)":"Spaziergang","slikati (fotografieren)":"fotografieren","dar (ebenfalls: Geschenk)":"Geschenk","praznici (Ferien)":"Ferien","strani jezik (Fremdsprache)":"Fremdsprache","u veljači":"im Februar","u kolovozu":"im August","datum rođenja (Geburtsdatum)":"Geburtsdatum","na početku":"am Anfang","početkom srpnja (Anfang Juli)":"Anfang Juli","na kraju (am Ende)":"am Ende","krajem mjeseca":"Ende des Monats","u sredini":"in der Mitte","prošli put":"letztes Mal","idući (ebenfalls: nächster)":"nächster","četiri godišnja doba":"vier Jahreszeiten","prije podne (vormittags)":"vormittags","danas popodne":"heute Nachmittag","u ovom trenutku":"in diesem Moment / gerade","rok trajanja (Haltbarkeitsdatum)":"Haltbarkeitsdatum","radnim danom (werktags)":"werktags","Vidimo se uskoro!":"Bis bald!","jednom tjedno":"einmal pro Woche","Ide dobro. (Läuft gut.)":"Läuft gut.","Ništa posebno. (Nichts Besonderes.)":"Nichts Besonderes.","Jesi li ovdje prvi put? (du)":"Bist du zum ersten Mal hier?","Sviđa li ti se? (du)":"Gefällt es dir?","Imaš li djece? (du)":"Hast du Kinder?","Jeste li za …? (Sie)":"Sind Sie für …? / Haben Sie Lust auf …?","Ne slažem se.":"Ich bin anderer Meinung.","Imate pravo. (Sie)":"Sie haben recht.","Mislim da ne. (Ich glaube nicht.)":"Ich glaube nicht.","Može li …? (Geht …?)":"Geht …?","rado (gern)":"gern","nažalost (leider)":"leider","Baš šteta!":"Wie schade!","Ajde! (ugs.)":"Na los! / Komm schon!","Čekajte malo! (Sie)":"Warten Sie kurz!","Dobro došao! (zu einem Mann)":"Willkommen! (zu einem Mann)","Dobro došla! (zu einer Frau)":"Willkommen! (zu einer Frau)","Javit ću se. (Ich melde mich.)":"Ich melde mich.","Čuvajte se! (Sie)":"Passen Sie auf sich auf!","Pozdravite … (Sie)":"Grüßen Sie …!","Ugodan vikend!":"Schönes Wochenende!","Ugodnu večer!":"Schönen Abend!","I tebi! (du)":"Dir auch!","višnja (Sauerkirsche)":"Sauerkirsche","šljivovica (Pflaumenschnaps)":"Pflaumenschnaps","suhe smokve (getrocknete Feigen)":"getrocknete Feigen","paradajz (ugs.)":"Tomate","kiseli krastavci (Essiggurken)":"Essiggurken","mladi luk (Frühlingszwiebel)":"Frühlingszwiebel","kiseli kupus (Sauerkraut)":"Sauerkraut","mahune (grüne Bohnen)":"grüne Bohnen","šampinjoni (Champignons)":"Champignons","slatkiši (Süßigkeiten)":"Süßigkeiten","kisela voda (ugs.: Mineralwasser)":"Mineralwasser","domaće vino":"hausgemachter / lokaler Wein","domaći sir":"hausgemachter / lokaler Käse","prati (waschen, allgemein)":"waschen, allgemein","berba (Ernte, Weinlese)":"Ernte, Weinlese","izvan sezone (außerhalb der Saison)":"außerhalb der Saison","kiselo vrhnje (Sauerrahm)":"Sauerrahm","džem (Konfitüre)":"Konfitüre","goveđa juha (Rindersuppe)":"Rindersuppe","lignje na žaru":"gegrillte Tintenfische","dagnje (Miesmuscheln)":"Miesmuscheln","kamenice (Austern)":"Austern","peći na žaru (grillen)":"grillen","narezati (aufschneiden)":"aufschneiden","mikrovalna pećnica (Mikrowelle)":"Mikrowelle","vegetarijanka (Vegetarierin)":"Vegetarierin","ćevapčići":"Ćevapčići / Hackfleischröllchen","ispod peke":"unter der Peka (unter einer glühenden Backglocke gegart)","dalmatinski pršut":"dalmatinischer Rohschinken","brodet (regional)":"Fischeintopf","crni rižot":"schwarzes Risotto (mit Tintenfischtinte)","travarica (Kräuterschnaps)":"Kräuterschnaps","bevanda (Rotwein mit Wasser)":"Rotwein mit Wasser","hladno predjelo":"kalte Vorspeise","toplo predjelo":"warme Vorspeise","meso s roštilja":"Fleisch vom Grill","na žaru (vom Grill)":"vom Grill","zagrebački odrezak (Cordon bleu)":"Cordon bleu","marenda":"Zwischenmahlzeit / kleines Mittagessen","gablec (günstiges Mittagsgericht)":"günstiges Mittagsgericht","za van (ugs.)":"zum Mitnehmen","U redu je. (Passt so.)":"Passt so.","gazirana (mit Kohlensäure)":"mit Kohlensäure","negazirana (still)":"still","bezalkoholno pivo":"alkoholfreies Bier","degustacija vina (Weinprobe)":"Weinprobe","noćni klub (Nachtclub)":"Nachtclub","ljetno kino (Freiluftkino)":"Freiluftkino","besplatan ulaz (Eintritt frei)":"Eintritt frei","izlazak sunca (Sonnenaufgang)":"Sonnenaufgang","u dobrom društvu":"in guter Gesellschaft","izlaziti (regelmäßig ausgehen)":"regelmäßig ausgehen","zabranjeno pušenje (Rauchen verboten)":"Rauchen verboten","upaljač (Feuerzeug)":"Feuerzeug","trijezan (nüchtern)":"nüchtern","Što ćete popiti? (Sie)":"Was möchten Sie trinken?","šljunčana plaža (Kiesstrand)":"Kiesstrand","na obali":"an der Küste / am Ufer","ronjenje (Tauchen)":"Tauchen","maska i disalica (Schnorchelset)":"Schnorchelset","opekline od sunca (Sonnenbrand)":"Sonnenbrand","u hladu (im Schatten)":"im Schatten","kupaće gaće (Badehose)":"Badehose","gumeni čamac (Schlauchboot)":"Schlauchboot","veslo (Ruder, Paddel)":"Ruder, Paddel","ribarski brod (Fischerboot)":"Fischerboot","kamper (Wohnmobil)":"Wohnmobil","Pazite! (Sie)":"Passen Sie auf!","izravan let (Direktflug)":"Direktflug","polasci (Abflüge)":"Abflüge","dolasci (Ankünfte)":"Ankünfte","sjedalo do prozora (Fensterplatz)":"Fensterplatz","na licu mjesta (vor Ort)":"vor Ort","presjesti (umsteigen)":"umsteigen","direktan (ugs.)":"direkt","u oba smjera (in beide Richtungen)":"in beide Richtungen","izlaz za ukrcaj (Gate)":"Gate","iskrcati se (von Bord gehen)":"von Bord gehen","kontrola putovnica (Passkontrolle)":"Passkontrolle","granični prijelaz (Grenzübergang)":"Grenzübergang","putovanje vlakom (Zugreise)":"Zugreise","na putu (unterwegs)":"unterwegs","svaki put (jedes Mal)":"jedes Mal","javni prijevoz (öffentlicher Nahverkehr)":"öffentlicher Nahverkehr","turistička agencija":"Reisebüro","let je otkazan (der Flug ist gestrichen)":"der Flug ist gestrichen","poletjeti (abheben, starten)":"abheben, starten","dizel (Diesel)":"Diesel","tankati (ugs.)":"tanken","zimske gume (Winterreifen)":"Winterreifen","rezervni kotač (Ersatzrad)":"Ersatzrad","ručna kočnica (Handbremse)":"Handbremse","sigurnosni pojas (Sicherheitsgurt)":"Sicherheitsgurt","u kvaru (defekt)":"defekt","prometna nesreća (Verkehrsunfall)":"Verkehrsunfall","naplatna postaja (Mautstelle)":"Mautstelle","kružni tok (Kreisverkehr)":"Kreisverkehr","prometni znak (Verkehrsschild)":"Verkehrsschild","ograničenje brzine":"Geschwindigkeitsbegrenzung","parkirna karta (Parkschein)":"Parkschein","pješački prijelaz (Zebrastreifen)":"Zebrastreifen","servis (Werkstatt)":"Werkstatt","rent-a-car":"Mietwagen / Autovermietung","katedrala (Kathedrale)":"Kathedrale","knjižara (Buchhandlung)":"Buchhandlung","nacionalni park":"Nationalpark","policijska postaja (Polizeiwache)":"Polizeiwache","frizerka (Friseurin)":"Friseurin","čekati u redu (anstehen)":"anstehen","plan grada":"Stadtplan","razgledati (besichtigen)":"besichtigen","kvart (ugs.)":"Stadtviertel","pokraj (ebenfalls: neben)":"neben","iza ugla (um die Ecke)":"um die Ecke","vatrogasac (Feuerwehrmann)":"Feuerwehrmann","prijava (Anzeige, Anmeldung)":"Anzeige, Anmeldung","Nestao mi je mobitel. (Mein Handy ist weg.)":"Mein Handy ist weg.","u opasnosti (in Gefahr)":"in Gefahr","oprezan (vorsichtig)":"vorsichtig","hitan slučaj (Notfall)":"Notfall","ozljeda (Verletzung)":"Verletzung","konzulat (Konsulat)":"Konsulat","dozvoljen (ebenfalls: erlaubt)":"erlaubt","greška (ugs.)":"Fehler","žaliti se (sich beschweren)":"sich beschweren","popravak (Reparatur)":"Reparatur","otključati (aufschließen)":"aufschließen","Ne brinite! (Sie)":"Machen Sie sich keine Sorgen!","krvni tlak (Blutdruck)":"Blutdruck","brkovi (Schnurrbart)":"Schnurrbart","kihnuti (einmal niesen)":"einmal niesen","kapi za nos (Nasentropfen)":"Nasentropfen","mast (Salbe)":"Salbe","zubarica (Zahnärztin)":"Zahnärztin","Osjećam se bolje. (Ich fühle mich besser.)":"Ich fühle mich besser.","Brzo ozdravite! (Sie)":"Gute Besserung!","šešir (Hut)":"Hut","rukavice (Handschuhe)":"Handschuhe","sunčane naočale (Sonnenbrille)":"Sonnenbrille","ogrlica (Halskette)":"Halskette","naušnice (Ohrringe)":"Ohrringe","moderan (modern)":"modern","vuna (Wolle)":"Wolle","obući se (sich anziehen)":"sich anziehen","nizak (klein, niedrig)":"klein, niedrig","vitak (schlank)":"schlank","sijeda kosa (graue Haare)":"graue Haare","narančast (orange)":"orange","ljubičast (lila)":"lila","Dragi Marko, … (Lieber Marko, …)":"Lieber Marko, …","Dosadno mi je. (Mir ist langweilig.)":"Mir ist langweilig.","iznenađenje (Überraschung)":"Überraschung","strpljenje (Geduld)":"Geduld","Na sreću … (Zum Glück …)":"Zum Glück …","Nije me briga. (Das ist mir egal.)":"Das ist mir egal.","brinuti se o (sich kümmern um)":"sich kümmern um","unuka (Enkelin)":"Enkelin","stric (Bruder des Vaters)":"Bruder des Vaters","rođakinja (Cousine)":"Cousine","nećakinja (Nichte)":"Nichte","odrasli (die Erwachsenen)":"die Erwachsenen","suprug (Ehemann)":"Ehemann","zaručnik (Verlobter)":"Verlobter","partnerica (Partnerin)":"Partnerin","svadba (Hochzeitsfeier)":"Hochzeitsfeier","razvod (Scheidung)":"Scheidung","Rodila sam se … (Frau)":"Ich wurde geboren … (Sprecherin)","udati se (heiraten, Frau)":"heiraten, Frau","vjenčati se (beide)":"heiraten / sich trauen lassen","zaljubljen (verliebt)":"verliebt","posjet (Besuch)":"Besuch","domaćica (Gastgeberin, Hausfrau)":"Gastgeberin, Hausfrau","mlađi (jünger)":"jünger","pokrivač (Bettdecke)":"Bettdecke","posteljina (Bettwäsche)":"Bettwäsche","žarulja (Glühbirne)":"Glühbirne","lift (ugs.)":"Aufzug","sušilo za kosu (Föhn)":"Föhn","usisavati (staubsaugen)":"staubsaugen","glačati (bügeln)":"bügeln","kanta za smeće (Mülleimer)":"Mülleimer","šampon (Shampoo)":"Shampoo","pasta za zube (Zahnpasta)":"Zahnpasta","posuđe (Geschirr)":"Geschirr","čistačica (Putzfrau)":"Putzfrau","prati rublje (Wäsche waschen)":"Wäsche waschen","režije (Nebenkosten)":"Nebenkosten","vlasnica (Eigentümerin)":"Eigentümerin","pozvoniti (klingeln)":"klingeln","buditi se (regelmäßig aufwachen)":"regelmäßig aufwachen","češalj (Kamm)":"Kamm","vraćati se (regelmäßig zurückkommen)":"regelmäßig zurückkommen","odlaziti (regelmäßig weggehen)":"regelmäßig weggehen","ulaziti (regelmäßig hineingehen)":"regelmäßig hineingehen","Požuri! (Beeil dich!)":"Beeil dich!","ležati (liegen)":"liegen","san (Traum":"Traum / Schlaf","Schlaf)":"Schlaf","spreman (fertig, bereit)":"fertig, bereit","ići u kupovinu (einkaufen gehen)":"einkaufen gehen","po dogovoru (nach Absprache)":"nach Absprache","onda (dann)":"dann","konačno (ebenfalls: endlich)":"endlich","cijelu noć (die ganze Nacht)":"die ganze Nacht","sutra ujutro (morgen früh)":"morgen früh","danju (ebenfalls: tagsüber)":"tagsüber","Imate li vremena? (Sie)":"Haben Sie Zeit?","prodavati (regelmäßig verkaufen)":"regelmäßig verkaufen","gurati (drücken, schieben)":"drücken, schieben","skakati (wiederholt springen)":"wiederholt springen","priča (Geschichte)":"Geschichte","razgovor (Gespräch)":"Gespräch","uspjeh (Erfolg)":"Erfolg","odluka (Entscheidung)":"Entscheidung","sjetiti se (sich plötzlich erinnern)":"sich plötzlich erinnern","poljubac (Kuss)":"Kuss","mek (ebenfalls: weich)":"weich","mrak (Dunkelheit)":"Dunkelheit","suho vino (trockener Wein)":"trockener Wein","nemoguće (unmöglich)":"unmöglich","kompliciran (kompliziert)":"kompliziert","drugačiji (anders)":"anders","u pravo vrijeme (zur rechten Zeit)":"zur rechten Zeit","glavni grad (Hauptstadt)":"Hauptstadt","posljednji (ebenfalls: letzter)":"letzter","privatan (privat)":"privat","prekrasan (wunderschön)":"wunderschön","više od (mehr als)":"mehr als","najbolje (am besten)":"am besten","natrag (zurück)":"zurück","nigdje (nirgends)":"nirgends","tako (so)":"so","za vrijeme (ebenfalls: während)":"während","po osobi (pro Person)":"pro Person","ono (es)":"es","one (nur Frauen)":"sie (Plural, nur Frauen)","njen (ugs.)":"ihr (Besitz einer Frau)","ni … ni (weder … noch)":"weder … noch","dvjesta (ebenfalls: 200)":"200","par dana (ein paar Tage)":"ein paar Tage","troje (drei)":"drei","četvero (vier)":"vier","triput (dreimal)":"dreimal","dva puta":"zweimal","pola litre":"ein halber Liter","deset deka (100 Gramm)":"100 Gramm","postotak (Prozentsatz)":"Prozentsatz","dužina (ebenfalls: Länge)":"Länge","najviše (höchstens":"höchstens / am meisten","am meisten)":"am meisten","zaštita prirode (Naturschutz)":"Naturschutz","kozji sir (Ziegenkäse)":"Ziegenkäse","pijetao (Hahn)":"Hahn","srna (Reh)":"Reh","poskok (Hornotter)":"Hornotter","osa (Wespe)":"Wespe","lišće (Laub)":"Laub","vremenska prognoza (Wettervorhersage)":"Wettervorhersage","nevrijeme (Unwetter)":"Unwetter","grmi (es donnert)":"es donnert","sparina (Schwüle)":"Schwüle","sijati (ugs.)":"scheinen / strahlen","Vruće mi je. (Mir ist heiß.)":"Mir ist heiß.","trening (Training)":"Training","planinarenje (Bergwandern)":"Bergwandern","stolni tenis (Tischtennis)":"Tischtennis","skijati (Ski fahren)":"Ski fahren","loviti ribu (angeln)":"angeln","reprezentacija (Nationalmannschaft)":"Nationalmannschaft","pobjeda (Sieg)":"Sieg","klavir (Klavier)":"Klavier","društvena igra (Gesellschaftsspiel)":"Gesellschaftsspiel","Što te zanima?":"Was interessiert dich?","učiteljica (Lehrerin)":"Lehrerin","prodavačica (Verkäuferin)":"Verkäuferin","kuharica (Köchin":"Köchin / Kochbuch","Kochbuch)":"Kochbuch","glumica (Schauspielerin)":"Schauspielerin","pjevačica (Sängerin)":"Sängerin","seljak (Bauer)":"Bauer","studentica (Studentin)":"Studentin","mirovina (Rente)":"Rente","šefica (Chefin)":"Chefin","kolegica (Kollegin)":"Kollegin","firma (ugs.)":"Firma","godišnji (ugs.)":"(Jahres-)Urlaub","nezaposlen (arbeitslos)":"arbeitslos","zaraditi (verdient haben)":"verdient haben","dobiti otkaz (gekündigt werden)":"gekündigt werden","Što ste po zanimanju? (Sie)":"Was sind Sie von Beruf?","učenica (Schülerin)":"Schülerin","domaća zadaća":"Hausaufgabe","kemijska olovka (Kugelschreiber)":"Kugelschreiber","sveučilište (Universität)":"Universität","geografija":"Geografie","veliko slovo (Großbuchstabe)":"Großbuchstabe","na primjer (zum Beispiel)":"zum Beispiel","početnica (Anfängerin)":"Anfängerin","šifra (ugs.)":"Passwort / Code","ekran (ugs.)":"Bildschirm","kompjutor (ugs.)":"Computer","laptop":"Laptop","printer (ugs.)":"Drucker","e-mail":"E-Mail","mejl (ugs.)":"E-Mail","vijesti (Nachrichtensendung)":"Nachrichtensendung","daljinski (ugs.)":"Fernbedienung","internetska stranica (Website)":"Website","link (ugs.)":"Link","Molim? (Ja, bitte?)":"Ja, bitte?","Badnjak (Heiligabend)":"Heiligabend","doček Nove godine (Silvesterfeier)":"Silvesterfeier","fašnik (regional)":"Fasching / Karneval","čestitka (Glückwunschkarte)":"Glückwunschkarte","ponoćka (Mitternachtsmesse)":"Mitternachtsmesse","kuma (Trauzeugin":"Trauzeugin / Patin","Patin)":"Patin","mlada (Braut)":"Braut","mladoženja (Bräutigam)":"Bräutigam","Čestit Božić!":"Frohe Weihnachten!","Europska unija (Europäische Union)":"Europäische Union","Hrvatica (Kroatin)":"Kroatin","Njemica (Deutsche)":"Deutsche","Austrijanka (Österreicherin)":"Österreicherin","Talijanka (Italienerin)":"Italienerin","strankinja (Ausländerin)":"Ausländerin","na hrvatskom (auf Kroatisch)":"auf Kroatisch","državljanstvo (Staatsangehörigkeit)":"Staatsangehörigkeit","Jadransko more (Adriatisches Meer)":"Adriatisches Meer","Dalmatinac (Dalmatiner)":"Dalmatiner","Zagrepčanin (Zagreber)":"Zagreber","PDV (Mehrwertsteuer)":"Mehrwertsteuer","kaucija (Kaution)":"Kaution","uplata (Einzahlung)":"Einzahlung","potrošiti (ausgegeben haben)":"ausgegeben haben","kuverta (ugs.)":"Briefumschlag","odjava (Abmeldung)":"Abmeldung","vrijedi do (gültig bis)":"gültig bis","san (Traum; Schlaf)":"Traum / Schlaf","najviše (höchstens; am meisten)":"höchstens / am meisten","kuharica (Köchin; Kochbuch)":"Köchin / Kochbuch","kuma (Trauzeugin; Patin)":"Trauzeugin / Patin"};
+const HR_GLOSS = {
+ 'mogu li':'kann ich …? / darf ich …?', 'mogu':'ich kann / sie können', 'li':'Fragepartikel (bildet eine Ja/Nein-Frage)', 'dobiti':'bekommen', 'čašu':'ein Glas (Akkusativ Singular)', 'vode':'Wasser (Genitiv Singular) / sie führen (je nach Satz)', 'dvije kave':'zwei Kaffee / zwei Tassen Kaffee', 'dvije':'zwei (feminin)', 'dva':'zwei (maskulin/neutrum)', 'kave':'Kaffees / Kaffee (je nach Satz)', 'piva':'Bier (hier Mengenform nach zwei)', 'molim':'bitte / ich bitte', 'sam':'ich bin / Hilfsverb der 1. Person Singular', 'si':'du bist / Hilfsverb der 2. Person Singular', 'je':'ist / Hilfsverb der 3. Person Singular', 'smo':'wir sind', 'ste':'ihr seid / Sie sind', 'su':'sie sind', 'se':'Reflexivpronomen (sich)', 'mi':'mir / wir (je nach Satz)', 'ti':'dir / du (je nach Satz)', 'mu':'ihm', 'joj':'ihr', 'nam':'uns', 'vam':'euch / Ihnen', 'im':'ihnen', 'me':'mich / mir', 'te':'dich / dir', 'ga':'ihn / es', 'ih':'sie', 'ne':'nicht', 'ni':'auch nicht / weder', 'da':'ja / dass / damit (je nach Satz)', 'u':'in / nach (Ort oder Richtung)', 'na':'auf / an / zu (Ort oder Richtung)', 'iz':'aus (Genitiv)', 'od':'von / seit (Genitiv)', 'do':'bis / zu (Genitiv)', 's':'mit (Instrumental), von (Genitiv)', 'sa':'mit (Instrumental), von (Genitiv)', 'za':'für / in (je nach Satz)', 'po':'nach / pro / entlang (je nach Satz)', 'o':'über (Lokativ)', 'bez':'ohne (Genitiv)', 'kod':'bei (Genitiv)', 'kroz':'durch (Akkusativ)', 'prema':'in Richtung / gegenüber (Dativ)', 'i':'und', 'ili':'oder', 'ali':'aber', 'pa':'dann / also', 'jer':'weil', 'ako':'wenn / falls', 'dok':'während / solange', 'što':'was / dass (je nach Satz)', 'koji':'welcher / der, die, das', 'koja':'welche', 'koje':'welches / welche', 'ovdje':'hier', 'tamo':'dort', 'još':'noch', 'već':'schon', 'danas':'heute', 'sutra':'morgen', 'jučer':'gestern', 'sada':'jetzt', 'sad':'jetzt', 'u redu':'in Ordnung', 'ne znam':'ich weiß es nicht', 'hvala':'danke', 'koliko':'wie viel / wie viele', 'kako':'wie', 'gdje':'wo', 'kada':'wann / wenn', 'zašto':'warum', 'čega':'wovon / wessen', 'čemu':'wozu / wem', 'kome':'wem', 'koga':'wen / wessen', 'mene':'mich / meiner', 'tebe':'dich / deiner', 'njega':'ihn / seiner', 'nje':'ihrer', 'nas':'uns', 'vas':'euch / Sie', 'njih':'sie / ihrer'
+};
+// Frequent sentence forms, added explicitly rather than guessing inflection by suffix.
+Object.assign(HR_GLOSS, {
+ 'bio':'war (männlich) / gewesen','bila':'war (weiblich) / gewesen','bilo':'war (sächlich) / gewesen','bili':'waren (männlich/gemischt) / gewesen','bile':'waren (weiblich)','nije':'ist nicht / war nicht','jesam':'ich bin (bejahend)','jesi':'du bist (bejahend)','jeste':'ihr seid / Sie sind (bejahend)','nisam':'ich bin nicht','nisi':'du bist nicht','nismo':'wir sind nicht','niste':'ihr seid nicht / Sie sind nicht','nisu':'sie sind nicht','ljeti':'im Sommer','zimi':'im Winter','košta':'kostet','koštaju':'kosten','plaži':'Strand (Dativ/Lokativ Singular)','plaže':'Strände / des Strandes','će':'wird / werden (Futur)','ću':'ich werde','ćeš':'du wirst','ćemo':'wir werden','ćete':'ihr werdet / Sie werden','nema':'es gibt nicht / hat nicht','nemam':'ich habe nicht','nemaš':'du hast nicht','nemamo':'wir haben nicht','živi':'lebt','žive':'sie leben','splita':'Split (Genitiv)','split':'Split','dolazi':'kommt','dolazim':'ich komme','dolazimo':'wir kommen','ove':'diese / dieses (je nach Fall)','ovu':'diese (Akkusativ feminin)','puta':'Mal / Weges (je nach Satz)','vrlo':'sehr','njemačke':'Deutschland (Genitiv) / deutsche (fem.)','ostajemo':'wir bleiben','večeru':'Abendessen (Akkusativ)','polazi':'fährt ab / geht los','a':'aber / und (Gegensatz)','kasni':'verspätet sich / kommt zu spät','hrvatskoj':'Kroatien (Dativ/Lokativ) / kroatischen','banke':'Banken / der Bank','rado':'gern','počinje':'beginnt','dubrovnika':'Dubrovnik (Genitiv)','žao':'leid (in žao mi je)','ana':'Ana (Name)','hvar':'Hvar (Ort/Insel)','terasi':'Terrasse (Dativ/Lokativ)','kaže':'sagt','šetamo':'wir spazieren','spava':'schläft','pošalji':'schick! / sende!','baš':'gerade / wirklich','stalno':'ständig','subotom':'samstags','ponesi':'nimm mit!','laku':'gute / leichte (Akkusativ feminin)','evo':'hier ist / hier bitte','banci':'Bank (Dativ/Lokativ)','moji':'meine (mask. Plural)','ivan':'Ivan (Name)','učiteljica':'Lehrerin','sobe':'Zimmer (Plural / Genitiv Singular)','ustajem':'ich stehe auf','svježu':'frische (Akkusativ feminin)','uzimam':'ich nehme','tržnici':'Markt (Dativ/Lokativ)','vina':'Weine / Wein (Genitiv)','zadra':'Zadar (Genitiv)','skrenite':'biegen Sie ab!','izgubio':'verloren (männlich)','vašu':'Ihre / eure (Akkusativ feminin)','stigao':'angekommen (männlich)','uključen':'enthalten / eingeschaltet (männlich)','cijenu':'Preis (Akkusativ)','kupila':'gekauft (weiblich)','baku':'Großmutter (Akkusativ)','javi':'melde dich! / meldet','hrvatskom':'Kroatisch / kroatischen (Lokativ)','bake':'Großmütter / der Großmutter','hotela':'Hotel (Genitiv)','dođi':'komm!','ozlijedio':'verletzt (männlich)','zovite':'rufen Sie an! / rufen Sie!','stigli':'angekommen (Plural)','zaboravio':'vergessen (männlich)','ugodan':'angenehm','odlična':'ausgezeichnet (feminin)','omiljeni':'Lieblings- / bevorzugt','nedjeljom':'sonntags','novu':'neue (Akkusativ feminin)','otoka':'Insel (Genitiv)','sunca':'Sonne (Genitiv)','zagreba':'Zagreb (Genitiv)','cesti':'Straße (Dativ/Lokativ)','upali':'schalte ein! / zünde an!','nadam':'ich hoffe (mit se)','nove':'neue (fem. Plural / Genitiv Singular)','otoku':'Insel (Dativ/Lokativ)','sjedi':'sitzt / setz dich!','hrvatske':'Kroatien (Genitiv) / kroatische','vašeg':'eures / Ihres (Genitiv/Akkusativ mask.)'
+});
+let LEX_GLOSS = new Map(), FORM_WORD = new Map();
+const glossKey = s => String(s||'').normalize('NFC').toLocaleLowerCase('hr').replace(/[^\p{L}\p{M}\p{N}\s'-]+/gu,' ').replace(/\s+/g,' ').trim();
+function rebuildGloss(){
+  LEX_GLOSS=new Map(); FORM_WORD=new Map();
+  const add=(surface,w,detail='')=>{const k=glossKey(surface);if(!k||k.split(' ').length>5)return;const l=LEX_GLOSS.get(k)||[];if(!l.some(x=>x.de===w.de&&x.detail===detail))l.push({de:w.de,detail,w});LEX_GLOSS.set(k,l);const ws=FORM_WORD.get(k)||[];if(!ws.includes(w))ws.push(w);FORM_WORD.set(k,ws);};
+  for(const w of WORDS){add(speakable(w.en),w);add(clozeOf(w),w);for(const f of String(w.forms||'').split(/[,;·]/)){const value=f.replace(/\b(?:Gen\.|Akk\.|Nom\.|Dat\.|Lok\.|Instr\.|Pl\.|Sg\.)\s*/g,'').replace(/\([^)]*\)/g,'').trim();if(value&&value.split(/\s+/).length<=3)add(value,w,'Flexionsform von '+w.en);}}
+  for(const f of FRM)for(const t of f.tables){const ws=FORM_WORD.get(glossKey(t.w))||[];for(let i=0;i<t.cells.length;i++)for(const form of t.cells[i].split('/'))for(const w of ws)add(form,w,t.heads[i].filter(Boolean).join(' · ')+' · '+t.w);}
+}
+function joinedCollocs(list){const out=[];for(const c of list||[]){const s=String(c);if(out.length&&(out.at(-1).match(/\(/g)||[]).length>(out.at(-1).match(/\)/g)||[]).length)out[out.length-1]+='; '+s;else out.push(s);}return out;}
+function glossTip(label, content, cls='hr-gloss'){
+  return `<button type="button" class="${cls}" data-act="tip" data-tip="${esc(esc(content))}" aria-label="${esc(label)}: Übersetzung anzeigen" aria-expanded="false">${esc(label)}</button>`;
+}
+const COL_LOOKUP = new Map(Object.entries(COL_DE).map(([hr,de])=>[glossKey(hr.replace(/\s*\([^)]*\)\s*$/,'')),de]));
+function lookupGloss(text,w){const k=glossKey(text);if(!k)return '';
+  if(k===glossKey(clozeOf(w||{}))&&w?.de)return w.en==='voda'&&k==='vode'?'Wasser (Genitiv Singular nach čašu)':w.de;
+  if(HR_GLOSS[k])return HR_GLOSS[k];
+  if(COL_LOOKUP.has(k))return COL_LOOKUP.get(k);
+  const candidates=LEX_GLOSS.get(k)||[];if(!candidates.length)return '';
+  const match=candidates.find(x=>x.w===w);const selected=match?[match]:candidates;
+  return [...new Set(selected.map(x=>x.de+(x.detail?' ('+x.detail+')':'')))].slice(0,3).join(' / ');
+}
+/** Jedes Satzglied ist anklickbar. Bei unklarer Flexion zeigen wir die echte Satzübersetzung statt etwas zu erfinden. */
+function linkedHr(text,w){
+  const pieces=String(text||'').match(/[\p{L}\p{M}]+(?:[-'][\p{L}\p{M}]+)*|[^\p{L}\p{M}]+/gu)||[];let html='';
+  for(let i=0;i<pieces.length;){const p=pieces[i];if(!/\p{L}/u.test(p)){html+=esc(p);i++;continue;}
+    let phrase=p,last=i;for(let j=Math.min(i+8,pieces.length-1);j>i;j--){if(j%2!==i%2||pieces.slice(i+1,j+1).some((x,n)=>n%2===0&&!/^\s+$/.test(x)))continue;const candidate=pieces.slice(i,j+1).join('');if(HR_GLOSS[glossKey(candidate)]||COL_LOOKUP.has(glossKey(candidate))){phrase=candidate;last=j;break;}}
+    const meaning=lookupGloss(phrase,w);let translation=meaning||'';
+    if(w?.exde)translation+=(translation?'\n':'')+'Satz: '+w.exde;
+    html+=translation?glossTip(phrase,translation):esc(phrase);i=last+1;
+  }return html;
+}
+function collocHtml(w){const cols=joinedCollocs(w.col);return cols.length?`<ul class="colloc" lang="hr">${cols.map(c=>{const text=c.replace(/\s*\([^)]*\)\s*$/,'').trim()||c;const tr=COL_DE[c]||lookupGloss(text,w);return `<li>${tr?glossTip(text,tr):esc(text)}</li>`;}).join('')}</ul>`:'';}
+
 function exampleHtml(w, mode, sess) {
   if (!w.ex) return '';
   const m = w.ex.match(/^(.*)\{([^}]+)\}(.*)$/);
-  if (!m) return `<p class="ex" lang="hr">${esc(w.ex)}</p>`;
+  if (!m) return `<p class="ex" lang="hr">${linkedHr(w.ex,w)}</p>`;
   const [, a, ans, b] = m;
   let mid;
-  if (mode === 'mark') mid = `<mark>${esc(ans)}</mark>`;
-  else if (mode === 'filled') mid = `<span class="gap filled">${esc(ans)}</span>`;
+  if (mode === 'mark') mid = `<mark>${linkedHr(ans,w)}</mark>`;
+  else if (mode === 'filled') mid = `<span class="gap filled">${linkedHr(ans,w)}</span>`;
   else mid = `<span class="gap" style="min-width:min(100%,${Math.max(5, ans.length + 1)}ch)">${sess && sess.hint ? esc(hintOf(ans)) : '&nbsp;'}</span>`;
-  const p = `<p class="ex" lang="hr">${esc(a)}${mid}${esc(b)}</p>`;
+  const p = `<p class="ex" lang="hr">${linkedHr(a,w)}${mid}${linkedHr(b,w)}</p>`;
   return mode === 'mark' || mode === 'filled' ? `<div class="ex-row">${p}${sayBtn(a + ans + b)}${tempoBtn(a + ans + b, 'sm')}</div>` : p;
 }
 /** Übersetzung des Beispielsatzes – für Einsteiger unverzichtbar. */
-const exDeHtml = (w) => (w.exde ? `<p class="ex-de">${esc(w.exde)}</p>` : '');
+const exDeHtml = (w) => (w.exde ? `<p class="ex-de">${glossTip('Satzübersetzung',w.exde,'translation-link')}</p>` : '');
 function gramHtml(w, bare) {
   const bits = [];
   if (w.pos) bits.push(`<span>${esc(POS[w.pos] || w.pos)}</span>`);
@@ -3020,7 +3094,7 @@ function gramHtml(w, bare) {
 }
 function extrasHtml(w) {
   const n = S.notes[w.id] || {};
-  return `${w.col && w.col.length ? `<ul class="colloc" lang="hr">${w.col.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  return `${collocHtml(w)}
     ${w.note ? `<p class="note">${ICON.info}<span>${esc(w.note)}</span></p>` : ''}
     ${n.own ? `<div class="mine" lang="hr"><small>Dein Satz</small>${esc(n.own)}</div>` : ''}
     ${n.mn ? `<div class="mine"><small>Eselsbrücke</small>${esc(n.mn)}</div>` : ''}`;
@@ -3069,7 +3143,7 @@ function viewSession() {
         ${tipBtn('Nächste Wiederholung<br>' + plan.join('<br>'), 'Was passiert nach der Bewertung?', true)}</div>
       <p class="kbd-hint">Tasten 1–3 bewerten${isNew ? ', 4 = kannte ich schon' : ''}, 5 = sitzt perfekt, U nimmt zurück</p>`;
   }
-  return `<div class="session">
+  return `<div class="session card-session${ss.revealed ? ' revealed' : ''}">
     <div class="pile" data-n="${Math.max(0, Math.min(2, ss.queue.length - 1))}">
     <article class="card" aria-live="polite" ${ss.revealed ? '' : 'data-act="card-tap"'}>
       <div class="meta"><span>${esc(DECK[w.deck] ? DECK[w.deck].name : '')}</span><span class="spacer"></span>${pills}</div>
@@ -3441,7 +3515,7 @@ function sheetWord(id) {
     <div class="hw-row"><h2 class="hw" lang="hr">${esc(w.en)}</h2><button class="icon-btn" data-act="speak-word" data-id="${esc(id)}" aria-label="Anhören">${ICON.speak}</button>${tempoBtn(sayWord(w))}</div>
     ${gramHtml(w)}<p class="de-main" style="font-size:19px;font-weight:650;margin:12px 0 0">${esc(w.de)}</p>
     ${exampleHtml(w, 'mark')}${exDeHtml(w)}
-    ${w.col && w.col.length ? `<ul class="colloc" lang="hr">${w.col.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${collocHtml(w)}
     ${w.note ? `<p class="note">${ICON.info}<span>${esc(w.note)}</span></p>` : ''}
     ${w.syn && w.syn.length ? `<p class="note">${ICON.syn}<span>Ähnlich: <span class="en" lang="hr">${esc(w.syn.join(', '))}</span></span></p>` : ''}
     <div class="form-row" style="margin-top:22px"><div class="h-row"><label for="own" style="margin:0">Dein Satz</label>${tipBtn('Ein eigener Satz aus deinem Alltag verankert das Wort besser als jedes Beispiel.', 'Warum ein eigener Satz?')}</div>
@@ -3861,14 +3935,79 @@ function clozeDistractors(w, ans, k) {
     .sort((a2, b2) => b2[1] - a2[1]).forEach((x) => push(x[0]));
   return out;
 }
-function buildCloze(n) {
-  const items = [];
-  for (const w of practicePool((x) => clozeOf(x))) {
-    if (items.length >= n) break;
-    const ans = clozeOf(w), d = clozeDistractors(w, ans, 3);
-    if (d.length === 3) items.push({ kind: 'cloze', w, ans, opts: shuffle([ans, ...d]) });
+/** Die letzten beiden echten Runden. Alte Log-Einträge ohne Runden-ID werden anhand einer 20-Minuten-Pause gruppiert. */
+function recentWordRounds(){
+  const rounds=[];let last=null;
+  for(let i=S.log.length-1;i>=0&&rounds.length<=2;i--){const e=S.log[i];if(!Array.isArray(e)||typeof e[1]!=='string')continue;const rid=e[5]||null;
+    if(!last||((rid||last.rid)?rid!==last.rid:last.ts-e[0]>20*60000)){if(rounds.length===2)break;rounds.push(new Set());}
+    const id=e[1].split('|')[0];if(WORD[id]&&!S.suspended[id])rounds.at(-1).add(id);last={rid,ts:e[0]};
   }
-  return items;
+  return rounds.map(x=>[...x]);
+}
+/** Vetted, contextual grammar questions: use the existing lessons/forms with explicit correct choice, translation and explanation.
+ * Do not generate imaginary endings or mark alternatives wrong without a complete sentence. */
+const EVERYDAY_GAPS = [
+ ['noun','Molim ___ kave.',['dvije','dva','dvaju','dvjema'],0,'kava ist feminin: dvije, nicht dva. dvije kave ist die Mengenform im Akkusativ.','Zwei Kaffee, bitte.'],
+ ['noun','Mogu li dobiti čašu ___?',['vode','voda','vodu','vodi'],0,'Eine Mengenangabe wie čaša (Glas) verlangt für den Inhalt den Genitiv: voda → vode.','Kann ich ein Glas Wasser bekommen?'],
+ ['noun','Molim dva ___.',['piva','pivo','pivu','pivom'],0,'pivo ist neutral. Nach dva steht die Mengenform piva, die dem Genitiv Singular entspricht.','Zwei Bier, bitte.'],
+ ['noun','Nemam ___.',['vremena','vrijeme','vremenu','vremenom'],0,'nemati (nicht haben) steht in diesem Ausdruck mit dem Genitiv: vrijeme → vremena.','Ich habe keine Zeit.'],
+ ['noun','Razgovaram s ___.',['prijateljem','prijatelj','prijatelja','prijatelju'],0,'s (mit) verlangt hier den Instrumental: prijatelj → prijateljem.','Ich spreche mit einem Freund.'],
+ ['noun','Idem u ___.',['Zagreb','Zagrebu','Zagreba','Zagrebom'],0,'u beantwortet hier Wohin? und steht deshalb mit dem Akkusativ: Zagreb.','Ich fahre nach Zagreb.'],
+ ['noun','Živim u ___.',['Zagrebu','Zagreb','Zagreba','Zagrebom'],0,'u beantwortet hier Wo? und steht deshalb mit dem Lokativ: Zagrebu.','Ich wohne in Zagreb.'],
+ ['noun','Kupujem svježi ___.',['kruh','kruha','kruhu','kruhom'],0,'Direktes Objekt: Akkusativ. Bei einem unbelebten maskulinen Nomen ist er wie der Nominativ: kruh.','Ich kaufe frisches Brot.'],
+ ['noun','Pijem crnu ___.',['kavu','kava','kave','kavi'],0,'Direktes Objekt: Akkusativ Singular feminin. kava → kavu, crna → crnu.','Ich trinke schwarzen Kaffee.'],
+ ['noun','Ovo je knjiga moje ___.',['sestre','sestra','sestru','sestrom'],0,'Besitz: Wessen Buch? Genitiv Singular, sestra → sestre.','Das ist das Buch meiner Schwester.'],
+ ['verb','Ti ___ hrvatski.',['govoriš','govorim','govori','govorite'],0,'ti = du: 2. Person Singular von govoriti, govoriš.','Du sprichst Kroatisch.'],
+ ['verb','Mi ___ u gradu.',['živimo','živim','živiš','žive'],0,'mi = wir: 1. Person Plural von živjeti, živimo.','Wir wohnen in der Stadt.'],
+ ['verb','Oni ___ u Split.',['idu','idem','ideš','idemo'],0,'oni = sie (Plural): 3. Person Plural von ići, idu.','Sie fahren nach Split.'],
+ ['verb','Ja ___ jednu kavu.',['želim','želiš','želimo','žele'],0,'ja = ich: 1. Person Singular von željeti, želim.','Ich möchte einen Kaffee.'],
+ ['verb','Vi ___ njemački?',['govorite','govoriš','govorim','govore'],0,'vi / Vi (ihr / Sie) verlangt die 2. Person Plural: govorite.','Sprechen Sie Deutsch?'],
+ ['verb','Jučer smo ___ kavu.',['pili','pijemo','pijete','pije'],0,'Vergangenheit (Perfekt): smo + Partizip. pili passt für eine männliche/gemischte Gruppe; bei nur Frauen pile.','Gestern haben wir Kaffee getrunken.'],
+ ['verb','Ona ___ umorna.',['je','sam','si','smo'],0,'ona = sie (Singular). Präsens von biti: je.','Sie ist müde.'],
+ ['prep','Dolazim ___ Njemačke.',['iz','u','na','prema'],0,'Herkunft aus einem Land: iz + Genitiv, hier Njemačke.','Ich komme aus Deutschland.'],
+ ['prep','Idemo ___ more.',['na','iz','bez','kod'],0,'Für das Ziel ans Meer verwendet man na + Akkusativ: na more.','Wir fahren ans Meer.'],
+ ['prep','Živim ___ Zagrebu.',['u','iz','od','bez'],0,'Ortsangabe in einer Stadt: u + Lokativ. iz, od und bez verlangen den Genitiv.','Ich wohne in Zagreb.'],
+ ['prep','Kava ___ mlijekom, molim.',['s','bez','iz','od'],0,'mit = s/sa + Instrumental, mlijeko → mlijekom.','Kaffee mit Milch, bitte.'],
+ ['prep','Vraćam se ___ posla.',['s','u','na','k'],0,'s posla = von der Arbeit; hier s + Genitiv.','Ich komme von der Arbeit zurück.'],
+ ['prep','Idem ___ liječniku.',['k','iz','na','bez'],0,'Zum Arzt: k + Dativ (liječnik → liječniku).','Ich gehe zum Arzt.'],
+ ['prep','Čekam te ___ kolodvora.',['ispred','u','na','k'],0,'ispred (vor) verlangt den Genitiv: kolodvora.','Ich warte vor dem Bahnhof auf dich.']
+];
+
+function grammarGaps(){
+  const tasks=[],seen=new Set();
+  const add=(q,group,label)=>{
+    const [prompt,opts,a,why,de]=q;if(!prompt.includes('___')||!why||!de||opts.length<3||!opts[a])return;
+    const key=prompt+'|'+opts[a];if(seen.has(key))return;seen.add(key);
+    // Associate the question with a known card only when the solution is an attested surface form.
+    const possible=FORM_WORD.get(glossKey(opts[a]))||[];
+    tasks.push({kind:'gram',q:prompt,ans:opts[a],opts:opts.slice(),why,de,group,label,possible});
+  };
+  for(const [group,...q] of EVERYDAY_GAPS)add(q,group,'Alltagsgrammatik');
+  for(const f of FRM)for(const q of cleanQuiz(f.quiz))add(q,/präposition|wohin|richtung|ort und richtung|u oder na/i.test(f.title+' '+f.tag)?'prep':f.kind==='verb'?'verb':f.kind==='noun'?'noun':'other',f.title);
+  for(const l of LES){const t=l.title+' '+l.goal;const group=/präposition|wo\?|wohin|richtung|ort|u oder na/i.test(t)?'prep':/konjug|präsens|verben|perfekt|futur|imperativ|biti|imati|htjeti/i.test(t)?'verb':/deklin|akkusativ|genitiv|dativ|lokativ|instrumental|plural|kasus|adjektiv/i.test(t)?'noun':'other';for(const q of cleanQuiz(l.quiz))add(q,group,l.title);}
+  // Pronomina/Präpositionen bleiben in der Mischung: vorhandene Übungen haben eindeutige Kontexte und deutsche Satzübersetzungen.
+  return tasks;
+}
+function buildCloze(n){
+  const regular=practicePool(w=>clozeOf(w)), active=new Set(activeWords().map(w=>w.id));
+  const seen=new Set(S.log.slice(-140).map(e=>String(e[1]||'').split('|')[0]));
+  const all=shuffle(grammarGaps()).sort((a,b)=>Number(b.possible.some(w=>seen.has(w.id)))-Number(a.possible.some(w=>seen.has(w.id)))), items=[], usedQ=new Set(),usedW=new Set();
+  const putGrammar=(g,w,recent=false)=>{if(items.length>=n||usedQ.has(g.q))return false;usedQ.add(g.q);if(w)usedW.add(w.id);const {possible,group,...rest}=g;items.push({...rest,opts:shuffle(g.opts.slice()),w,recent});return true;};
+  const putVocab=(w,recent=false)=>{if(items.length>=n||usedW.has(w.id)||!clozeOf(w))return false;const ans=clozeOf(w),d=clozeDistractors(w,ans,3);if(d.length!==3)return false;const why=(w.note? w.note+' ': '')+`Hier steht „${ans}“ (${w.de}). ${glossKey(ans)!==glossKey(w.en)?'Grundform: '+w.en+'. ':''}`;usedW.add(w.id);items.push({kind:'cloze',w,ans,opts:shuffle([ans,...d]),why,recent});return true;};
+  // Pro 6 Fragen ein bis zwei aus den letzten beiden Lernrunden; möglichst eine je Runde.
+  for(const round of recentWordRounds()){
+    if(items.length>=Math.min(2,Math.max(1,Math.floor(n/3))))break;
+    const ws=shuffle(round.filter(id=>active.has(id)).map(id=>WORD[id]).filter(w=>w&&clozeOf(w)&&!usedW.has(w.id)));
+    let added=false;for(const w of ws){const g=all.find(g=>!usedQ.has(g.q)&&g.possible.some(x=>x.id===w.id)&&(g.possible.every(x=>glossKey(x.en)===glossKey(w.en))||g.de.toLowerCase().includes(w.de.toLowerCase())));if(g){added=putGrammar(g,w,true);if(added)break;}}
+    if(!added)for(const w of ws)if(putVocab(w,true))break;
+  }
+  // Mindestens eine Aufgabe je Grammatikbereich, wenn verfügbar; restliche Plätze abwechslungsreich.
+  const desired=Math.max(0,Math.min(n-items.length,Math.max(3,Math.ceil(n*2/3))));let grammarCount=0;
+  for(const group of shuffle(['noun','verb','prep'])){if(grammarCount>=desired)break;const choices=all.filter(g=>g.group===group&&!usedQ.has(g.q)); const g=group==='prep'?(choices.find(q=>q.opts.every(x=>/^(?:u|na|iz|od|do|s|sa|za|po|o|bez|kod|k|kroz|prema|ispred|iza|ispod|iznad|uz|pri|među|pokraj|oko)$/i.test(x)))||choices[0]):choices[0];if(g&&putGrammar(g))grammarCount++;}
+  for(const g of all){if(grammarCount>=desired||items.length>=n)break;if(putGrammar(g))grammarCount++;}
+  for(const w of regular){if(items.length>=n)break;putVocab(w);}
+  for(const g of all){if(items.length>=n)break;putGrammar(g);}
+  return shuffle(items);
 }
 /** Hören: Die App spricht ein Wort, gesucht ist die Bedeutung. Ohne Stimme wird das Wort gezeigt statt gesprochen. */
 function buildListen(n) {
@@ -3920,7 +4059,7 @@ function startExtra(type) {
   const items = buildExtra(type);
   if (!items.length) { toast('Für diese Übung fehlen noch passende Begriffe.'); return; }
   const n = type === 'pairs' ? items.reduce((a, it) => a + it.ws.length, 0) : items.length;
-  beginRun({ kind: 'extra', type, items, n });
+  beginRun({ kind: 'extra', type, items, n, ...(type==='cloze'?{missF:[]}: {}) });
 }
 function lessonRun(l) {
   const items = l.quiz.map(([q, opts, a, why, de]) => ({ kind: 'gram', q, ans: opts[a], why, de, opts: shuffle(opts.slice()) }));
@@ -4177,7 +4316,7 @@ function viewRun() {
     if (it.kind === 'cloze') {
       const m = it.w.ex.match(/^(.*)\{([^}]+)\}(.*)$/);
       const mid = r.answered ? `<span class="gap filled">${esc(it.ans)}</span>` : `<span class="gap" style="min-width:min(100%,${Math.max(5, it.ans.length)}ch)">&nbsp;</span>`;
-      prompt = `<p class="ex-prompt" lang="hr">${esc(m[1])}${mid}${esc(m[3])}</p><p class="days cue">${esc(it.w.exde || 'gesucht: ' + it.w.de)}</p>`;
+      prompt = `<p class="ex-prompt" lang="hr">${linkedHr(m[1],it.w)}${mid}${linkedHr(m[3],it.w)}</p><p class="days cue">${glossTip('Satzübersetzung',it.w.exde || 'Gesucht: ' + it.w.de,'translation-link')}</p>`;
     } else if (it.kind === 'listen') {
       const can = canSpeak(), open = r.shown || r.answered || !can;
       prompt = `<div class="listen"><button class="say-big" data-act="run-speak" aria-label="Noch einmal anhören" ${can ? '' : 'disabled'}>${ICON.speak}</button>${tempoBtn(it.w.en)}
@@ -4185,8 +4324,8 @@ function viewRun() {
         <p class="days cue">${can ? 'Was hast du gehört?' : 'Was bedeutet das Wort? Vorlesen ist auf diesem Gerät gerade nicht möglich.'}</p>`;
     } else {
       const parts = it.q.split('___'), fills = parts.length > 2 ? it.ans.split(' … ') : [it.ans];
-      prompt = `<p class="ex-prompt${parts.length < 2 ? ' ask' : ''}" lang="${parts.length < 2 ? 'de' : 'hr'}">${parts.map((x, k) => esc(x) + (k < parts.length - 1 ? (r.answered
-        ? `<span class="gap filled">${esc(fills[k] || it.ans)}</span>` : '<span class="gap" style="min-width:5ch">&nbsp;</span>') : '')).join('')}</p>${it.de ? `<p class="days cue">${esc(it.de)}</p>` : ''}`;
+      prompt = `<p class="ex-prompt${parts.length < 2 ? ' ask' : ''}" lang="${parts.length < 2 ? 'de' : 'hr'}">${parts.map((x, k) => (r.kind==='extra'&&r.type==='cloze'?linkedHr(x,{exde:it.de}):esc(x)) + (k < parts.length - 1 ? (r.answered
+        ? `<span class="gap filled">${esc(fills[k] || it.ans)}</span>` : '<span class="gap" style="min-width:5ch">&nbsp;</span>') : '')).join('')}</p>${it.de ? `<p class="days cue">${r.kind==='extra'&&r.type==='cloze'?glossTip('Satzübersetzung',it.de,'translation-link'):esc(it.de)}</p>` : ''}`;
     }
     const opts = it.opts.map((o, k) => {
       const st = !r.answered ? '' : o === it.ans ? 'right' : k === r.picked ? 'wrong' : 'dim';
@@ -4195,16 +4334,16 @@ function viewRun() {
     body = `${prompt}<div class="ex-opts">${opts}</div>`;
     if (r.answered) {
       const right = it.opts[r.picked] === it.ans;
-      if (it.kind === 'gram') feedback = `<p class="feedback">${right ? '<b>Richtig.</b> ' : ''}${esc(it.why)}</p>`;
+      if (it.kind === 'gram') feedback = `<p class="feedback">${right ? '<b>Richtig.</b> ' : '<b>Richtige Lösung: '+esc(it.ans)+'.</b> '}${esc(it.why)}</p>`;
       else {
-        feedback = `<p class="feedback"><b class="en" lang="hr">${esc(it.w.en)}</b>${it.w.forms ? ` <span class="muted" lang="hr">${esc(it.w.forms)}</span>` : ''}<br>${esc(it.w.de)}</p>`;
+        feedback = `<p class="feedback"><b class="en" lang="hr">${esc(it.w.en)}</b>${it.w.forms ? ` <span class="muted" lang="hr">${esc(it.w.forms)}</span>` : ''}<br>${esc(it.w.de)}${it.kind==='cloze'&&it.why?`<br><span>${esc(it.why)}</span>`:''}</p>`;
       }
     }
   }
   const showNext = r.answered && it.kind !== 'pairs';
   const full = r.answered ? solutionText(it) : '', audio = full ? `<span class="ex-audio">${sayBtn(full)}${tempoBtn(full)}</span>` : '';
   return `<div class="session">
-    <article class="ex-card"><div class="meta"><span>${esc(label)}</span><span class="spacer"></span>${it.kind === 'pairs' ? '<span class="pill">Paare finden</span>' : ''}${audio}</div>${body}${feedback}</article>
+    <article class="ex-card"><div class="meta"><span>${esc(label)}</span><span class="spacer"></span>${it.kind === 'pairs' ? '<span class="pill">Paare finden</span>' : it.recent ? '<span class="pill">Kürzlich gelernt</span>' : ''}${audio}</div>${body}${feedback}</article>
     <div class="actions">${showNext ? '<button class="btn block big" data-act="run-next">Weiter</button>' : ''}
       ${it.kind === 'pairs' ? '' : `<p class="kbd-hint">${r.answered ? 'Enter: weiter' : `Tasten 1–${it.opts.length} wählen`}</p>`}</div></div>`;
 }
@@ -4376,7 +4515,7 @@ function doImport() {
       S.packs.push(pack); S.settings.decks.push(pack.id);
     }
     g.rows.forEach((w) => {
-      const c = { id: `my-${stamp}-${n++}`, deck: pack.id, en: w.en, de: w.de, ex: w.ex, col: w.col, syn: w.syn, note: w.note, pos: w.pos, reg: w.reg, created: base };
+      const c = { id: `my-${stamp}-${n++}`, deck: pack.id, en: w.en, de: w.de, ex: w.ex, exde: w.exde, forms: w.forms, col: w.col, syn: w.syn, note: w.note, pos: w.pos, reg: w.reg, created: base };
       if (w.rel && w.rel.length) c.rel = w.rel;
       if (w.forms) c.forms = w.forms;
       if (w.exde) c.exde = w.exde;
