@@ -14,7 +14,6 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 #syncNotice{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom,0px));left:8px;right:8px;max-width:480px;margin:auto;background:#24334c;color:white;padding:10px 12px;border-radius:12px;z-index:3;font-size:13px;box-shadow:0 2px 12px #0003}
 #syncNotice[data-kind="conflict"],#syncNotice[data-kind="error"]{background:#902e23}
 #syncNotice button{font:inherit;margin:5px 5px 0 0;padding:7px;border:0;border-radius:6px;color:#17233c;background:white}
-#syncNotice[data-kind="ok"]{pointer-events:none;background:#25603b}
 </style>
 </head>
 <body>
@@ -25,9 +24,10 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 <script src="../shared/progress-sync-v1.js"></script>
 <script>
 'use strict';
-let trainer,uid,client,sync,noticeTimer;
+let trainer,uid,client,sync;
+let cloudStatus={kind:'pending',text:'Cloud-Sicherung noch nicht bestätigt.'};
 function stop(text){
- sync?.stop();sync=null;trainer?.remove();trainer=null;clearTimeout(noticeTimer);document.querySelector('#syncNotice').hidden=true;
+ sync?.stop();sync=null;trainer?.remove();trainer=null;document.querySelector('#syncNotice').hidden=true;
  document.querySelector('main').hidden=false;
  document.querySelector('p').textContent=text;
 }
@@ -37,19 +37,48 @@ async function content(path){
  return r.text();
 }
 // Sandbox: nur den privaten Lernstand des angemeldeten Kontos übergeben.
-function bridge(saved){
+function bridge(saved,initialStatus){
  let value=saved;
  Object.defineProperty(window,'localStorage',{value:{
   getItem:key=>key==='rijeci.v1'?value:null,
   setItem:(key,v)=>{if(key==='rijeci.v1'){value=String(v);parent.postMessage({progress:value},'*')}}
  }});
+ // Status gehört in die Kopfzeile des Trainers, auch im Vollbild.
+ let status=initialStatus, badge;
+ function paint(){
+  if(!badge)return;
+  const kind=['ok','pending','error','conflict'].includes(status?.kind)?status.kind:'pending';
+  badge.dataset.kind=kind;
+  badge.title=String(status?.text||'Cloud-Sicherung noch nicht bestätigt.');badge.setAttribute('aria-label',badge.title);
+ }
+ addEventListener('message',e=>{
+  if(e.source!==parent||!e.data?.gudeCloudStatus)return;
+  status=e.data.gudeCloudStatus;paint();
+ });
+ document.addEventListener('DOMContentLoaded',()=>{
+  const header=document.querySelector('#topbar');if(!header)return;
+  const style=document.createElement('style');style.textContent=`
+   #gude-cloud{display:inline-flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:25px;color:#778393;vertical-align:middle}
+   #gude-cloud[data-kind="ok"]{color:#279251}
+   #gude-cloud[data-kind="error"],#gude-cloud[data-kind="conflict"]{color:#c57822}
+   #gude-cloud svg{width:25px;height:25px;display:block;overflow:visible}
+   #gude-cloud .check,#gude-cloud .alert{display:none}
+   #gude-cloud[data-kind="ok"] .check{display:block}
+   #gude-cloud[data-kind="error"] .alert,#gude-cloud[data-kind="conflict"] .alert{display:block}
+   @media(max-width:380px){.topbar:has(#gude-cloud){gap:6px}.topbar:has(#gude-cloud) #topctx .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+  `;document.head.append(style);
+  badge=document.createElement('span');badge.id='gude-cloud';badge.setAttribute('role','status');badge.setAttribute('aria-live','polite');
+  badge.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" stroke="#fff" stroke-width="1" d="M8.2 23a6 6 0 0 1-.9-11.9 7.7 7.7 0 0 1 14.8 1.7A5.2 5.2 0 0 1 21.3 23Z"/><path class="check" d="m10.4 17.4 2.4 2.4 5-5" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="alert" d="M14 13.5v4m0 2v.1" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>';
+  header.append(badge);paint();parent.postMessage({gudeCloudReady:true},'*');
+ });
 }
+function sendCloudStatus(){trainer?.contentWindow?.postMessage({gudeCloudStatus:cloudStatus},'*');}
 function notice(kind,text){
- clearTimeout(noticeTimer);
+ cloudStatus={kind,text};sendCloudStatus();
  const panel=document.querySelector('#syncNotice'), buttons=panel.querySelector('div');
- panel.dataset.kind=kind;panel.querySelector('span').textContent=text;buttons.replaceChildren();panel.hidden=false;
+ panel.dataset.kind=kind;panel.querySelector('span').textContent=text;buttons.replaceChildren();panel.hidden=kind==='ok'||kind==='pending';
+ if(panel.hidden)return;
  const button=(label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;buttons.append(b);};
- if(kind==='ok')noticeTimer=setTimeout(()=>panel.hidden=true,2200);
  if(kind==='error')button('Erneut versuchen',()=>sync?.flush());
  if(kind==='conflict'){
   const choose=async(useCloud)=>{if(!confirm(useCloud?'Cloud-Lernstand laden? Die lokale Version bleibt als Konfliktkopie erhalten.':'Diesen lokalen Lernstand in der Cloud speichern? Die bisherige Cloud-Version bleibt als Konfliktkopie auf diesem Gerät erhalten.'))return;
@@ -62,6 +91,7 @@ function notice(kind,text){
 }
 addEventListener('message',async e=>{
  if(!trainer||!uid||e.source!==trainer.contentWindow||e.origin!=='null'||!e.data)return;
+ if(e.data.gudeCloudReady===true){sendCloudStatus();return}
  if(e.data.home===true){await Promise.race([sync?.flush(),new Promise(r=>setTimeout(r,2000))]);location.replace('../');return}
  if(typeof e.data.progress==='string')sync?.save(e.data.progress);
 });
@@ -85,7 +115,7 @@ async function openTrainer(){
   sync=createProgressSync({client,uid:owner,app:'kroatisch',key:'gude.rijeci.v1.'+owner,active:()=>uid===owner,status:notice,reload:()=>location.reload()});
   const saved=await sync.init();
   if(!uid||uid!==owner)return;
-  const scripts='<script type="application/json" id="gude-aufbau">'+encode(pack)+'<\/script><script>('+bridge.toString()+')('+encode(saved)+')<\/script>';
+  const scripts='<script type="application/json" id="gude-aufbau">'+encode(pack)+'<\/script><script>('+bridge.toString()+')('+encode(saved)+','+encode(cloudStatus)+')<\/script>';
   trainer=document.createElement('iframe');trainer.title='Kroatisch – Riječi';
   trainer.setAttribute('sandbox','allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox');
   trainer.setAttribute('allowfullscreen','');

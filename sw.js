@@ -3,7 +3,7 @@
    - Versionierte Bibliothek, Icons: aus dem Cache
    - Supabase und alle fremden Adressen: nie abfangen
    Neue App: Ordner in PRECACHE ergänzen und CACHE hochzählen (dann sofort offline verfügbar). */
-const CACHE = 'gude-apps-v14';
+const CACHE = 'gude-apps-v15';
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest',
   './shared/config.js', './shared/supabase-2.118.0.js', './shared/progress-sync-v1.js',
