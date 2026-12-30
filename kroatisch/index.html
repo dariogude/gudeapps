@@ -11,19 +11,23 @@
 body{margin:0;font:16px/1.5 system-ui;color:#44232A;background:#FFF1F1}
 main{max-width:420px;padding:24px;margin:12vh auto}a{color:#A51F32}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
-#warning{position:fixed;bottom:0;background:#902e23;color:white;padding:12px;z-index:2}
+#syncNotice{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom,0px));left:8px;right:8px;max-width:480px;margin:auto;background:#24334c;color:white;padding:10px 12px;border-radius:12px;z-index:3;font-size:13px;box-shadow:0 2px 12px #0003}
+#syncNotice[data-kind="conflict"],#syncNotice[data-kind="error"]{background:#902e23}
+#syncNotice button{font:inherit;margin:5px 5px 0 0;padding:7px;border:0;border-radius:6px;color:#17233c;background:white}
+#syncNotice[data-kind="ok"]{pointer-events:none;background:#25603b}
 </style>
 </head>
 <body>
 <main><a href="../">← GUDE Apps</a><h1>Kroatisch</h1><p role="status">Lernkarten werden geladen …</p></main>
-<div id="warning" hidden role="alert">Lernstand konnte nicht gespeichert werden. Bitte sichere ihn unter „Mehr“ als Backup.</div>
+<aside id="syncNotice" hidden role="status" aria-live="polite"><span></span><div></div></aside>
 <script src="../shared/config.js"></script>
 <script src="../shared/supabase-2.118.0.js"></script>
+<script src="../shared/progress-sync-v1.js"></script>
 <script>
 'use strict';
-let trainer,uid,client;
+let trainer,uid,client,sync,noticeTimer;
 function stop(text){
- trainer?.remove();trainer=null;
+ sync?.stop();sync=null;trainer?.remove();trainer=null;clearTimeout(noticeTimer);document.querySelector('#syncNotice').hidden=true;
  document.querySelector('main').hidden=false;
  document.querySelector('p').textContent=text;
 }
@@ -40,12 +44,26 @@ function bridge(saved){
   setItem:(key,v)=>{if(key==='rijeci.v1'){value=String(v);parent.postMessage({progress:value},'*')}}
  }});
 }
-addEventListener('message',e=>{
+function notice(kind,text){
+ clearTimeout(noticeTimer);
+ const panel=document.querySelector('#syncNotice'), buttons=panel.querySelector('div');
+ panel.dataset.kind=kind;panel.querySelector('span').textContent=text;buttons.replaceChildren();panel.hidden=false;
+ const button=(label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;buttons.append(b);};
+ if(kind==='ok')noticeTimer=setTimeout(()=>panel.hidden=true,2200);
+ if(kind==='error')button('Erneut versuchen',()=>sync?.flush());
+ if(kind==='conflict'){
+  const choose=async(useCloud)=>{if(!confirm(useCloud?'Cloud-Lernstand laden? Die lokale Version bleibt als Konfliktkopie erhalten.':'Diesen lokalen Lernstand in der Cloud speichern? Die bisherige Cloud-Version bleibt als Konfliktkopie auf diesem Gerät erhalten.'))return;
+   if(trainer)trainer.style.pointerEvents='none';try{await sync?.resolve(useCloud)}finally{if(trainer)trainer.style.pointerEvents=''};
+  };
+  button('Lokales Backup',()=>sync?.exportLocal());
+  if(sync?.hasCloud()){button('Cloud-Backup',()=>sync?.exportCloud());button('Cloud laden',()=>choose(true));}
+  button('Lokal behalten & sichern',()=>choose(false));
+ }
+}
+addEventListener('message',async e=>{
  if(!trainer||!uid||e.source!==trainer.contentWindow||e.origin!=='null'||!e.data)return;
- if(e.data.home===true){location.replace('../');return}
- if(typeof e.data.progress!=='string')return;
- try{localStorage.setItem('gude.rijeci.v1.'+uid,e.data.progress);document.querySelector('#warning').hidden=true}
- catch{document.querySelector('#warning').hidden=false}
+ if(e.data.home===true){await Promise.race([sync?.flush(),new Promise(r=>setTimeout(r,2000))]);location.replace('../');return}
+ if(typeof e.data.progress==='string')sync?.save(e.data.progress);
 });
 async function openTrainer(){
  try{
@@ -63,8 +81,10 @@ async function openTrainer(){
   const pack=JSON.parse(json);
   if(!uid||pack.format!=='rijeci-pack'||pack.cards.length!==1335||pack.decks.length!==31||pack.lessons.length!==22||pack.forms.length!==16||!html.includes('installBundledContent'))throw Error();
   const encode=v=>JSON.stringify(v).replaceAll('<','\\u003c');
-  let saved=null;
-  try{saved=localStorage.getItem('gude.rijeci.v1.'+uid)}catch{document.querySelector('#warning').hidden=false}
+  const owner=uid;
+  sync=createProgressSync({client,uid:owner,app:'kroatisch',key:'gude.rijeci.v1.'+owner,active:()=>uid===owner,status:notice,reload:()=>location.reload()});
+  const saved=await sync.init();
+  if(!uid||uid!==owner)return;
   const scripts='<script type="application/json" id="gude-aufbau">'+encode(pack)+'<\/script><script>('+bridge.toString()+')('+encode(saved)+')<\/script>';
   trainer=document.createElement('iframe');trainer.title='Kroatisch – Riječi';
   trainer.setAttribute('sandbox','allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox');
@@ -72,7 +92,7 @@ async function openTrainer(){
   trainer.referrerPolicy='no-referrer';
   trainer.srcdoc=html.replace('</head>',()=>scripts+'</head>');
   document.body.append(trainer);document.querySelector('main').hidden=true;
- }catch{stop('Kroatisch konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite erneut.')}
+ }catch(e){if(e.message==='already open')return stop('Diese App ist in einem anderen Tab geöffnet. Schließe ihn und lade diese Seite neu.');stop('Kroatisch konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite erneut. Vorhandene Lernstände werden nicht überschrieben.')}
 }
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});

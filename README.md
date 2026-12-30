@@ -18,7 +18,8 @@ apps/
 ├─ kochbuch/index.html     Rezepte + Wochenplan   → Tabellen kochbuch_*
 ├─ fitness/index.html      Übungen, Pläne, Kalender → bisherige Fitness-Tabellen
 ├─ listen/index.html       Einkaufslisten         → Tabellen einkauf_*
-├─ kroatisch/              Kroatisch/Riječi, Aufbaupaket, Lernstand lokal pro Konto
+├─ kroatisch/              Kroatisch/Riječi, Aufbaupaket
+├─ vokabeln/               Englisch/WorkWords, Aufbaupaket
 └─ _db/                    SQL-Skripte (werden von GitHub Pages nicht veröffentlicht)
 ```
 
@@ -43,3 +44,7 @@ apps/
 6. In `sw.js` den Ordner in `PRECACHE` ergänzen und `CACHE` hochzählen (`gude-apps-v2`).
 7. Optional: Schnellzugriff in `manifest.webmanifest` ergänzen (max. 4 werden angezeigt).
 8. In der Start-App unter Konto → Freigaben die App für die gewünschten Personen einschalten.
+
+## Lernstände (Vokabeln und Kroatisch)
+
+`_db/61_learning_progress.sql` einmalig im Plattform-Projekt ausführen. Die Tabelle enthält je Benutzer und App einen versionierten Lernstand. RLS verlangt sowohl Kontoinhaberschaft als auch App-Freigabe; kein anonymer Zugriff. Bestehende lokale Schlüssel bleiben unverändert. Beim ersten Online-Start wird ein vorhandener lokaler Lernstand übernommen, wenn noch kein Serverstand existiert. Auf einem neuen Gerät lädt die App den Cloud-Stand nach Anmeldung. Änderungen werden lokal gepuffert und per Versionsvergleich gesichert. Bei einer Abweichung werden keine Versionen automatisch überschrieben; beide Stände lassen sich als JSON exportieren und der gewünschte Stand kann bewusst ausgewählt werden. Die lokale Konfliktkopie ist gerätegebunden. Ein Backup bleibt zusätzlich empfehlenswert.
