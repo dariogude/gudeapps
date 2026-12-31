@@ -1,0 +1,28 @@
+/* Erinnerungen in der Übersicht */
+#dueBell {margin-left:auto;position:relative}
+#dueBell:not([hidden]) + .avatar {margin-left:0}
+#dueBell .badge {position:absolute;top:-3px;right:-5px;font-size:11px;min-width:19px;padding:2px 4px}
+.rem-link {display:flex;align-items:center;text-align:left;width:100%;gap:12px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--bg);font-weight:650;margin-bottom:14px}
+.rem-link::after {content:"›";margin-left:auto;color:var(--muted);font-size:21px;line-height:1}
+.rem-ui {font-size:15px;overflow-wrap:anywhere}
+.rem-ui h3 {font-size:15px;letter-spacing:.01em;margin:19px 0 2px}
+.rem-ui p {margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.rem-ui .rem-box {padding:14px;border:1px solid var(--line);border-radius:17px;margin-bottom:14px;background:var(--bg)}
+.rem-ui .rem-box h3 {margin-top:0}
+.rem-ui .actions {margin:12px 0 0}
+.rem-ui .btn {padding:0 14px;font-size:14px}
+.rem-ui a {display:flex;align-items:center;gap:12px;color:var(--text);padding:11px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.rem-ui a:last-child {border-bottom:none;padding-bottom:0}
+.rem-ui a::after {content:"›";margin-left:auto;font-size:21px}
+.rem-rule {padding:12px 0;border-top:1px solid var(--line)}
+.rem-rule label {display:flex;gap:12px;align-items:center;justify-content:space-between;cursor:pointer;min-height:44px}
+.rem-rule small {display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.rem-rule [type=checkbox] {appearance:none;flex:none;width:46px;height:28px;padding:3px;margin:0;background:#797f88;border-radius:20px;cursor:pointer}
+.rem-rule [type=checkbox]::before {content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003}
+.rem-rule [type=checkbox]:checked {background:#207354}
+.rem-rule [type=checkbox]:checked::before {transform:translateX(18px)}
+.rem-rule [type=time] {border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:5px 9px;font-size:16px;min-height:40px}
+.rem-rule .rem-time {margin-top:6px;color:var(--muted);font-size:14px}
+.rem-group {display:flex;align-items:center;gap:7px;padding-bottom:7px}
+.rem-group::before {content:"";width:10px;height:10px;border-radius:4px;background:var(--appcolor)}
+@media(forced-colors:active){.rem-rule [type=checkbox]{appearance:auto}.rem-rule [type=checkbox]::before{display:none}}

@@ -23,6 +23,7 @@
   };
 </script>
 <script src="../shared/supabase-2.118.0.js"></script>
+<script src="../shared/push-core-v1.js"></script>
 
 <style>
   :root {
@@ -953,6 +954,8 @@
   .recipe-list { padding-bottom: 150px !important; }
   .detail-body, .form-body, .settings-body { padding-bottom: 90px; }
 
+  #kitchen-bell { min-width:44px; min-height:44px; text-align:center; padding:11px; }
+  #kitchen-reminders { margin:0 0 12px; border-left:4px solid var(--accent-dark); padding:12px; background:var(--surface-card); color:var(--ink); font-size:15px; line-height:1.4; border-radius:8px; }
   /* ════ WEEK NAVIGATION ════ */
   .week-nav {
     display: flex;
@@ -1630,7 +1633,7 @@
         <button class="topbar-back" onclick="location.href='../'" aria-label="Zurück zu GUDE Apps">← Apps</button>
         <span class="topbar-title">Wochenplan</span>
       </div>
-      <div class="topbar-actions"></div>
+      <div class="topbar-actions"><a class="icon-btn" href="../#erinnerungen" id="kitchen-bell" hidden aria-label="Benachrichtigungen verwalten"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 3 1 5 2 7H3c1-2 2-4 2-7ZM10 20a2.5 2.5 0 0 0 4 0"/></svg></a></div>
     </div>
 
     <div class="week-nav">
@@ -1640,6 +1643,7 @@
     </div>
 
     <div class="plan-scroll">
+      <div id="kitchen-reminders" role="status" hidden></div>
       <table class="plan-table">
         <thead>
           <tr>
@@ -2143,6 +2147,7 @@ let DB = LocalDB;
 
 /* ── Auth-Screen-Steuerung ── */
 function showAuthScreen() {
+  resetKitchenReminders();
   document.getElementById('auth-screen').classList.add('show');
 }
 function hideAuthScreen() {
@@ -2504,6 +2509,7 @@ function showView(name) {
   document.querySelectorAll('.recipe-list, .detail-body, .form-body, .settings-body, .plan-scroll')
     .forEach(el => el.scrollTop = 0);
   if (name === 'settings') updateSettingsStats();
+  if (name === 'plan') refreshKitchenReminders();
   if (name === 'stats') renderStats();
   // Tab bar visible only on the two "home" views + detail + settings.
   // Hidden on form & picker (focused tasks).
@@ -3280,7 +3286,39 @@ function gridDays() {
   return days;
 }
 
+let kitchenRead=0, kitchenEnabled=false;
+const kitchenBanner=()=>document.getElementById('kitchen-reminders');
+function resetKitchenReminders() {
+  kitchenRead++;
+  kitchenEnabled=false;
+  kitchenBanner().hidden=true;
+  kitchenBanner().textContent='';
+}
+async function refreshKitchenReminders(){
+  if(!Cloud.enabled || !window.GudePush || document.hidden ||
+    !document.getElementById('view-plan').classList.contains('active'))return;
+  const n=++kitchenRead;
+  try {
+    const {data,error}=await Cloud.client.rpc('gude_notifications',{cmd:'read',args:{}});
+    if(n!==kitchenRead)return;
+    const session=await Cloud.getSession();
+    if(n!==kitchenRead)return;
+    if(error || !session || data?.owner!==session.user.id)throw Error('session');
+    const chosen=data.rules.filter(r=>r.app==='kochbuch' && GudePush.supported(r.code) && r.enabled);
+    kitchenEnabled=chosen.length>0;
+    const codes=chosen.filter(r=>r.due).map(r=>r.code);
+    kitchenBanner().textContent=GudePush.message(codes)?.body || '';
+    kitchenBanner().hidden=!codes.length;
+  } catch {
+    if(n===kitchenRead)kitchenBanner().hidden=true;
+  }
+}
+setInterval(()=>{if(kitchenEnabled)refreshKitchenReminders();},60000);
+document.addEventListener('visibilitychange',refreshKitchenReminders);
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshKitchenReminders();});
+
 function renderPlan() {
+  refreshKitchenReminders();
   const monday = currentMonday();
   const sunday = addDays(monday, 6);
   const kw = isoWeekNumber(monday);
@@ -4374,6 +4412,8 @@ async function bootApp() {
 
   renderCategories();
   renderList();
+  document.getElementById('kitchen-bell').hidden = !isCloud;
+  if (location.hash === '#wochenplan') switchTab('plan');
 }
 
 /* ═══════════════════════════════════════════

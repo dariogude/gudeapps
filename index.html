@@ -139,13 +139,14 @@ button:disabled{opacity:.55;cursor:default}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} .board.anim .tile{animation:none} }
 </style>
+<link rel="stylesheet" href="shared/notifications-v1.css">
 </head>
 <body>
 
 <!-- Startseite -->
 <section class="view" id="home" hidden>
   <div class="stage">
-    <div class="topbar"><button class="avatar" id="acctBtn" aria-label="Konto"></button></div>
+    <div class="topbar"><button hidden class="avatar" id="dueBell" aria-label="Fällige Erinnerungen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 3 1 5 2 7H3c1-2 2-4 2-7ZM10 20a2.5 2.5 0 0 0 4 0"/></svg><span class="badge"></span></button><button class="avatar" id="acctBtn" aria-label="Konto"></button></div>
     <header class="head"><h1 class="brand"><span class="wordmark" role="img" aria-label="GUDE Apps"></span></h1><p class="date" id="date"></p></header>
     <div class="boardwrap">
       <div class="note" id="note" hidden></div>
@@ -182,9 +183,11 @@ button:disabled{opacity:.55;cursor:default}
 
 <script src="shared/config.js"></script>
 <script src="shared/supabase-2.118.0.js"></script>
+<script src="shared/push-core-v1.js"></script>
+<script src="shared/notifications-v1.js"></script>
 <script>
 'use strict';
-const HUB_VERSION = '1.1.0';
+const HUB_VERSION = '1.2.0';
 const MAX_APPS = 9;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -233,7 +236,7 @@ const cacheKey = () => 'gude.apps.' + (session?.user?.id || 'x');
 function show(id){ ['home', 'login'].forEach(v => $('#' + v).hidden = v !== id); }
 
 function showLogin(msg = ''){
-  closeSheet(); show('login');
+  reminders?.reset(); closeSheet(); show('login');
   $('#loginErr').textContent = msg;
   const b = $('#loginForm button'); b.disabled = false;
 }
@@ -304,7 +307,7 @@ async function showHome(anim){
   try { const c = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); if (c){ apps = c.apps || []; isAdmin = !!c.isAdmin; renderBoard(false); } } catch {}
   try { await loadApps(); }
   catch(e){ const n = $('#note'); n.className = 'note err'; n.hidden = false; n.textContent = errText(e); renderBoard(false); return; }
-  renderBoard(anim); renderNote();
+  renderBoard(anim); renderNote(); reminders?.start();
 }
 async function claimAdmin(){
   const b = $('#claimBtn'); if (b) b.disabled = true;
@@ -319,7 +322,7 @@ const backdrop = $('#backdrop');
 let sheetHandler = null;
 function openSheet(title, body, handler, wide){
   $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = body; $('#sheet').classList.toggle('wide', !!wide);
-  sheetHandler = handler || null; backdrop.hidden = false;
+  sheetHandler = handler || null; backdrop.hidden = false; $('#sheet').scrollTop = 0;
 }
 function closeSheet(){ backdrop.hidden = true; sheetHandler = null; }
 backdrop.addEventListener('click', e => {
@@ -332,11 +335,15 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !backdrop.hidden) c
 $('#acctBtn').onclick = () => {
   openSheet('Konto', `<div class="actions">${isAdmin ? '<button class="btn primary" data-act="access">Freigaben verwalten</button>' : ''}
       <button class="btn danger" data-act="logout">Abmelden</button></div>
+    <button class="rem-link" data-act="notifications"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 3 1 5 2 7H3c1-2 2-4 2-7ZM10 20a2.5 2.5 0 0 0 4 0"/></svg>Benachrichtigungen</button>
     <p class="meta">Angemeldet als <b>${esc(session?.user?.email)}</b></p>
     <p class="meta">Die Anmeldung gilt für alle Apps. GUDE Apps ${HUB_VERSION}</p>`,
     async e => {
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'logout'){ await sb.auth.signOut(); session = null; showLogin(); }
+      if (act === 'notifications') {
+        if (reminders) reminders.open(); else toast('Bitte GUDE Apps online neu laden.');
+      }
       if (act === 'access') openAccess();
     });
 };
@@ -389,12 +396,15 @@ async function toggleGrant(e){
 }
 
 /* ---------- Start ---------- */
+const reminders = window.GudePush && window.createGudeNotifications?.({
+  client:()=>sb, user:()=>session?.user?.id, openSheet, toast
+});
 async function boot(){
   if (!cfg.supabaseUrl || !cfg.supabaseKey){ showLogin('Kein Server eingetragen – in shared/config.js den Publishable Key eintragen.'); return; }
   if (!window.supabase?.createClient){ showLogin('Supabase-Bibliothek fehlt (shared/supabase-2.118.0.js).'); return; }
   sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);   // Standard-Sitzungsspeicher = gemeinsam für alle Apps
   try { session = (await sb.auth.getSession()).data.session; } catch { session = null; }
-  sb.auth.onAuthStateChange((ev, s) => { session = s; if (ev === 'SIGNED_OUT') showLogin(); });
+  sb.auth.onAuthStateChange((ev, s) => { session = s; if (ev === 'SIGNED_OUT') { reminders?.forget(); showLogin(); } });
   session ? showHome(true) : showLogin();
 }
 boot();
