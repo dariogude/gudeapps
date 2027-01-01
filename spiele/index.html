@@ -57,6 +57,8 @@ a.tile:nth-child(3){background:#ffa5b7;box-shadow:inset 0 4px #ffdbdf,inset 0 -6
 a.tile:nth-child(4){background:#b4e692;box-shadow:inset 0 4px #e0ffbc,inset 0 -6px #579f62,0 3px #090315}
 a.tile:nth-child(5){background:#bca2ff;box-shadow:inset 0 4px #e6dbff,inset 0 -6px #7953c2,0 3px #090315}
 a.tile:nth-child(6){background:#86d3ff;box-shadow:inset 0 4px #d6f6ff,inset 0 -6px #3679bc,0 3px #090315;font-size:clamp(13px,3.8vw,20px)}
+a.tile:nth-child(7){background:#82ebbb;box-shadow:inset 0 4px #d2ffe3,inset 0 -6px #229d74,0 3px #090315;font-size:clamp(10px,3.5vw,20px);letter-spacing:-.03em}
+a.tile:nth-child(7) svg{height:51%;margin-top:2%}
 </style>
 <div id="shell">
 <nav><a id="back" href="../"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>GUDE Apps</span></a>
@@ -108,7 +110,8 @@ const games=[{id:'flip7',title:'Flip 7',file:'flip7.html.txt',keys:['flip7_gameS
  {id:'qwirkle',title:'Qwirkle',file:'qwirkle.html.txt',keys:['qwirkle_gameState','qwirkle_savedPlayers','qwirkle_history','qwirkle_settings']},
  {id:'cascadia',title:'Cascadia',file:'cascadia.html.txt',keys:['cascadia_score_v1']},
  {id:'kopfnuss',title:'Kopfnuss',file:'kopfnuss.html.txt',keys:['kopfnuss_v1']},
- {id:'maulwurf',title:'Maulwurf',file:'maulwurf.html.txt',keys:['maulwurf_v1']}];
+ {id:'maulwurf',title:'Maulwurf',file:'maulwurf.html.txt',keys:['maulwurf_v1']},
+ {id:'zaubermaler',title:'Zaubermaler',file:'zaubermaler.html.txt',keys:['zaubermaler_v1']}];
 const motifs=[
 'M2 2h3v1H2zm1 1h2v2H3zm6-1h3v1H9zm0 1h2v2H9zM2 5h10v6H2zM1 6h1v4H1zm11 0h1v4h-1zM4 7v2h2V7zm4 0v2h2V7zM3 11h2v2H3zm6 0h2v2H9z',
 'M2 3h2V2h2v1h2V2h2v1h2v2h1v3h-2v2H9v2H7v1H5v-2H4V9H2V7H1V4h1z',
@@ -125,7 +128,8 @@ for(let i=0;i<Math.max(9,games.length);i++){
  if(game){tile.href='#'+game.id;tile.setAttribute('aria-label',game.title+' öffnen')}
  else tile.setAttribute('aria-disabled','true');
  tile.style.setProperty('--ink',colors[(i-1)%4]);
- tile.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(game?.id==='maulwurf'?
+ tile.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(game?.id==='zaubermaler'?
+ '<svg viewBox="-8 -4 246 208" aria-hidden="true"><path fill="#fff69a" stroke="#29172a" stroke-width="5" stroke-linejoin="round" d="M32 30l6 17 17 6-17 6-6 17-6-17-17-6 17-6zM195 8l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><g stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M66 132l-50 30 10-22-20-4 52-34z" fill="#3D5A80"/><path d="M100 172v20m-11 2h22M128 170v22m-11 2h22" fill="none"/><path d="M56 124c-6-40 20-68 56-68 38 0 62 30 58 66-4 34-30 54-62 52-28-2-48-20-52-50z" fill="#F4452E"/><path d="M68 88c6-24 22-34 44-33 27 1 45 17 51 38-26 12-70 14-95-5z" fill="#5B8DB8"/><path d="M62 120c22-14 52-8 62 12-6 24-38 30-54 14-7-7-10-15-8-26z" fill="#3D5A80"/><path d="M74 131c14-5 28-3 38 5M76 143c10-3 20-2 27 3" fill="none" stroke="#fff"/><path d="M78 52L112 8l40 42z" fill="#fff"/><path d="M112 8l4 40" fill="none" stroke-width="3.5"/><path d="M60 64l12-20c26-6 60-6 84 0l12 20c-30-14-78-14-108 0z" fill="#fff"/><g transform="translate(192 104) rotate(64)"><path d="M-30 -9H28V9H-30z" fill="#FFE045"/><path d="M-30 -9h-14V9h14z" fill="#1E66F5"/><path d="M28 -9l14 5v8L28 9z" fill="#fff"/><path d="M42 -4l12 4-12 4z" fill="#000"/></g><path d="M161 84c16-2 32 4 42 14-12 10-26 16-40 16-5-9-6-20-2-30z" fill="#FFB020"/><path d="M163 99l34-1" fill="none" stroke-width="3.5"/><circle cx="138" cy="86" r="13" fill="#fff"/></g><circle cx="142" cy="88" r="6"/><path d="M124 78c8-7 18-7 27-1" stroke="#000" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="144" cy="85.5" r="2" fill="#fff"/><g><circle cx="126" cy="156" r="7" fill="#FFE045"/><circle cx="140" cy="148" r="3.5" fill="#FFE045"/><circle cx="150" cy="134" r="5" fill="#1E66F5"/></g></svg>':game?.id==='maulwurf'?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><path fill="#62362a" stroke="#29172a" stroke-width="2.5" d="M3 42l7-10 12-4h18l12 6 5 8z"/><path fill="#302538" stroke="#191025" stroke-width="2" d="M11 33V21a19 19 0 0138 0v12Q30 42 11 33Z"/><ellipse cx="30" cy="27" rx="12" ry="9" fill="#f3c08e"/><g fill="#fff"><circle cx="21" cy="17" r="4"/><circle cx="39" cy="17" r="4"/></g><path fill="#fff7db" stroke="#201529" d="M26 29h8v6h-8zm4 0v6"/><g fill="#120f21"><circle cx="22" cy="18" r="2.5"/><circle cx="38" cy="18" r="2.5"/></g><g stroke="#3b1a31" stroke-width="2" fill="#ff91a4"><ellipse cx="30" cy="23" rx="7" ry="5"/><path d="M4 35q2-12 12-6l4 7-5-1-2 4-4-3-4 2zm52 0q-2-12-12-6l-4 7 5-1 2 4 4-3 4 2z"/></g></svg>':game?.id==='kopfnuss'?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><g transform="rotate(13 30 24)" stroke="#2b1834" stroke-linejoin="round" stroke-width="2.6"><path fill="#f3b55e" d="M13 18h34q0 17-17 28Q13 35 13 18Z"/><path fill="#7c4126" d="M10 19q1-12 18-12l3-6 5 1-3 5q16 2 17 12Z"/><path d="M23 18l6-9m4 9 5-7m-17 0 5 7m6-9 7 9" stroke="#c88548" stroke-width="2"/><path d="M26 26c0-6 11-6 9 0-1 3-5 2-5 6" fill="none" stroke-width="3.5"/><circle cx="30" cy="36" r="1"/></g><path fill="#fff5a8" d="M8 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm41 24 2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/></svg>':game?.id==='cascadia'?
  '<svg viewBox="0 0 60 48" aria-hidden="true"><path fill="#173535" d="M30 0l21 12v24L30 48 9 36V12z"/><path fill="#ffdb92" d="M30 4l18 10v20L30 44 12 34V14z"/><circle fill="#fa8858" cx="39" cy="17" r="5"/><path fill="#347878" d="M12 30l15-20 11 15 4-4 6 8v5L30 44 12 34z"/><path fill="#fffbed" d="M20 20l7-10 7 10-5-2-2 3-3-3z"/><path fill="#134d3d" d="M12 34l5-8h-3l5-7 5 7h-3l5 8h-4l1 6zm22 6 5-9h-3l6-9 5 9h-3l4 3z"/><path fill="#82d8c8" d="M23 32h12l-6 3 6 3-5 5-4-3 4-2-6-3 4-2z"/></svg>':game?.id==='qwirkle'?
@@ -225,6 +229,10 @@ function mount(game,html){
  const bridge='<script>'+(game.id==='flip7'?'('+gameExport.toString()+')();':'')+'(()=>{const values='+data+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>values[k]??null,removeItem:key=>{delete values[key];parent.postMessage({key,remove:true},"*")},setItem:(key,value)=>{values[key]=String(value);parent.postMessage({key,value:values[key]},"*")}}});window.alert=message=>parent.postMessage({message},"*")})();<\/script>';
  frame=document.createElement('iframe');frame.title=game.title;frame.exportCSS=css;
  frame.setAttribute('sandbox',game.id==='counter'?'allow-scripts allow-forms':'allow-scripts allow-downloads');
+ if(game.id==='zaubermaler'){
+  frame.sandbox.add('allow-forms');
+  frame.setAttribute('allow','screen-wake-lock *'+(navigator.share?'; web-share *':''));
+ }
  if(game.id==='maulwurf'){
   frame.sandbox.add('allow-forms');
   frame.setAttribute('allow','screen-wake-lock *');
@@ -276,7 +284,7 @@ addEventListener('message',e=>{
  if(typeof value!=='string')return;
  try{localStorage.setItem(storageKey(user,game,key),value)}catch{fail('Spielstand konnte nicht gespeichert werden.')}
 });
-back.onclick=e=>{if(frame){e.preventDefault();if(history.state?.game&&!['#kopfnuss','#maulwurf'].includes(location.hash))history.back();else{history.replaceState(null,'','./');render()}}};
+back.onclick=e=>{if(frame){e.preventDefault();if(history.state?.game&&!['#kopfnuss','#maulwurf','#zaubermaler'].includes(location.hash))history.back();else{history.replaceState(null,'','./');render()}}};
 $('#grid').onclick=e=>{const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();history.pushState({game:true},'',a.hash);render()};
 const deckLink=/^#kopfnuss\?deck=([A-Za-z0-9_-]+)$/;
 async function render(){
