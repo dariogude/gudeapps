@@ -556,6 +556,18 @@ textarea.field { min-height: 88px; resize: vertical; line-height: 1.45; }
 .signal { font-size: 14px; color: var(--ink2); margin: 10px 0 0; }
 
 /* ---------- Wörter ---------- */
+.word-summary { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 8px 8px 8px 14px;
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; }
+#word-counts { flex: 1; min-width: 0; }
+.word-summary table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.word-summary th, .word-summary td { padding: 2px 0; text-align: right; }
+.word-summary th:first-child { text-align: left; }
+.word-summary thead th { font-size: 12px; color: var(--ink2); font-weight: 500; }
+.word-summary tbody th { font-weight: 500; }
+.word-summary td { font-weight: 650; color: var(--ink2); }
+.word-summary td:first-of-type { color: var(--good); }
+.word-summary .tip-btn { flex: none; }
+.note > span { white-space: pre-line; overflow-wrap: anywhere; }
 .search { position: relative; margin: 6px 0 14px; }
 .search svg { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--ink3); }
 .search input { width: 100%; min-height: 48px; padding: 0 14px 0 44px; border-radius: 12px; border: 1px solid var(--rule2);
@@ -2121,7 +2133,7 @@ if (typeof module !== 'undefined') module.exports = FSRS;
 /* Riječi – Kroatisch-Vokabeltrainer (A1–A2) für Deutschsprachige, aufgebaut wie WorkWords. Alle Daten bleiben lokal (localStorage).
    Das Feld „en“ ist der Begriff in der Lernsprache (hier Kroatisch) – der Name stammt aus WorkWords und bleibt, damit beide Apps gleich gebaut sind.
    Wochenplan: Vokabeln täglich (fest), Wochenübungen und Lesson frei innerhalb der Kalenderwoche. */
-const APP_NAME = 'Riječi', APP_VERSION = '0.6.0';
+const APP_NAME = 'Riječi', APP_VERSION = '0.7.0';
 const STORE_KEY = 'rijeci.v1';
 const LANG = 'hr', TTS_LANG = 'hr-HR';
 const DAY = 86400000;
@@ -3259,6 +3271,15 @@ function filterWords(ws) {
   return ws.filter((w) => f === 'all' || (f === 'new' && wordLevel(w) === 0) || (f === 'learn' && [1, 2].includes(wordLevel(w)))
     || (f === 'done' && wordLevel(w) === 3) || (f === 'hard' && isHard(w)) || (f === 'off' && S.suspended[w.id]));
 }
+// Gesamtbestand unabhängig von Suche, Filter und Fälligkeit. Leere Themen haben keinen Schalter.
+function wordCountsHtml() {
+  const decks = new Set(WORDS.map(w => w.deck)), enabled = new Set(S.settings.decks);
+  const on = [...decks].filter(id => enabled.has(id)).length;
+  const row = (label, total, active) => `<tr><th scope="row">${total.toLocaleString('de-DE')} ${label}</th>
+      <td>${active.toLocaleString('de-DE')}</td><td>${(total - active).toLocaleString('de-DE')}</td></tr>`;
+  return `<table aria-label="Gesamter Wortschatz"><thead><tr><th scope="col">Gesamt</th><th scope="col">Aktiv</th><th scope="col">Inaktiv</th></tr></thead>
+    <tbody>${row('Begriffe', WORDS.length, activeWords().length)}${row('Themen', decks.size, on)}</tbody></table>`;
+}
 function viewWords() {
   const q = UI.query.trim();
   const active = new Set(S.settings.decks);
@@ -3271,6 +3292,8 @@ function viewWords() {
   }).join('')}</ul>`;
   const sel = !!(UI.deck || q);
   return `<div class="search">${ICON.search}<input id="q" type="search" placeholder="Kroatisch oder Deutsch suchen" value="${esc(UI.query)}" aria-label="Begriffe durchsuchen" autocomplete="off"></div>
+    <div class="word-summary"><div id="word-counts" role="status" aria-atomic="true">${wordCountsHtml()}</div>
+      ${tipBtn('Ein Begriff ist aktiv, wenn sein Thema eingeschaltet ist und du ihn nicht einzeln pausiert hast. Auch neue und bereits gelernte Begriffe zählen mit. Bei den Themen zählt der Schalter. Leere Themen bleiben außen vor. Suche und Filter ändern die Gesamtzahlen nicht.', 'Wie werden aktive Begriffe und Themen gezählt?')}</div>
     <div class="words-grid${sel ? ' has-sel' : ''}"><div class="col-decks"><div class="h-row"><h3>Themen</h3>${tipBtn(LEGEND_TIP, 'Legende und Schalter', true)}</div>${decksHtml}</div><div class="col-list" id="wlist">${wordListHtml()}</div></div>`;
 }
 const LEGEND_TIP = 'Schalter: Thema in der täglichen Runde lernen oder pausieren.<br><br>Balken und Punkte zeigen den Lernstand:<br>'
@@ -3711,7 +3734,8 @@ const ACT = {
   'deck-back'() { popLayer(closeDeck); },
   'toggle-deck'(el) { const id = el.dataset.id, d = S.settings.decks;
     if (d.includes(id)) S.settings.decks = d.filter((x) => x !== id); else d.push(id);
-    save(); el.setAttribute('aria-checked', S.settings.decks.includes(id)); },
+    save(); el.setAttribute('aria-checked', S.settings.decks.includes(id));
+    const counts = $('#word-counts'); if (counts) counts.innerHTML = wordCountsHtml(); },
   filter(el) { UI.filter = el.dataset.f;
     el.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c === el));
     const b = $('#wbody'); if (!b) { render(); return; }
