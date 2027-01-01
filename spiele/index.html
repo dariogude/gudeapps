@@ -231,6 +231,12 @@ function mount(game,html){
   html=html.replace(/<head>/i, '<head><meta http-equiv="Content-Security-Policy" content="form-action \'none\'; connect-src \'none\'">');
  }
  if(game.id==='kopfnuss'){
+  // Im isolierten Spiel ist location.href nur about:srcdoc. Decks bleiben im URL-Fragment.
+  const app=document.createElement('meta');
+  app.name='kopfnuss-url';app.content=new URL('./#kopfnuss',location.href).href;
+  const deck=location.hash.match(deckLink)?.[1];
+  if(deck)history.replaceState(history.state,'','#kopfnuss');
+  html=html.replace(/<head>/i,head=>head+app.outerHTML+(deck?'<meta name="kopfnuss-deck" content="'+deck+'">':''));
   html=html.replace('function tiltStart() {', `
     let relayTimer, relaying=false;
     function setRelay(on){
@@ -251,7 +257,7 @@ function mount(game,html){
     .replace("tilt.src = 'ori';","if(e.isTrusted)setRelay(false); tilt.src = 'ori';");
 
   frame.sandbox.add('allow-orientation-lock');
-  frame.setAttribute('allow','accelerometer *; gyroscope *; fullscreen *; screen-wake-lock *');
+  frame.setAttribute('allow','accelerometer *; gyroscope *; fullscreen *; screen-wake-lock *'+(navigator.share?'; web-share *':''));
  }
  if(game.id==='cascadia'&&navigator.share)frame.setAttribute('allow','web-share');
  if(game.id==='qwirkle')frame.setAttribute('allow',navigator.share?'web-share; screen-wake-lock':'screen-wake-lock');
@@ -272,6 +278,7 @@ addEventListener('message',e=>{
 });
 back.onclick=e=>{if(frame){e.preventDefault();if(history.state?.game&&!['#kopfnuss','#maulwurf'].includes(location.hash))history.back();else{history.replaceState(null,'','./');render()}}};
 $('#grid').onclick=e=>{const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();history.pushState({game:true},'',a.hash);render()};
+const deckLink=/^#kopfnuss\?deck=([A-Za-z0-9_-]+)$/;
 async function render(){
  const rev=++revision;closeGame();$('main').hidden=true;statusBox.hidden=false;statusBox.textContent='Freigabe wird geprüft …';
  try{
@@ -283,7 +290,8 @@ async function render(){
  if(error)throw error;
  if(!data)return fail('Für Spiele fehlt dir die Freigabe.');
  user=session.user.id;
- const game=games.find(g=>g.id===location.hash.slice(1));
+ const gameId=deckLink.test(location.hash)?'kopfnuss':location.hash.slice(1);
+ const game=games.find(g=>g.id===gameId);
  if(game){
  const response=await fetch(game.file);if(!response.ok)throw Error();
  const html=await response.text();if(rev!==revision)return;

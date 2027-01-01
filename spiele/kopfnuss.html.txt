@@ -112,6 +112,7 @@
         .tile.on .emo { background: var(--c); }
         .tile.on .ct { color: var(--text); }
         .tile .own { position: absolute; top: 4px; right: 6px; width: 6px; height: 6px; border-radius: 3px; background: var(--gold); }
+        .tile.adult:not(.on) { border-style: dashed; border-color: rgba(255, 255, 255, .22); }
         .tile.new { border-style: dashed; border-color: var(--line); justify-content: center; color: var(--text-dim); }
 
         /* Hochformat: untereinander */
@@ -199,8 +200,20 @@
         .g-mode { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border-radius: 20px; background: rgba(0, 0, 0, .2); font-weight: 800; font-size: 16px; color: #fff; }
         .g-mode small { font-weight: 600; font-size: 13px; opacity: .85; }
         .g-mode .ic { width: 22px; height: 22px; }
-        .g-gold { pointer-events: none; position: absolute; top: 58px; left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 14px; background: var(--gold); color: var(--ink); font-weight: 900; font-size: 13px; z-index: 3; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
-        #game.gold { box-shadow: inset 0 0 0 6px var(--gold), inset 0 0 60px rgba(247, 201, 72, .45); }
+        .g-gold { pointer-events: none; position: absolute; top: 56px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 18px; background: linear-gradient(100deg, #E2A81C 0%, #FFE680 45%, #FFF6C9 50%, #FFE680 55%, #E2A81C 100%); background-size: 220% 100%; color: var(--ink); font-weight: 900; font-size: clamp(14px, 4.6vh, 20px); letter-spacing: .01em; white-space: nowrap; z-index: 6; box-shadow: 0 4px 16px rgba(0, 0, 0, .35), 0 0 0 2px rgba(30, 20, 48, .55); animation: goldShine 1.6s linear infinite; }
+        .g-gold svg { width: 1.15em; height: 1.15em; flex: none; }
+        @keyframes goldShine { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+        #game.gold .g-card { top: calc(58px + clamp(14px, 4.6vh, 20px) * 1.35 + 18px); }
+        /* Goldrahmen: umlaufendes Licht, dazu pulsierender Schein nach innen */
+        @property --ga { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+        .g-frame { position: absolute; inset: 0; z-index: 5; pointer-events: none; padding: clamp(9px, 2.6vh, 14px); background: conic-gradient(from var(--ga), #B8860B, #F7C948, #FFF6C9, #F7C948, #B8860B, #F7C948, #FFF6C9, #F7C948, #B8860B); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: goldSpin 2.2s linear infinite; }
+        .g-glow { position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 70px 18px rgba(247, 201, 72, .5); animation: goldPulse 1.1s ease-in-out infinite alternate; }
+        @keyframes goldSpin { to { --ga: 360deg; } }
+        @keyframes goldPulse { from { opacity: .45; } to { opacity: 1; } }
+        .g-star { position: absolute; z-index: 5; pointer-events: none; width: clamp(20px, 7vh, 34px); height: clamp(20px, 7vh, 34px); color: #FFF6C9; filter: drop-shadow(0 0 6px rgba(247, 201, 72, .9)); animation: goldTwinkle 1.2s ease-in-out infinite alternate; }
+        .g-star:nth-of-type(odd) { animation-delay: .6s; }
+        @keyframes goldTwinkle { from { transform: scale(.55) rotate(0deg); opacity: .5; } to { transform: scale(1.1) rotate(24deg); opacity: 1; } }
+        #game:not(.gold) .g-frame, #game:not(.gold) .g-glow, #game:not(.gold) .g-star { display: none; }
         .g-zone { position: absolute; top: 54px; bottom: 0; width: 50%; z-index: 1; display: flex; align-items: flex-end; padding: 0 0 max(10px, var(--safe-b)); }
         .g-zone.l { left: 0; justify-content: flex-start; padding-left: max(14px, var(--safe-l)); }
         .g-zone.r { right: 0; justify-content: flex-end; padding-right: max(14px, var(--safe-r)); }
@@ -213,6 +226,7 @@
         .g-flash { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; opacity: 0; pointer-events: none; }
         .g-flash.ok { background: var(--ok); }
         .g-flash.pass { background: var(--pass); }
+        .g-flash.ok.gold { background: linear-gradient(135deg, #E2A81C, #FFE680 50%, #E2A81C); color: var(--ink); }
         .g-flash.show { animation: flash .5s ease-out forwards; }
         @keyframes flash { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
         .g-flash svg { width: 30vh; height: 30vh; }
@@ -398,6 +412,7 @@
         .dpill.m { background: #F7D774; }
         .dpill.s { background: #FFAD7A; }
         .dpill.x { background: #FF8C9A; }
+        .dpill.n { background: rgba(255, 255, 255, .16); color: var(--text-soft); }
         .icon-btn { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; color: var(--text-soft); flex: none; }
         .icon-btn:active { background: var(--panel); }
         .icon-btn.danger { color: #FF9C99; }
@@ -439,7 +454,59 @@
         .team-row .input { flex: 1; }
 
         /* Statistik */
-        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-bottom: 8px; }
+        .sess { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 10px 6px 10px 12px; border-radius: 14px; background: var(--panel); text-align: left; margin-bottom: 6px; }
+        .sess:active { background: var(--panel-2); }
+        .sess-main { flex: 1; min-width: 0; }
+        .sess-main b { display: block; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sess-main small { display: block; color: var(--text-dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sess-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+        .schip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(255, 255, 255, .08); font-size: 11.5px; font-weight: 800; color: var(--text-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .schip i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+        .schip.gold { background: rgba(247, 201, 72, .18); color: #FFE9A6; }
+        .schip svg { width: 12px; height: 12px; flex: none; }
+        .spark { flex: none; height: 34px; }
+        .sess > .ic { flex: none; color: var(--text-dim); width: 20px; height: 20px; }
+        .chart-box { padding: 10px 8px 6px; border-radius: 16px; background: rgba(0, 0, 0, .16); overflow-x: auto; }
+        .chart-box svg { display: block; }
+        .chart-box text { font-family: var(--font); font-variant-numeric: tabular-nums; }
+        .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 6px; font-size: 12.5px; font-weight: 700; color: var(--text-soft); }
+        .legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+        .chart-tip { min-height: 18px; margin: 6px 2px 0; font-size: 12.5px; color: var(--text-soft); }
+        .bar-hit { fill: transparent; cursor: pointer; }
+        .bar-hit:hover + .bar, .bar.sel { filter: brightness(1.25); }
+        .tsplit { padding: 8px 0; border-bottom: 1px solid var(--line); }
+        .tsplit:last-child { border-bottom: 0; }
+        .ts-head { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+        .ts-head i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+        .ts-head b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ts-head em { font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums; }
+        .ts-head .ic { width: 16px; height: 16px; color: var(--gold); }
+        .ts-bar { display: flex; gap: 2px; height: 12px; margin: 6px 0 4px; }
+        .ts-bar span { min-width: 3px; border-radius: 4px; }
+        .ts-bar .ok { background: var(--ok); }
+        .ts-bar .pass { background: var(--pass); }
+        .ts-bar .none { background: rgba(255, 255, 255, .2); }
+        .tsplit small { display: block; color: var(--text-dim); font-size: 12px; }
+        .key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-dim); margin: 2px 0 0; }
+        .key span { display: inline-flex; align-items: center; gap: 5px; }
+        .key i { width: 10px; height: 10px; border-radius: 3px; }
+        .rd { border-bottom: 1px solid var(--line); }
+        .rd:last-child { border-bottom: 0; }
+        .rd-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 0; text-align: left; }
+        .rd-no { width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; font-size: 12.5px; font-weight: 900; color: var(--ink); flex: none; }
+        .rd-main { flex: 1; min-width: 0; }
+        .rd-main b { display: block; font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rd-main small { display: block; color: var(--text-dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rd-head > .ic { flex: none; width: 18px; height: 18px; color: var(--text-dim); transition: transform .15s; }
+        .rd-head[aria-expanded="true"] > .ic { transform: rotate(90deg); }
+        .rd-cards { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 0 10px 36px; }
+        .cw { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px 0 7px; border-radius: 14px; font-size: 13px; font-weight: 650; background: rgba(34, 181, 115, .16); color: #BFF0D6; }
+        .cw.pass { background: rgba(255, 138, 61, .15); color: #FFD3B3; }
+        .cw.none { background: rgba(255, 255, 255, .07); color: var(--text-dim); }
+        .cw.gold { box-shadow: inset 0 0 0 1.5px var(--gold); }
+        .cw svg { width: 13px; height: 13px; flex: none; }
         .kpi { padding: 10px 12px; border-radius: 14px; background: var(--panel); }
         .kpi b { display: block; font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
         .kpi small { display: block; color: var(--text-dim); font-size: 12px; font-weight: 700; }
@@ -464,7 +531,9 @@
         @media (orientation: portrait) {
             .qa textarea { min-height: 190px; }
             .set-grid { grid-template-columns: minmax(0, 1fr); }
-            .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            .kpi { padding: 8px 10px; }
+            .kpi b { font-size: 21px; }
         }
         @media (orientation: portrait) {
             .res-grid, .final { grid-template-columns: minmax(0, 1fr); }
@@ -530,7 +599,13 @@
         </div>
         <div class="g-zone l" data-zone="l"><span id="zone-l"></span></div>
         <div class="g-zone r" data-zone="r"><span id="zone-r"></span></div>
-        <div class="g-gold" id="g-gold" hidden>Goldkarte: 2 Punkte</div>
+        <div class="g-glow" aria-hidden="true"></div>
+        <div class="g-frame" aria-hidden="true"></div>
+        <svg class="g-star" style="left:4vw;top:22%" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.2 7.3 7.3 3.2-7.3 3.2L12 22.5l-2.2-7.3-7.3-3.2 7.3-3.2z"/></svg>
+        <svg class="g-star" style="right:4vw;top:30%" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.2 7.3 7.3 3.2-7.3 3.2L12 22.5l-2.2-7.3-7.3-3.2 7.3-3.2z"/></svg>
+        <svg class="g-star" style="left:9vw;bottom:16%" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.2 7.3 7.3 3.2-7.3 3.2L12 22.5l-2.2-7.3-7.3-3.2 7.3-3.2z"/></svg>
+        <svg class="g-star" style="right:9vw;bottom:20%" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.2 7.3 7.3 3.2-7.3 3.2L12 22.5l-2.2-7.3-7.3-3.2 7.3-3.2z"/></svg>
+        <div class="g-gold" id="g-gold" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7-6.2-3.7L5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg>Goldkarte: doppelte Punkte</div>
         <div class="g-over" id="g-over" hidden>Zeit! Der letzte Begriff zählt noch</div>
         <div class="g-card" id="g-card">
             <div class="g-cat" id="g-cat"></div>
@@ -614,7 +689,10 @@
                 <p class="sub" id="fin-sub"></p>
                 <div class="standings" id="fin-list"></div>
                 <div class="btn-col" style="margin-top:10px">
-                    <button class="btn primary" data-act="rematch"><span data-icon="restart"></span>Revanche</button>
+                    <div class="btn-row">
+                        <button class="btn primary" style="flex:1" data-act="rematch"><span data-icon="restart"></span>Revanche</button>
+                        <button class="btn ghost sq" data-act="sess-final" aria-label="Auswertung dieses Spiels" title="Auswertung dieses Spiels"><span data-icon="chart"></span></button>
+                    </div>
                     <div class="btn-row">
                         <button class="btn ghost" data-act="share-final"><span data-icon="share"></span>Teilen</button>
                         <button class="btn ghost" data-act="home"><span data-icon="home"></span>Übersicht</button>
@@ -629,7 +707,8 @@
 
     <script>
     'use strict';
-    // Begriffsdatenbank: [id, Name, Symbol, familienfreundlich, {l: leicht, m: mittel, s: schwer, x: extrem}]
+    // Begriffsdatenbank: [id, Name, Symbol, familienfreundlich, {l: leicht, m: mittel, s: schwer, x: extrem}, Optionen]
+    // Optionen: { adult: 1 } = nur für Erwachsene, nie vorausgewählt
     // Begriffe je Stufe mit | getrennt
     const DB = [
     ['tiere', 'Tiere', '🐾', 1, {
@@ -711,8 +790,8 @@
         x: `HAL 9000|Marty McFly|Doc Brown|Ellen Ripley|Neo|Obi-Wan Kenobi|Han Solo|Boba Fett|Gimli|Saruman|Dobby|Fix und Foxi|Clever & Smart|Captain Future|Die Mumins|Meister Proper|Michelin-Männchen|Der kleine Prinz|Momo|Pünktchen und Anton|Emil und die Detektive|Gargamel|Hannibal Lecter|Jabba the Hutt|Ewok|Gremlins|Beetlejuice`
     }],
     ['filme', 'Filme & Serien', '🎬', 1, {
-        l: `Titanic|Der König der Löwen|Findet Nemo|Die Eiskönigin|Star Wars|Toy Story|Cars|Madagascar|Ice Age|Jurassic Park|Kevin – Allein zu Haus|Die Simpsons|Tatort|Die Sendung mit der Maus|Wetten, dass..?|Paw Patrol|Feuerwehrmann Sam|Pokémon|Ich – Einfach unverbesserlich|Die Monster AG|Alles steht Kopf|Coco|Zoomania|Die Schöne und das Biest|101 Dalmatiner|Bambi|Das Dschungelbuch`,
-        m: `Der Herr der Ringe|Fluch der Karibik|Zurück in die Zukunft|Der weiße Hai|Matrix|Avatar|Avengers|Men in Black|Mamma Mia!|Grease|Dirty Dancing|Pretty Woman|Mission: Impossible|Fast & Furious|Twilight|Die Tribute von Panem|Game of Thrones|Friends|Breaking Bad|Stranger Things|Squid Game|Haus des Geldes|Dark|Babylon Berlin|Der Schuh des Manitu|Good Bye, Lenin!|Das Boot|Fack ju Göhte|Das Traumschiff|Gute Zeiten, schlechte Zeiten|Lindenstraße|Bauer sucht Frau|Germany's Next Topmodel|Wer wird Millionär?|Dschungelcamp|Big Brother|Tagesschau|Sesamstraße|Oppenheimer|Top Gun|Die drei ???|TKKG|Ghostbusters|Jumanji|Black Panther|Free Willy|Ein Schweinchen namens Babe|Sissi|Winnetou|Die Feuerzangenbowle`,
+        l: `Titanic|Der König der Löwen|Findet Nemo|Die Eiskönigin|Star Wars|Toy Story|Cars|Madagascar|Ice Age|Jurassic Park|Kevin – Allein zu Haus|Die Simpsons|Tatort|Die Sendung mit der Maus|Wetten, dass..?|Paw Patrol|Feuerwehrmann Sam|Pokémon|Ich – Einfach unverbesserlich|Die Monster AG|Die Schöne und das Biest|101 Dalmatiner|Bambi|Das Dschungelbuch`,
+        m: `Alles steht Kopf|Coco|Zoomania|Der Herr der Ringe|Fluch der Karibik|Zurück in die Zukunft|Der weiße Hai|Matrix|Avatar|Avengers|Men in Black|Mamma Mia!|Grease|Dirty Dancing|Pretty Woman|Mission: Impossible|Fast & Furious|Twilight|Die Tribute von Panem|Game of Thrones|Friends|Breaking Bad|Stranger Things|Squid Game|Haus des Geldes|Dark|Babylon Berlin|Der Schuh des Manitu|Good Bye, Lenin!|Das Boot|Fack ju Göhte|Das Traumschiff|Gute Zeiten, schlechte Zeiten|Lindenstraße|Bauer sucht Frau|Germany's Next Topmodel|Wer wird Millionär?|Dschungelcamp|Big Brother|Tagesschau|Sesamstraße|Oppenheimer|Top Gun|Die drei ???|TKKG|Ghostbusters|Jumanji|Black Panther|Free Willy|Ein Schweinchen namens Babe|Sissi|Winnetou|Die Feuerzangenbowle`,
         s: `Der Pate|Pulp Fiction|Casablanca|Psycho|Das Schweigen der Lämmer|Inception|Interstellar|Fight Club|Der Exorzist|Shining|Alien|Blade Runner|Lola rennt|Das Leben der Anderen|Im Westen nichts Neues|Die Welle|Sonnenallee|Keinohrhasen|Downton Abbey|The Crown|Doctor Who|The Big Bang Theory|How I Met Your Mother|The Office|Stromberg|Pastewka|Türkisch für Anfänger|Derrick|Der Alte|Columbo|Knight Rider|Baywatch|MacGyver|Akte X|Twin Peaks|Die Sopranos|The Walking Dead|The Mandalorian|Wednesday|Bridgerton|Emily in Paris|Club der roten Bänder|Der Bergdoktor|In aller Freundschaft|Mord mit Aussicht|Die Rosenheim-Cops|Schlag den Raab|TV total|Die Höhle der Löwen|Let's Dance|Deutschland sucht den Superstar|The Voice of Germany`,
         x: `Metropolis|Nosferatu|Citizen Kane|2001: Odyssee im Weltraum|Uhrwerk Orange|Taxi Driver|Apocalypse Now|Der Himmel über Berlin|Das Cabinet des Dr. Caligari|Die Blechtrommel|Fitzcarraldo|Lawrence von Arabien|Vom Winde verweht|Ben Hur|Die zwölf Geschworenen|Rashomon|Die fabelhafte Welt der Amélie|Parasite|Everything Everywhere All at Once|Being John Malkovich|Eternal Sunshine of the Spotless Mind|Memento|Mulholland Drive|Lost in Translation|Tschick|Toni Erdmann|Systemsprenger|Victoria|Das weiße Band`
     }],
@@ -832,15 +911,609 @@
         m: `Mojito|Caipirinha|Aperol Spritz|Gin Tonic|Hugo|Schnaps|Bierpong|Flunkyball|Trinkspiel|Türsteher|Gästeliste|Garderobe|Afterparty|Mottoparty|Kostümparty|Hausparty|Pyjamaparty|Silent Disco|Fotobox|Tanzbattle|Macarena|YMCA|Ententanz|Fliegerlied|Partyspiel|Bierdeckel|Happy Hour|Absacker|Katerfrühstück|Rollmops|Discofox|Konfettikanone|Sektglas|Partyplaylist`,
         s: `Mitternachtssnack|Lichtshow|Nebelmaschine|Stroboskop|VIP-Bereich|Ohrstöpsel|Sperrstunde|Taxischlange|Dönerbude|Späti|Feierabendbier|Tequila Sunrise|Piña Colada|Long Island Iced Tea|Freestyle-Rap|Rave|Loveparade|Ballermann|Tresen|Barkeeper|Zapfhahn|Fassanstich|Bierzelt|Maßkrug`,
         x: `Après-Ski|Schaumparty|Ü30-Party|Speed-Dating|Pub-Quiz|Kneipentour|Kölschkranz|Pfeffi|Mexikaner|Herrengedeck|Radler|Alsterwasser|Weinschorle|Federweißer|Feuerzangenbowle`
-    }]
+    }],
+    ['adult', '18+ Nicht jugendfrei', '🔞', 0, {
+        l: `Zungenkuss|Knutschen|Knutschfleck|Kondom|Striptease|Tanga|BH|Dessous|Nacktbaden|One-Night-Stand|Blind Date|Affäre|Fremdgehen|Flitterwochen|Hochzeitsnacht|Sexshop|Handschellen|Vollrausch|Filmriss|Anmachspruch|Bierbauch|Nacktfoto|Vorspiel|Orgasmus|Antibabypille|Schwangerschaftstest|Liebhaber|Rülpser|Furz|Saufen`,
+        m: `Walk of Shame|Reizwäsche|Push-up-BH|Strapse|Playboy|Erotikfilm|Bordell|Rotlichtviertel|Stripclub|Callboy|Domina|Swingerclub|Dreier|Quickie|Kamasutra|Peitsche|Vibrator|Gleitgel|Massageöl|Wasserbett|Stundenhotel|Dating-App|Sexting|Sugar-Daddy|Viagra|Schnapsleiche|Alkoholfahne|Bierbong|Kloschüssel umarmen|Seitensprung|FKK-Strand|Lapdance|Poledance|Nacktputzer|Körbchengröße|Partnertausch|Telefonsex|Heiratsschwindler|Eifersuchtsdrama|Schäferstündchen`,
+        s: `Blümchensex|Fesselspiele|Liebesschaukel|Friends with Benefits|Toyboy|Peepshow|Lustmolch|Schürzenjäger|Casanova|Femme fatale|Techtelmechtel|Tête-à-Tête|Liebesnest|Sexsymbol|Erogene Zone|G-Punkt|Keuschheitsgürtel|Lack und Leder|Dirty Talk|Nackt-Yoga|Strip-Poker|Samenbank|Vaterschaftstest|Liebestöter|Flitzer|Kurschatten|Herrenabend`,
+        x: `Fifty Shades of Grey|Tantra-Massage|Polyamorie|Offene Beziehung|Aphrodisiakum|Libido|Ménage-à-trois|Don Juan|Mätresse|Kurtisane|Gigolo|Burlesque|Moulin Rouge|Freudenhaus|Prüderie|Zölibat|Sündenpfuhl|Liebestrank|Adamskostüm|Evaskostüm|Feigenblatt`
+    }, { adult: 1 }]
     ];
+    // Stufen je Spielmodus. Die Stufe in DB gilt für „Erklären“ und „Ein Wort“.
+    // Je Kategorie und Modus: [Regel, Ausnahmen]
+    //   Regel: vier Zeichen für die Grundstufen l, m, s, x → Stufe in diesem Modus ('-' = in diesem Modus nie)
+    //   Ausnahmen: { l, m, s, x, n } mit Begriffen, durch | getrennt (n = nie in diesem Modus)
+    const MODE_LV = {
+    tiere: {
+        mime: ['lmsx', {
+            l: `Känguru|Flamingo|Hai|Gorilla`,
+            m: `Maus|Kuh|Schwein|Schaf|Ziege|Tiger|Bär|Biene|Spinne|Eule|Delfin|Hamster|Papagei|Erdmännchen|Maulwurf|Pfau|Strauß|Seestern|Robbe`,
+            s: `Zebra|Igel|Nilpferd|Koala|Wal|Fuchs|Wildschwein|Qualle|Panda|Waschbär|Meerschweinchen|Gans|Truthahn|Rabe|Möwe|Hummer|Marienkäfer|Ameise|Wespe|Kakerlake|Kamel|Kugelfisch`,
+            x: `Dachs|Seepferdchen|Leopard|Libelle|Gürteltier|Ameisenbär|Schnabeltier|Tukan|Stachelrochen|Glühwürmchen|Luchs|Hyäne|Flughörnchen|Axolotl|Orca|Leguan|Fasan|Wiesel|Otter|Kolibri`
+        }],
+        draw: ['ssxx', {
+            l: `Fisch|Schlange|Schmetterling|Schnecke`,
+            m: `Katze|Maus|Hase|Vogel|Elefant|Giraffe|Spinne|Schildkröte|Igel|Ente|Pinguin|Hai|Krake|Seestern|Qualle|Regenwurm|Wal|Kamel|Marienkäfer|Eule|Schwein`,
+            s: `Pfau|Elch|Skorpion|Tintenfisch|Walross|Steinbock`
+        }],
+        sound: ['----', {
+            l: `Hund|Katze|Kuh|Schwein|Schaf|Ziege|Huhn|Ente|Löwe|Frosch|Schlange|Biene|Affe|Pferd|Eule|Wolf|Esel`,
+            m: `Maus|Vogel|Elefant|Tiger|Bär|Papagei|Mücke|Gans|Truthahn|Rabe|Möwe|Specht|Wespe|Delfin|Uhu|Hyäne|Gorilla|Seehund|Robbe|Wildschwein|Kakadu`,
+            s: `Wal|Hamster|Pinguin|Storch|Heuschrecke|Fledermaus|Hirsch|Krokodil|Lama|Kamel|Hai|Murmeltier|Pfau|Fuchs|Meerschweinchen|Walross|Elch`,
+            x: `Fisch|Hase|Giraffe|Orca|Kolibri|Eichhörnchen`
+        }]
+    },
+    essen: {
+        mime: ['ssxx', {
+            l: `Banane|Eis|Spaghetti|Suppe|Ei`,
+            m: `Pizza|Nudeln|Apfel|Brot|Milch|Pommes|Burger|Popcorn|Wasser|Kaffee|Tee|Zwiebel|Zitrone|Sushi|Pfannkuchen|Spiegelei|Toast|Lutscher|Zuckerwatte|Kuchen|Döner|Hotdog|Mais|Kartoffel|Karotte|Saft|Ketchup|Honig|Joghurt|Salat|Brezel|Wassermelone`,
+            s: `Fondue|Kokosnuss|Rührei|Milchshake|Espresso|Cappuccino|Raclette|Spargel|Knödel|Weißwurst|Ramen|Nachos`
+        }],
+        draw: ['ssxx', {
+            l: `Apfel|Banane|Ei|Eis|Pizza|Kirsche|Karotte|Brezel|Pilz|Donut|Lutscher`,
+            m: `Birne|Käse|Kuchen|Burger|Erdbeere|Tomate|Traube|Orange|Brot|Wurst|Spiegelei|Ananas|Zitrone|Wassermelone|Croissant|Hotdog|Spaghetti|Muffin|Mais|Zuckerwatte|Pommes|Popcorn|Kaffee|Tee|Milch|Suppe|Kekse|Gummibärchen|Paprika|Gurke|Lebkuchen|Toast|Taco|Waffel`
+        }],
+        sound: ['----', {
+            m: `Popcorn|Suppe|Kaffee|Pommes|Spiegelei|Toast`,
+            s: `Apfel|Karotte|Wasser|Milch|Spaghetti|Kekse|Zwiebel|Nudeln|Milchshake|Smoothie|Limonade|Espresso|Cappuccino`,
+            x: `Ei|Eis|Burger|Tee|Saft|Rührei|Fondue|Schnitzel`
+        }]
+    },
+    haushalt: {
+        mime: ['mmsx', {
+            l: `Zahnbürste|Schere|Buch|Telefon|Regenschirm|Brille|Bett|Tür|Schlüssel|Löffel|Staubsauger|Bügeleisen|Föhn|Besen|Dusche|Hammer|Kamm|Haarbürste|Rasierer|Leiter|Treppe|Spiegel|Handtuch|Seife|Kerze|Bohrmaschine|Stift|Fernbedienung|Taschenlampe|Zahnpasta`,
+            m: `Korkenzieher|Dosenöffner|Türklingel|Wischmopp|Staubwedel|Pinzette|Kehrschaufel|Wärmflasche|Lockenwickler|Flaschenöffner|Teppichklopfer|Fusselrolle`,
+            s: `Tisch|Lampe|Teller|Schrank|Herd|Kühlschrank|Decke|Schublade|Teppich|Bilderrahmen|Batterie|Steckdose|Klebeband|Mülleimer|Blumenvase|Backofen|Sofa|Vorhang|Mikrowelle|Waage|Sicherheitsnadel|Wäscheklammer|Kleiderbügel|Salatschleuder|Kartoffelstampfer|Mörser|Schuhlöffel|Eieruhr|Waschbrett`,
+            x: `Rauchmelder|Sicherungskasten|Thermostat|Dübel|Heizkörper|Verlängerungskabel|Schraubstock|Fußmatte|Eierbecher|Trichter`
+        }],
+        draw: ['msxx', {
+            l: `Tisch|Stuhl|Bett|Tür|Fenster|Lampe|Uhr|Schlüssel|Tasse|Glas|Brille|Treppe|Regenschirm|Schere|Leiter|Kerze|Buch|Löffel|Gabel|Messer`,
+            m: `Hammer|Eimer|Sofa|Badewanne|Pfanne|Nagel|Kleiderbügel|Blumenvase|Gießkanne|Besen|Bilderrahmen|Wecker|Kamm|Zange|Briefkasten|Trichter|Sieb`,
+            s: `Seife|Handtuch|Kissen|Decke|Herd|Kühlschrank|Korkenzieher|Wäscheständer|Heizkörper|Flaschenöffner|Mausefalle|Bügelbrett|Zollstock`
+        }],
+        sound: ['----', {
+            l: `Telefon|Wecker|Staubsauger|Uhr|Türklingel|Föhn`,
+            m: `Waschmaschine|Mixer|Bohrmaschine|Hammer|Tür|Dusche|Wasserkocher|Kaffeemaschine|Schere|Toaster|Mikrowelle|Rauchmelder|Fernseher|Zahnbürste|Rasierer|Spülmaschine`,
+            s: `Kühlschrank|Besen|Treppe|Glas|Schlüssel|Feuerzeug|Nagel|Badewanne|Klebeband|Akkuschrauber|Eieruhr|Teppichklopfer|Kerze|Bett|Stuhl|Topf`,
+            x: `Bügeleisen|Fenster|Buch|Mausefalle|Schneebesen|Korkenzieher|Salatschleuder|Sofa`
+        }]
+    },
+    berufe: {
+        mime: ['mmsx', {
+            l: `Polizist|Koch|Friseur|Maler|Sänger|Tänzer|Fischer|Zahnarzt|Clown|Kellner|Fotograf|Zauberer|Model|Dirigent|Jongleur|Torwart|Schiedsrichter|Busfahrer|Soldat|Arzt|Feuerwehrmann`,
+            m: `Chirurg|Tätowierer|Imker|Stuntman|Butler|Bodyguard|Personal Trainer|Pfarrer|Programmierer|Barista|Puppenspieler|Fluglotse|Croupier`,
+            s: `Verkäufer|Kassierer|Journalist|Architekt|Anwalt|Apotheker|Bibliothekar|Erzieher|Hausmeister|Förster|Reporter|Moderator|Nachrichtensprecher|Hebamme|Konditor|Krankenpfleger|Tierarzt|Glasbläser|Schuhmacher|Uhrmacher|Sprengmeister|Sommelier|Synchronsprecher`,
+            x: `Steuerberater|Notar|Makler|Hochzeitsplaner|Zahntechniker|Gerichtsvollzieher|Bürgermeister|Dolmetscher|Meteorologe|Psychologe|Influencer|Bestatter`
+        }],
+        draw: ['xxxx', {
+            s: `Koch|Polizist|Clown|Pilot|Astronaut|Zauberer|Kapitän|Maler|Bauer|Feuerwehrmann|Arzt|Fischer|Gärtner|Schornsteinfeger|Friseur|Bäcker`
+        }],
+        sound: ['----', {
+            m: `Sänger|Polizist|Feuerwehrmann|Zahnarzt|Clown|Schiedsrichter`,
+            s: `Koch|Bauer|Pilot|Friseur|Lokführer|Busfahrer|Mechaniker|Schreiner|Bauarbeiter|Metzger|Soldat|Dirigent|Rettungssanitäter|Kellner|Arzt|Hufschmied|Imker|Fotograf`,
+            x: `Lehrer|Kapitän|Müllmann|Kassierer|Bademeister|Tierarzt|Klempner|Nachrichtensprecher`
+        }]
+    },
+    sport: {
+        mime: ['lmsx', {
+            l: `Tischtennis|Badminton|Klettern|Surfen|Rudern|Karate|Fechten|Bogenschießen|Bowling|Darts|Gewichtheben|Yoga|Joggen|Tauchen|Ballett|Hantel|Torwart|Rote Karte|Gelbe Karte|Speerwurf|Baseball|Sumo|Kugelstoßen`,
+            m: `Tor|Pokal|Medaille|Trikot|Fan|Stoppuhr|Trillerpfeife|Handball|Siegertreppchen|Diskuswerfen|Hürdenlauf|Fallschirmspringen|Bungee-Jumping|Kickboxen|Turmspringen|Staffellauf|Hammerwerfen|Synchronschwimmen|Rodeln|Elfmeterschießen|Slackline|Trampolinturnen|Boule|Squash|Springreiten`,
+            s: `Stadion|Abseits|Eckball|Freistoß|Formel 1|Marathon|Fitnessstudio|Aerobic|Dressurreiten|Parkour|Snooker|Rhönrad|Freeclimbing|Kunstradfahren|Bahnradfahren|Apnoetauchen|Quidditch`,
+            x: `Olympische Spiele|Weltmeisterschaft|Bundesliga|Champions League|Tour de France|Wimbledon|Super Bowl|Hattrick|Verlängerung|Doping|Fotofinish|Crossfit|Pilates|Kricket|Polo`
+        }],
+        draw: ['xxxx', {
+            l: `Tor|Pokal|Medaille`,
+            m: `Fußball|Tennis|Basketball|Golf|Trikot|Hantel|Siegertreppchen|Stoppuhr|Bogenschießen|Darts|Skateboard|Bowling|Tischtennis|Rote Karte|Gelbe Karte`,
+            s: `Volleyball|Handball|Eishockey|Stadion|Trillerpfeife|Billard|Segeln|Kanu|Surfen|Skifahren|Radfahren|Boxen|Baseball|American Football|Rugby|Badminton|Olympische Spiele|Fechten|Gewichtheben|Hochsprung|Speerwurf|Mountainbike|Elfmeter|Eckball`
+        }],
+        sound: ['----', {
+            m: `Tennis|Boxen|Trillerpfeife|Fan|Schwimmen|Karate|Tischtennis|Reiten|Formel 1`,
+            s: `Fußball|Stadion|Tor|Basketball|Bowling|Gewichtheben|Joggen|Laufen|Tauchen|Judo|Ringen|Fechten|Eishockey|Schiedsrichter|Kickboxen|Sumo|Yoga|Golf|Darts|Billard`,
+            x: `Skifahren|Radfahren|Marathon|Rudern|Bogenschießen|Volleyball`
+        }]
+    },
+    hobbys: {
+        mime: ['lmsx', {
+            l: `Nähen|Karaoke|Videospiele|Grillen|Minigolf|Achterbahn|Meditation|Jonglieren|Zumba|Fitness`,
+            m: `Basteln|Puzzeln|Gärtnern|Zelten|Fernsehen|Spazierengehen|Fahrradtour|Wandern|Zaubertricks|Vogelbeobachtung|Sternegucken|Pilze sammeln|Graffiti|Weinprobe|Holzschnitzen|Drohnenfliegen|Metalldetektor`,
+            s: `Briefmarken sammeln|Modellbau|Kreuzworträtsel|Sudoku|Geocaching|Kino|Theater|Konzert|Flohmarkt|Freizeitpark|Zoo|Museum|Escape Room|Brettspielabend|Bloggen|Podcast hören|Serien schauen|Heimwerken|Camping|Schwimmbad|Kerzenziehen|Glasperlen fädeln|Lockpicking|Buddelschiff bauen|Bogenbau`,
+            x: `Ahnenforschung|Cosplay|Poetry Slam|Improtheater|Upcycling|Terrarium|Taubenzucht|Kochkurs|Chorprobe|Bonsai|Aquarium|Kalligrafie|Modelleisenbahn|Comics sammeln|Münzen sammeln|Speedcubing`
+        }],
+        draw: ['xxxx', {
+            m: `Malen|Zelten|Angeln|Drachen steigen lassen|Schach|Puzzeln|Zeichnen|Sandburg bauen`,
+            s: `Lesen|Kochen|Backen|Fotografieren|Stricken|Musik hören|Fernsehen|Schlittenfahren|Fahrradtour|Picknick|Grillen|Camping|Kino|Achterbahn|Origami|Kreuzworträtsel|Sudoku|Minigolf|Aquarium|Sternegucken|Graffiti|Pilze sammeln|Modelleisenbahn`
+        }],
+        sound: ['----', {
+            l: `Singen`,
+            m: `Musik hören|Karaoke|Achterbahn|Kochen|Fotografieren|Videospiele|Konzert|Tanzen`,
+            s: `Angeln|Wandern|Fernsehen|Grillen|Kino|Zoo|Schwimmbad|Heimwerken|Bauchreden|Chorprobe|Meditation|Zumba|Schlittenfahren|Nähen|Theater|Freizeitpark|Vogelbeobachtung`,
+            x: `Lesen|Backen|Picknick|Camping|Schach|Weinprobe`
+        }]
+    },
+    taetig: {
+        mime: ['lmsx', {
+            l: `Staubsaugen|Bügeln|Rasieren|Schminken|Selfie machen|Luftgitarre spielen|Dirigieren|Pferd reiten|Kerzen auspusten|Holz hacken|Moonwalk|Hula-Hoop|Kuh melken|Seiltanzen|Tauziehen|Robotertanz|Zeitlupe laufen|Schlafwandeln|Mücke erschlagen`,
+            m: `Pfeifen|Limbo tanzen|Breakdance|Bauchtanz|Fliege fangen|Auf Glatteis ausrutschen|Spaghetti aufwickeln|Treppe hochschleichen|Gegen den Wind laufen|Unsichtbare Wand|Achterbahn fahren|Feuer spucken|Fallschirm öffnen|Paket schleppen|Regenschirm im Sturm`,
+            s: `Bombe entschärfen|Kunstspringen|Hochzeitstorte anschneiden|Auf Eiern laufen|Spiegelbild nachmachen|Elfmeter verschießen`
+        }],
+        draw: ['xxxx', {
+            s: `Schlafen|Auto fahren|Fahrrad fahren|Ball werfen|Eis essen|Duschen|Telefonieren|Zelt aufbauen|Fisch fangen|Kerzen auspusten|Seilspringen|Brief schreiben|Nagel einschlagen|Pizza backen`
+        }],
+        sound: ['----', {
+            l: `Gähnen|Niesen|Klatschen|Weinen|Lachen|Pfeifen|Schlafen`,
+            m: `Zähne putzen|Duschen|Telefonieren|Auto fahren|Trinken|Staubsaugen|Kuss zuwerfen|Holz hacken|Rasen mähen|Nagel einschlagen|Kerzen auspusten|Mücke erschlagen|Kaugummiblase machen|Witz erzählen|Im Kino flüstern|Zu heißen Kaffee trinken|Auf heiße Herdplatte fassen`,
+            s: `Hände waschen|Eis essen|Fahrrad fahren|Hüpfen|Seilspringen|Abwaschen|Rasieren|Luftgitarre spielen|Pferd reiten|Tür abschließen|Zwiebel schneiden|Schnee schippen|Fenster putzen|Kuh melken|Spinne entdecken|Wespe verscheuchen|Auf Glatteis ausrutschen|Heimlich naschen|Hund ausführen|Feuer spucken|Achterbahn fahren|Fliege fangen|Bus verpassen`,
+            x: `Bügeln|Schminken|Rückwärts einparken|Windeln wechseln|Schlafwandeln|Reifen wechseln|Bombe entschärfen|Tauziehen|Treppe hochschleichen`
+        }]
+    },
+    geo: {
+        mime: ['xxxx', {
+            s: `Italien|Ägypten|Frankreich|Spanien|Japan|Amerika|Australien|Brasilien|Holland|Schweiz|Russland|Griechenland|Hawaii|Bayern|Venedig|Las Vegas|Texas|Indien|Schottland|Mexiko|China|England|Paris|Alaska|Sibirien|Kuba`
+        }],
+        draw: ['xxxx', {
+            m: `Italien|Ägypten|Japan|Schweiz`,
+            s: `Deutschland|Frankreich|Afrika|Australien|Paris|Holland|Hawaii|Amerika|Europa|Venedig|Sylt|Mallorca|Island|Kanada|China`
+        }],
+        sound: ['----', { x: `Italien|Schweiz|Bayern|Schottland|Hawaii|Spanien|Texas|China` }]
+    },
+    orte: {
+        mime: ['sxxx', {
+            m: `Strand|Berg|Kirche|Spielplatz|Freibad|Freiheitsstatue|Schiefer Turm von Pisa|Wüste|Leuchtturm|Supermarkt|Bahnhof|Flughafen|Krankenhaus|Bauernhof`,
+            s: `Mount Everest|Nordpol|Südpol|Niagarafälle|Hollywood|Sphinx|Christusstatue|Hofbräuhaus|Sahara|Big Ben|Disneyland|Kolosseum|Chinesische Mauer|Vatikan|Alpen|Zugspitze|Loreley|Matterhorn|Reeperbahn|Bermudadreieck|Alcatraz|Totes Meer`
+        }],
+        draw: ['sxxx', {
+            l: `Eiffelturm|Pyramiden|Berg|Kirche|Leuchtturm|Hochhaus`,
+            m: `Wald|Insel|Schloss|Burg|Schiefer Turm von Pisa|Brandenburger Tor|Freiheitsstatue|Golden Gate Bridge|Tower Bridge|Mount Everest|Berliner Fernsehturm|Stonehenge|Chinesische Mauer|Matterhorn|Bermudadreieck|Alpen`,
+            s: `Kölner Dom|Big Ben|Kolosseum|Sphinx|Niagarafälle|Zugspitze|Weißes Haus|Akropolis|Atomium|Opernhaus Sydney|Christusstatue|Burj Khalifa|Taj Mahal|Mount Rushmore|Grand Canyon|Nil|Rhein|Donau|Elbe|Nordpol|Südpol|Osterinsel|Holstentor`,
+            x: `Bahnhof|Supermarkt|Kindergarten|Rathaus`
+        }],
+        sound: ['----', {
+            m: `Bahnhof|Bauernhof|Flughafen|Kirche|Strand|Spielplatz|Freibad`,
+            s: `Wald|Krankenhaus|Hafen|Big Ben|Niagarafälle|Supermarkt|Kindergarten|Wüste|Nordsee|Hofbräuhaus|Kölner Dom|Hollywood`,
+            x: `Berg|Insel|Nordpol|Amazonas|Disneyland`
+        }]
+    },
+    dtl: {
+        mime: ['sxxx', {
+            l: `Bier`,
+            m: `Bratwurst|Gartenzwerg|Lederhose|Kuckucksuhr|Pünktlichkeit|Handtuch auf der Liege|Kehrwoche|Autobahn|Feierabend|Laubbläser|Schultüte|Kaffee und Kuchen`,
+            s: `Socken in Sandalen|Zebrastreifen|Schadenfreude|Ohrwurm|Fremdschämen|Warmduscher|Besserwisser|Ruhestörung|Mittagsruhe|Kartoffelsalat|Kegelclub|Stammtisch|Schlagerparty|Wutbürger|Erbsenzähler|Bierkasten|Dauerwelle|Pantoffelheld|Brotzeit|Schützenfest|Mallorca-Urlaub`
+        }],
+        draw: ['xxxx', {
+            m: `Bratwurst|Gartenzwerg|Bier|Schultüte|Lebkuchenherz|Zebrastreifen|Grüner Pfeil|Kuckucksuhr|Pfandflasche`,
+            s: `Lederhose|Dirndl|Autobahn|Reihenhaus|Doppelhaushälfte|Schwarzwälder Kirschtorte|Bierkasten|Socken in Sandalen|Handtuch auf der Liege|Luftschloss|Eselsbrücke|Wanderpokal`
+        }],
+        sound: ['----', {
+            m: `Kuckucksuhr|Laubbläser|Bier`,
+            s: `Ruhestörung|Autobahn|Schlagerparty|Ohrwurm|Schadenfreude|Stammtisch|Volksfest|Schützenfest|Verkehrsfunk|Kaffeeklatsch`,
+            x: `Mittagsruhe|Sonntagsruhe|Warmduscher|Kegelclub|Feierabend`
+        }]
+    },
+    promis: {
+        mime: ['xxxx', {
+            m: `Michael Jackson|Elvis Presley|Charlie Chaplin|Arnold Schwarzenegger|Usain Bolt`,
+            s: `Madonna|Lionel Messi|Cristiano Ronaldo|Michael Schumacher|Heidi Klum|Boris Becker|Manuel Neuer|Marilyn Monroe|Muhammad Ali|Michael Jordan|Rowan Atkinson|Freddie Mercury|Queen Elizabeth II.|Steffi Graf|Roger Federer|Dirk Nowitzki|Bruce Lee|Jackie Chan|Sylvester Stallone|Otto Waalkes|Helene Fischer|Udo Lindenberg|Karl Lagerfeld|Bob Marley|Tiger Woods|Michael Phelps|Sebastian Vettel|Elton John|Mick Jagger|Taylor Swift|Justin Bieber|Thomas Gottschalk|Dieter Bohlen|Shakira|Lady Gaga|Eminem|Snoop Dogg|Serena Williams|Katarina Witt|Max Verstappen|Lewis Hamilton`
+        }],
+        draw: ['xxxx', {}],
+        sound: ['----', {
+            s: `Michael Jackson|Elvis Presley|Helene Fischer|Otto Waalkes|Michael Schumacher|Freddie Mercury|Udo Lindenberg|Herbert Grönemeyer|Arnold Schwarzenegger|Bob Marley`,
+            x: `Madonna|Taylor Swift|Nena|Tina Turner|Sebastian Vettel|Bruce Lee|Rowan Atkinson|Whitney Houston|Mick Jagger|Shakira|Eminem|Wolfgang Petry|Peter Maffay|Falco`
+        }]
+    },
+    geschichte: {
+        mime: ['xxxx', {
+            l: `Ritter|Pirat|Cowboy|Mumie|König|Dinosaurier`,
+            m: `Königin|Wikinger|Höhlenmensch|Gladiator|Sheriff|Napoleon|Samurai|Pharao|Robin Hood|Neandertaler`,
+            s: `Kaiser|Albert Einstein|Kolumbus|Römer|Burgfräulein|Steinzeit|Goldrausch|Mozart|Beethoven|Kleopatra|Julius Cäsar|Mondlandung|Untergang der Titanic|Ritterturnier|Kreuzritter|Wilhelm Tell|Neil Armstrong|Picasso|Van Gogh|Isaac Newton|Ötzi|Mauerfall|Michelangelo|Shakespeare|Mahatma Gandhi|Dschingis Khan|Spartacus|Archimedes|Mittelalter|Pyramidenbau|Sigmund Freud|Gebrüder Wright|Juri Gagarin`
+        }],
+        draw: ['xxxx', {
+            m: `Ritter|König|Pirat|Dinosaurier|Mumie|Königin`,
+            s: `Wikinger|Pharao|Cowboy|Kaiser|Sheriff|Albert Einstein|Kolumbus|Mondlandung|Untergang der Titanic|Pyramidenbau|Hieroglyphen|Isaac Newton|Höhlenmensch|Steinzeit|Gladiator|Samurai|Buchdruck|Berliner Mauer|Troja|Keilschrift`
+        }],
+        sound: ['----', {
+            m: `Dinosaurier|Pirat|Cowboy|Höhlenmensch|Mumie`,
+            s: `Ritter|Wikinger|Mozart|Beethoven|Gladiator|Mondlandung|Untergang der Titanic|Ritterturnier|Samurai|Neandertaler|Steinzeit|Sheriff|Johann Sebastian Bach`,
+            x: `König|Napoleon|Römer|Goldrausch|Mauerfall|Französische Revolution`
+        }]
+    },
+    figuren: {
+        mime: ['xxxx', {
+            l: `Spider-Man|Superman|Pinocchio|Hulk`,
+            m: `Batman|Pippi Langstrumpf|Harry Potter|Super Mario|Darth Vader|James Bond|Indiana Jones|Sherlock Holmes|Captain Jack Sparrow|Terminator|Rocky Balboa|Dracula|Frankenstein|King Kong|Peter Pan|Shrek|Micky Maus|Donald Duck|Elsa|Pikachu|Krümelmonster|Mary Poppins|Thor|Obelix|Edward mit den Scherenhänden|Lucky Luke|Bob der Baumeister|Gollum|Pac-Man|Yoda`,
+            s: `Biene Maja|Pumuckl|Olaf|Peppa Wutz|Garfield|SpongeBob|Winnie Puuh|Kermit|Snoopy|Benjamin Blümchen|Bibi Blocksberg|Iron Man|Captain America|Wonder Woman|Joker|Gandalf|Simba|Arielle|Aladdin|Dschinni|Asterix|Homer Simpson|Bugs Bunny|Die Schlümpfe|Heidi|Wickie|Grinch|Minions|Sonic|Lara Croft|Barbie|Godzilla|E.T.|Chewbacca|R2-D2|Forrest Gump|Wolverine|Catwoman|Lord Voldemort|Kung Fu Panda|Der kleine Maulwurf|Paulchen Panther|Spock|Donkey Kong|Legolas|Mulan|Dumbledore|Goofy|Tom und Jerry|Scooby-Doo|Deadpool|Groot|Hagrid|Luigi|Buzz Lightyear|Woody|Wall-E`
+        }],
+        draw: ['xxxx', {
+            m: `Micky Maus|Batman|Pikachu|Harry Potter|Hello Kitty|Pac-Man|Olaf|SpongeBob|Spider-Man|Superman|Pinocchio`,
+            s: `Donald Duck|Super Mario|Darth Vader|Die Maus|Biene Maja|Garfield|Snoopy|Minions|Die Schlümpfe|Shrek|Elsa|Winnie Puuh|Yoda|R2-D2|Homer Simpson|E.T.|Captain America|Bugs Bunny|Obelix|Krümelmonster|Kirby`
+        }],
+        sound: ['----', {
+            m: `Darth Vader|Chewbacca|Donald Duck|Pikachu|Krümelmonster|Scooby-Doo|R2-D2|Super Mario|Homer Simpson`,
+            s: `Micky Maus|Batman|Hulk|King Kong|Godzilla|Gollum|Yoda|Minions|Pac-Man|Sonic|Olaf|Shrek|Kermit|Die Maus|Pumuckl|Bugs Bunny|Grinch|Terminator|James Bond|Indiana Jones|Dracula|Wall-E|Biene Maja|E.T.|Spider-Man|Benjamin Blümchen|Pippi Langstrumpf|Alf`,
+            x: `Harry Potter|Superman|Elsa|SpongeBob|Rocky Balboa|Donkey Kong|Paulchen Panther`
+        }]
+    },
+    filme: {
+        mime: ['xxxx', {
+            m: `Titanic|Der König der Löwen|Star Wars|Ghostbusters|Dirty Dancing|Der weiße Hai|Kevin – Allein zu Haus|Matrix|Mission: Impossible|Jurassic Park|Cars|Fluch der Karibik|Die Eiskönigin|Baywatch|Grease`,
+            s: `Findet Nemo|Toy Story|Madagascar|Ice Age|Die Simpsons|Tatort|Pokémon|Die Schöne und das Biest|101 Dalmatiner|Bambi|Das Dschungelbuch|Der Herr der Ringe|Zurück in die Zukunft|Avatar|Men in Black|Mamma Mia!|Fast & Furious|Twilight|Game of Thrones|Squid Game|Das Boot|Das Traumschiff|Bauer sucht Frau|Germany's Next Topmodel|Wer wird Millionär?|Dschungelcamp|Tagesschau|Top Gun|Jumanji|Free Willy|Winnetou|Der Pate|Psycho|Der Exorzist|Shining|Alien|Fight Club|Lola rennt|Knight Rider|Akte X|The Walking Dead|Let's Dance|Deutschland sucht den Superstar|Schlag den Raab|Pretty Woman|Sissi|Keinohrhasen|Paw Patrol|Feuerwehrmann Sam|Wetten, dass..?|Die Tribute von Panem|Black Panther|Columbo|MacGyver|The Voice of Germany`
+        }],
+        draw: ['xxxx', {
+            s: `Titanic|Star Wars|Der König der Löwen|Findet Nemo|Cars|Der weiße Hai|Jurassic Park|Ice Age|Die Eiskönigin|Das Boot|Avatar|Ghostbusters|Der Herr der Ringe|Matrix|Free Willy|Bambi|101 Dalmatiner|Das Traumschiff`
+        }],
+        sound: ['----', {
+            m: `Star Wars|Der weiße Hai|Titanic|Tatort|Die Sendung mit der Maus|Mission: Impossible|Tagesschau|Ghostbusters|Wer wird Millionär?|Jurassic Park|Der König der Löwen`,
+            s: `Die Simpsons|Fluch der Karibik|Der Herr der Ringe|Dirty Dancing|Mamma Mia!|Grease|Pokémon|Paw Patrol|Feuerwehrmann Sam|Das Traumschiff|Game of Thrones|Psycho|Akte X|Knight Rider|Top Gun|Das Boot|Winnetou|Die Eiskönigin|Pretty Woman|Baywatch|Das Dschungelbuch|Sesamstraße|Wetten, dass..?|Gute Zeiten, schlechte Zeiten|Lindenstraße|Der Pate|Fast & Furious|Matrix|Kevin – Allein zu Haus|Ice Age|Cars|Sissi`,
+            x: `Bambi|Avatar|Alien|Shining|Twilight|Der Exorzist|The Walking Dead`
+        }]
+    },
+    musik: {
+        mime: ['msxx', {
+            l: `Gitarre|Klavier|Trommel|Flöte|Geige|Trompete|Mikrofon|Kopfhörer|Schlagzeug|Saxofon|Harfe|Akkordeon|E-Gitarre|DJ|Disco|Cello|Posaune|Mundharmonika|Triangel|Rassel`,
+            m: `Keyboard|Dudelsack|Tuba|Klarinette|Ukulele|Orgel|Plattenspieler|Rap|Rock|Heavy Metal|Xylophon|Kontrabass|Kastagnetten|Bongos|Maracas|Walzer|Tango|Taktstock|Stagediving|Blockflöte|Tamburin|Panflöte|Hip-Hop|Techno|Boyband|Chor|Orchester`,
+            s: `Salsa|Alphorn|Didgeridoo|Pauke|Moshpit|Zugabe|Punk|Metronom|Beatboxen|Theremin|Kazoo`,
+            x: `Note|Lied|Band|Schlager|Kinderlied|Radio|Lautsprecher|Playlist|Kassette|CD|Hitparade|Eurovision Song Contest|Festival|Rammstein|ABBA|The Beatles|Queen|Die Toten Hosen|Die Ärzte|Scooter|Modern Talking|Tokio Hotel|The Rolling Stones|AC/DC|Metallica|Coldplay|Jazz|Reggae|Volksmusik|Musical`
+        }],
+        draw: ['xxxx', {
+            l: `Note|Trommel`,
+            m: `Gitarre|Klavier|Flöte|Geige|Trompete|Mikrofon|Kopfhörer|Triangel|Harfe|Notenschlüssel|CD|Xylophon|Lautsprecher|Radio`,
+            s: `Saxofon|Schlagzeug|Cello|Akkordeon|Tuba|Posaune|E-Gitarre|Plattenspieler|Kassette|Orgel|Ukulele|Banjo|Kontrabass|Pauke|Alphorn|Stimmgabel|Taktstock|Metronom|Disco|Glockenspiel|Tamburin|Rassel|Mundharmonika`
+        }],
+        sound: ['----', {
+            l: `Gitarre|Klavier|Trommel|Flöte|Geige|Trompete|Schlagzeug|Rap|Rock|Chor|Kinderlied|Lied`,
+            m: `Saxofon|Dudelsack|Tuba|Posaune|E-Gitarre|Orgel|Techno|Heavy Metal|Oper|Xylophon|Rassel|Triangel|Mundharmonika|Schlager|Disco|Radio|Akkordeon|Harfe|Blockflöte|Volksmusik|Hip-Hop|Jazz|Reggae|Walzer|Beatboxen|Alphorn|Didgeridoo|Glockenspiel|DJ|Kazoo`,
+            s: `Keyboard|Cello|Klarinette|Bassgitarre|Ukulele|Banjo|Orchester|Musical|Boyband|Rammstein|ABBA|The Beatles|Queen|Scooter|Modern Talking|AC/DC|Kontrabass|Pauke|Kastagnetten|Bongos|Maracas|Panflöte|Metronom|Gospel|Blues|Punk|Klassik|Tango|Salsa|A cappella|Tamburin|Die Toten Hosen|Die Ärzte|Kraftwerk|Mikrofon|Lautsprecher|Plattenspieler|Band|Theremin|Synthesizer|Auto-Tune`,
+            x: `Fagott|Oboe|Waldhorn|Cembalo|Stimmgabel|Zugabe|Nirvana|Pink Floyd|Metallica|Coldplay|The Rolling Stones|Tokio Hotel|Eurovision Song Contest|Kopfhörer|Kanon|Sinfonie|Steeldrum|Kalimba|Okarina|Sitar|Balalaika`
+        }]
+    },
+    maerchen: {
+        mime: ['msxx', {
+            l: `Hexe|Riese|Zwerg|Geist|Monster|Vampir|Zombie|Zauberstab|Krone|Prinzessin|Dornröschen|Rapunzel`,
+            m: `Werwolf|Zyklop|Kristallkugel|Zaubertrank|Zauberspiegel|Fliegender Teppich|Yeti|Herkules|Hexenbesen|Excalibur|Zeus|Die Prinzessin auf der Erbse|Bigfoot|Rattenfänger von Hameln`,
+            s: `Rotkäppchen|Schneewittchen|Aschenputtel|Hänsel und Gretel|Froschkönig|Schatz|Elfe|Kobold|Troll|Der böse Wolf|Meerjungfrau|Minotaurus|Golem|Nessie|Merlin|König Artus|Trojanisches Pferd|Odin|Achilles|Drachenreiter|Gestaltwandler|Gnom|Das tapfere Schneiderlein|Ikarus|Sisyphos|Doppelgänger|Max und Moritz|Struwwelpeter|Seeungeheuer`
+        }],
+        draw: ['xxxx', {
+            l: `Zauberstab|Krone`,
+            m: `Hexe|Drache|Einhorn|Geist|Schatz|Lebkuchenhaus|Kristallkugel|Zyklop|Hexenbesen|Fliegender Teppich|Spinnrad|Meerjungfrau|Rapunzel|Excalibur`,
+            s: `Prinzessin|Prinz|Fee|Riese|Zwerg|Monster|Vampir|Froschkönig|Rotkäppchen|Pegasus|Medusa|Phönix|Zaubertrank|Zauberspiegel|Glaspantoffel|Wunschbrunnen|Trojanisches Pferd|Nessie|Yeti|Hogwarts|Heiliger Gral|Zentaur|Die Prinzessin auf der Erbse|Siebenmeilenstiefel|Seeungeheuer`
+        }],
+        sound: ['----', {
+            m: `Hexe|Drache|Geist|Monster|Vampir|Werwolf|Zombie|Der böse Wolf|Riese`,
+            s: `Froschkönig|Die Bremer Stadtmusikanten|Der Wolf und die sieben Geißlein|Das hässliche Entlein|Troll|Kobold|Einhorn|Yeti|Der gestiefelte Kater|Goldesel|Rattenfänger von Hameln|Sirenen|Banshee|Nessie|Zaubertrank`,
+            x: `Prinzessin|Fee|Dornröschen|Rumpelstilzchen|Zwerg|Bigfoot|Seeungeheuer|Kerberos|Frau Holle`
+        }]
+    },
+    natur: {
+        mime: ['sxxx', {
+            l: `Regen|Wind`,
+            m: `Schnee|Sonne|Gewitter|Blitz|Donner|Sturm|Baum|Blume|Feuer|Welle|Erdbeben|Glatteis|Hagel|Nebel|Pfütze|Vulkan|Hitzewelle|Tornado|Matsch`,
+            s: `Lawine|Überschwemmung|Schneeflocke|Eiszapfen|Sonnenaufgang|Sonnenuntergang|Sternschnuppe|Dschungel|Winter|Sommer|Herbst|Frühling|Schneesturm|Platzregen|Eisberg|Orkan|Dürre|Herbstlaub|Sumpf|Waldbrand|Gegenwind|Sandsturm|Tsunami|Steinschlag|Pollenflug|Windstille|Hundstage`
+        }],
+        draw: ['sxxx', {
+            l: `Sonne|Wolke|Blitz|Regenbogen|Baum|Blume|Welle|Regen|Stein`,
+            m: `Schnee|Gras|Fluss|See|Meer|Feuer|Vulkan|Höhle|Wasserfall|Pfütze|Schneeflocke|Eiszapfen|Tornado|Sonnenaufgang|Sonnenuntergang|Sternschnuppe|Eisberg|Hügel|Tal|Düne|Gewitter`,
+            s: `Hagel|Lawine|Oase|Klippe|Schlucht|Gletscher|Bach|Teich|Herbstlaub|Tsunami|Geysir|Stalaktit|Atoll|Korallenriff|Wirbelsturm|Mammutbaum|Halo|Flussdelta`
+        }],
+        sound: ['----', {
+            l: `Regen|Wind|Gewitter|Donner|Sturm`,
+            m: `Meer|Welle|Feuer|Wasserfall|Hagel|Blitz|Vulkan|Tornado|Orkan|Erdbeben|Bach|Platzregen|Schneesturm|Lawine`,
+            s: `Fluss|Höhle|Pfütze|Dschungel|Waldbrand|Überschwemmung|Matsch|Nieselregen|Sumpf|Tsunami|Hurrikan|Regenwald|Steinschlag|Sandsturm|Wirbelsturm|Geysir|Herbstlaub|Quelle|Strömung`,
+            x: `Schnee|Nebel|Sonne|Baum|Winter|Gletscher|Ebbe|Flut|Windstille|Erdrutsch`
+        }]
+    },
+    pflanzen: {
+        mime: ['xxxx', {
+            l: `Rasenmäher|Schaufel|Gartenschlauch`,
+            m: `Kaktus|Rose|Brennnessel|Blumenstrauß|Löwenzahn|Vogelscheuche|Schubkarre|Rechen|Heckenschere|Gänseblümchen|Palme|Unkraut|Rasensprenger|Dornen|Pollen|Venusfliegenfalle`,
+            s: `Sonnenblume|Tulpe|Tanne|Eiche|Apfelbaum|Kürbis|Blumentopf|Zaun|Vogelhaus|Kleeblatt|Gartenhaus|Trauerweide|Bambus|Kompost|Gewächshaus|Samen|Knospe|Gartenbank|Mistel|Hecke|Maulwurfshügel|Kastanie|Zimmerpflanze|Hopfen|Mimose`
+        }],
+        draw: ['xxxx', {
+            l: `Tulpe|Kaktus|Tanne|Kleeblatt|Blumentopf|Zaun|Sonnenblume|Palme`,
+            m: `Rose|Gänseblümchen|Apfelbaum|Kürbis|Schaufel|Vogelhaus|Blumenstrauß|Gartenhaus|Eiche|Löwenzahn|Rechen|Schubkarre|Tannenzapfen|Eichel|Gartenbank|Vogelscheuche|Seerose|Bambus|Trauerweide|Gewächshaus`,
+            s: `Rasenmäher|Gartenschlauch|Schneeglöckchen|Brennnessel|Ahorn|Kastanie|Birke|Farn|Efeu|Dornen|Hecke|Wurzel|Baumkrone|Jahresringe|Heckenschere|Hochbeet|Samen|Knospe|Mohnblume|Olivenbaum|Insektenhotel|Maulwurfshügel`
+        }],
+        sound: ['----', {
+            m: `Rasenmäher|Gartenschlauch|Heckenschere|Rasensprenger`,
+            s: `Schaufel|Brennnessel|Kaktus|Schubkarre|Rechen|Vogelhaus|Pollen|Blattlaus`,
+            x: `Kompost|Insektenhotel|Rose`
+        }]
+    },
+    koerper: {
+        mime: ['lmsx', {
+            l: `Ellenbogen|Schulter|Nacken|Wade|Ferse|Augenbraue|Wimper|Muskel|Bauchnabel|Kinn|Stirn|Daumen|Zehe|Handgelenk|Schluckauf|Kopfschmerzen|Zahnschmerzen|Krücken|Massage|Nasenbluten|Herzschlag|Puls|Impfung`,
+            m: `Herz|Pflaster|Fieber|Krankenwagen|Wirbelsäule|Kniescheibe|Schlüsselbein|Adamsapfel|Grübchen|Operation|Akupunktur|Migräne|Heuschnupfen|Hexenschuss|Tennisarm|Blutspende|Fingerabdruck|Blutdruck|Kehlkopf|Gelenk`,
+            s: `Gehirn|Lunge|Magen|Blut|Knochen|Skelett|Allergie|Grippe|Röntgenbild|Hörgerät|Sauna|Wartezimmer|Sommersprossen|Weisheitszahn|Trommelfell|Netzhaut|Adrenalin|Meniskus|Kreuzband`,
+            x: `Zwerchfell|Blinddarm|Mandeln|Leber|Niere|Narkose|Physiotherapie|Notaufnahme|Hausarzt|Rezept|Beipackzettel|Kreislauf|Bandscheibe|Achillessehne|Muskelfaserriss`
+        }],
+        draw: ['sxxx', {
+            l: `Herz|Auge|Hand|Mund|Nase|Ohr|Zahn|Fuß|Pflaster`,
+            m: `Kopf|Haare|Finger|Arm|Bein|Zunge|Lippen|Spritze|Knochen|Skelett|Krankenwagen|Gehirn|Daumen|Tablette|Krücken|Rollstuhl|Fingerabdruck|Herzschlag`,
+            s: `Bauch|Knie|Po|Hals|Rücken|Lunge|Magen|Muskel|Pickel|Gips|Fieberthermometer|Stethoskop|Zahnspange|Verband|Beule|Augenbraue|Wimper|Sommersprossen|Wirbelsäule|Puls|Weisheitszahn|Bauchnabel|Blut|Röntgenbild`
+        }],
+        sound: ['----', {
+            l: `Husten|Schnupfen|Schluckauf|Krankenwagen`,
+            m: `Bauchschmerzen|Herzschlag|Zahnschmerzen|Kopfschmerzen|Heuschnupfen|Nase|Mund|Magen|Grippe|Herz|Puls`,
+            s: `Zunge|Lippen|Zahn|Fieber|Spritze|Lunge|Gänsehaut|Muskelkater|Sonnenbrand|Massage|Sauna|Allergie|Hexenschuss|Po|Hals|Bauch|Migräne|Operation|Impfung|Stethoskop`,
+            x: `Finger|Hand|Knochen|Wartezimmer|Notaufnahme|Kehlkopf|Narkose|Hörgerät`
+        }]
+    },
+    technik: {
+        mime: ['sxxx', {
+            l: `Handy|Roboter|Kamera|Tastatur|Selfie`,
+            m: `Computer|Laptop|Tablet|Computermaus|Drucker|Spielkonsole|Smartphone|Smartwatch|Drohne|Like|Videoanruf|Kopierer|Webcam|Digitalkamera|TikTok|Touchscreen|Virtual Reality`,
+            s: `Emoji|Hashtag|Navi|Saugroboter|Chat|WhatsApp|Instagram|Download|Ladestation|Powerbank|Hacker|Programmieren|Livestream|Walkman|Faxgerät|Morsecode|Screenshot|Sprachassistent|USB-Stick|Fitness-Tracker|E-Book-Reader|Onlineshopping|Akkulaufzeit|Funkloch|3D-Drucker`
+        }],
+        draw: ['sxxx', {
+            l: `Handy|Bildschirm|E-Mail|Hashtag|WLAN`,
+            m: `Computer|Laptop|Tablet|Computermaus|Tastatur|Kamera|Roboter|Akku|Ladekabel|Emoji|Like|Cloud|USB-Stick|Smartphone|Smartwatch|QR-Code|Barcode|Satellitenschüssel|Drohne`,
+            s: `Router|Festplatte|Bluetooth|Download|Powerbank|Webcam|Kopierer|Mikrochip|Diskette|Server|Glasfaser|Binärcode|Morsecode|Touchscreen|Cookie|5G`
+        }],
+        sound: ['----', {
+            l: `Handy`,
+            m: `Roboter|Drucker|Tastatur|Kamera|Computermaus|Smartphone|Kopierer|Modem|Faxgerät|Morsecode|Sprachassistent`,
+            s: `Computer|Spielkonsole|Drohne|Videoanruf|Navi|Saugroboter|E-Mail|WhatsApp|Update|Computervirus|Spam|Podcast|Streaming|Chat|Walkman|Push-Nachricht|Livestream|Pager|Selfie|Like`,
+            x: `Internet|WLAN|Akku|Hacker|Bluetooth|TikTok|YouTube|Künstliche Intelligenz|Funkloch|Autokorrektur`
+        }]
+    },
+    verkehr: {
+        mime: ['msxx', {
+            l: `Auto|Fahrrad|Motorrad|Flugzeug|Hubschrauber|Roller|Ruderboot|Einrad|Kinderwagen|Taxi`,
+            m: `Kutsche|Schlitten|E-Scooter|Stau|Blitzer|Rennrad|Tandem|Rikscha|Gondel|Heißluftballon|Bagger|Kran|Cabrio|Segelboot|Führerschein|Sessellift|U-Boot|Jetski|Strafzettel|Fahrradhelm|Segway|Bobbycar|Tretboot|Hochrad|Gleitschirm|Baustelle`,
+            s: `Straße|Brücke|Tankstelle|Ampel|Pannenhilfe|Parkuhr|Vorfahrt|Spurwechsel|Einbahnstraße|Doppeldeckerbus|Dampflok|Schneepflug|Mähdrescher|Seifenkiste|Monstertruck|Stretchlimousine|Verkehrsschild|Umleitung|Tuk-Tuk|Lastenrad`
+        }],
+        draw: ['msxx', {
+            l: `Auto|Schiff|Boot|Fahrrad|Ampel|Straße|Brücke|Flugzeug|Zug|Bus|Segelboot|Heißluftballon`,
+            m: `Motorrad|Traktor|Hubschrauber|LKW|Roller|U-Boot|Kran|Schlitten|Kinderwagen|Tunnel|Zeppelin|Einrad|Kreisverkehr|Tandem|Seilbahn|Kutsche|Gondel|Verkehrsschild|Einbahnstraße|Hochrad`,
+            s: `Polizeiauto|Feuerwehrauto|Taxi|Tankstelle|Rennauto|Krankenwagen|Bagger|Cabrio|Parkplatz|Wohnmobil|Doppeldeckerbus|Dampflok|Leitplanke|Fahrradhelm|Space Shuttle|Katamaran|Segelflugzeug|Gleitschirm|Containerschiff|Tretboot`
+        }],
+        sound: ['----', {
+            l: `Auto|Zug|Motorrad|Hubschrauber|Polizeiauto|Feuerwehrauto|Krankenwagen|Flugzeug`,
+            m: `Bus|Schiff|Fahrrad|Traktor|LKW|Rennauto|Straßenbahn|U-Bahn|Kutsche|Stau|Dampflok|Müllauto|Roller|Bagger|Blitzer`,
+            s: `Boot|Taxi|Ampel|Tankstelle|Kran|U-Boot|Elektroauto|E-Scooter|Oldtimer|Tunnel|Abschleppwagen|Ruderboot|Baustelle|ICE|Monstertruck|Mähdrescher|Jetski|Kreuzfahrtschiff|Fähre|Schlitten|Concorde|Space Shuttle|Gabelstapler|Cabrio`,
+            x: `Straße|Brücke|Heißluftballon|Segelboot|Kinderwagen|Parkplatz|Pannenhilfe|Schneepflug|Straßenwalze`
+        }]
+    },
+    mode: {
+        mime: ['mmsx', {
+            l: `Hose|Schuhe|Socken|Mütze|Schal|Handschuhe|Sonnenbrille|Hut|Gürtel|Jacke|Krawatte|Stöckelschuhe|Reißverschluss|Ring|Rucksack|Ohrringe|Halskette|Schnürsenkel|Hosenträger|T-Shirt|Pullover`,
+            m: `Zylinder|Monokel|Turban|Korsett|Tutu|Cowboyhut|Laufsteg|Modenschau|Schleier|Flip-Flops|Diadem|Plateauschuhe`,
+            s: `Uniform|Kostüm|Blazer|Weste|Lederjacke|Daunenjacke|Jeans|Shorts|Jogginghose|Kniestrümpfe|Strumpfhose|Lätzchen|Kilt|Sombrero|Panamahut|Gamaschen`,
+            x: `Sari|Toga|Petticoat|Trenchcoat|Tracht|Kniebundhose|Manschettenknöpfe|Baskenmütze|Clogs|Overall|Poncho|Kimono`
+        }],
+        draw: ['msxx', {
+            l: `Hose|T-Shirt|Kleid|Rock|Hut|Mütze|Sonnenbrille|Socken|Krawatte|Ring|Knopf`,
+            m: `Stöckelschuhe|Fliege|Halskette|Handtasche|Rucksack|Zylinder|Ohrringe|Armband|Reißverschluss|Cowboyhut|Shorts|Brautkleid|Schleier|Diadem|Turnschuhe|Sandalen|Schürze|Hosenträger|Weste`,
+            s: `Bikini|Unterhose|Badehose|Schlafanzug|Badeanzug|Gummistiefel|Monokel|Flip-Flops|Tutu|Latzhose|Sombrero|Turban|Kimono|Poncho|Plateauschuhe|Baskenmütze`
+        }],
+        sound: ['----', {
+            s: `Stöckelschuhe|Reißverschluss|Gummistiefel|Flip-Flops|Hausschuhe|Clogs|Schuhe`,
+            x: `Regenjacke|Lederjacke|Schlafanzug|Modenschau|Turnschuhe`
+        }]
+    },
+    wissen: {
+        mime: ['sxxx', {
+            l: `Rakete|Astronaut|Lupe`,
+            m: `Außerirdischer|Ufo|Magnet|Experiment|Teleskop|Mikroskop|Schwerkraft|Schwerelosigkeit|Strom|Glühbirne|Mond|Stern|Raumschiff`,
+            s: `Vulkanausbruch|Laser|Raumanzug|Reagenzglas|Erfindung|Kompass|Sauerstoff|Elektrizität|Meteorit|Komet|Urknall|Evolution|Klonen|Schallgeschwindigkeit|Vakuum|Magnetismus|Marsrover|Schrödingers Katze|Unendlichkeit|Doppler-Effekt|Radioaktivität|Nobelpreis`
+        }],
+        draw: ['sxxx', {
+            l: `Rakete|Stern|Mond|Planet|Erde|Ufo|Glühbirne|Magnet|Lupe`,
+            m: `Außerirdischer|Raumschiff|Saturn|Atom|Komet|Teleskop|Mikroskop|Satellit|Großer Wagen|Sonnensystem|Reagenzglas|Kompass|DNA|Sternbild|Sonnenfinsternis|Mondfinsternis|Pi|Unendlichkeit|Mondphasen`,
+            s: `Astronaut|Galaxie|Milchstraße|Meteorit|Molekül|Formel|Fossil|Zelle|Vulkanausbruch|Mars|Jupiter|Schwarzes Loch|Laser|Raumstation|Periodensystem|Asteroid|Wurmloch|Fibonacci-Folge|Primzahl|Elektron|Raumanzug`
+        }],
+        sound: ['----', {
+            m: `Rakete|Ufo|Außerirdischer|Laser`,
+            s: `Raumschiff|Experiment|Strom|Vulkanausbruch|Urknall|Astronaut|Elektrizität|Labor|Schallgeschwindigkeit|Radioaktivität|Supernova|Chemische Reaktion|Magnet`,
+            x: `Weltall|Schwerelosigkeit|Schwarzes Loch|Vakuum|Doppler-Effekt|Komet`
+        }]
+    },
+    sprueche: {
+        mime: ['xxxx', {
+            l: `Daumen drücken|Kopf hoch`,
+            m: `Tomaten auf den Augen haben|Jemanden auf den Arm nehmen|Zwei linke Hände haben|Die Nase voll haben|Ein Auge zudrücken|Die Ohren spitzen|Den Kopf in den Sand stecken|Kalte Füße bekommen|Einen Vogel haben|Jemandem den Kopf waschen|Die Haare stehen zu Berge|Einen Frosch im Hals haben|Schmetterlinge im Bauch|Krokodilstränen weinen`,
+            s: `Hals- und Beinbruch|Die Katze aus dem Sack lassen|Ins Fettnäpfchen treten|Den Nagel auf den Kopf treffen|Mit dem falschen Fuß aufstehen|Da steppt der Bär|Unter einer Decke stecken|Einen Kater haben|Sich zum Affen machen|Wie ein Elefant im Porzellanladen|Auf Wolke sieben schweben|Wie die Faust aufs Auge|Mir fällt ein Stein vom Herzen|Hummeln im Hintern haben|Mit jemandem ein Hühnchen rupfen|Perlen vor die Säue werfen|Den Teufel an die Wand malen|Haare auf den Zähnen haben|Die Flinte ins Korn werfen|Auf dem Schlauch stehen|Jemandem einen Korb geben|Mit Kanonen auf Spatzen schießen|Das Haar in der Suppe suchen|Die Kuh vom Eis holen|Den Braten riechen|Nicht alle Tassen im Schrank haben|Auf großem Fuß leben|Jemandem reinen Wein einschenken|Das Kind mit dem Bade ausschütten|Der frühe Vogel fängt den Wurm|Lügen haben kurze Beine|Schwein haben|Grünes Licht geben|Das fünfte Rad am Wagen|Die Katze im Sack kaufen`
+        }],
+        draw: ['xxxx', {
+            s: `Tomaten auf den Augen haben|Schwein haben|Die Katze aus dem Sack lassen|Daumen drücken|Der frühe Vogel fängt den Wurm|Den Nagel auf den Kopf treffen|Auf Wolke sieben schweben|Schmetterlinge im Bauch|Mir fällt ein Stein vom Herzen|Der Apfel fällt nicht weit vom Stamm|Das fünfte Rad am Wagen|Lügen haben kurze Beine|Die Kuh vom Eis holen|Die Katze im Sack kaufen|Das Haar in der Suppe suchen|Einen Vogel haben|Grünes Licht geben|Hunde, die bellen, beißen nicht|Wie ein Elefant im Porzellanladen`
+        }],
+        sound: ['----', {
+            s: `Hunde, die bellen, beißen nicht|Einen Frosch im Hals haben|Krokodilstränen weinen|Einen Kater haben|Da steppt der Bär|Schwein haben`,
+            x: `Die Katze aus dem Sack lassen|Der frühe Vogel fängt den Wurm|Wer zuletzt lacht, lacht am besten|Einen Vogel haben|Mit Kanonen auf Spatzen schießen|Wie ein Elefant im Porzellanladen|Sich zum Affen machen|Hummeln im Hintern haben|Die Kuh vom Eis holen`
+        }]
+    },
+    gefuehle: {
+        mime: ['msxx', {
+            l: `Freude|Angst|Wut|Liebe|Trauer|Langeweile|Hunger|Durst|Müdigkeit|Überraschung|Ekel|Schmerz`,
+            m: `Ungeduld|Nervosität|Verwirrung|Höhenangst|Platzangst|Schüchternheit|Verliebtheit|Ärger|Stress|Entspannung|Panik|Faulheit|Neugier|Hektik|Zeit|Eifersucht|Scham|Erleichterung|Begeisterung|Stille|Chaos`,
+            s: `Glück|Freundschaft|Traum|Lüge|Mut|Spaß|Selbstvertrauen|Lebensfreude|Burnout|Prokrastination|Achtsamkeit|Euphorie|Respekt|Demut|Déjà-vu|Eitelkeit|Gleichgültigkeit|Narzissmus|Melancholie|Gruppenzwang|Harmonie`,
+            x: `Hoffnung|Vertrauen|Zufall|Erinnerung|Ehrgeiz|Kreativität|Fantasie|Gerechtigkeit|Freiheit|Frieden|Zukunft|Vergangenheit|Glückssträhne|Pechsträhne|Vorfreude`
+        }],
+        draw: ['xxxx', {
+            m: `Liebe|Freude|Trauer|Zeit|Frieden`,
+            s: `Wut|Angst|Glück|Hunger|Durst|Müdigkeit|Traum|Geheimnis|Überraschung|Stolz|Verliebtheit|Freundschaft|Pech|Chaos|Ewigkeit|Harmonie|Ordnung|Freiheit|Gerechtigkeit|Langeweile|Albtraum`
+        }],
+        sound: ['----', {
+            l: `Freude|Wut|Trauer|Langeweile|Müdigkeit|Ekel|Schmerz|Angst|Überraschung`,
+            m: `Hunger|Durst|Liebe|Spaß|Ärger|Panik|Erleichterung|Begeisterung|Ungeduld|Albtraum|Stress|Entspannung|Verliebtheit|Nervosität|Stille`,
+            s: `Eifersucht|Neid|Scham|Verwirrung|Faulheit|Höhenangst|Platzangst|Lampenfieber|Schüchternheit|Neugier|Hektik|Mitleid|Stolz|Glück|Euphorie|Chaos|Sarkasmus|Gelassenheit|Vorfreude|Mutprobe`,
+            x: `Heimweh|Sehnsucht|Einsamkeit|Geheimnis|Mut|Traum|Melancholie|Ironie|Harmonie|Gleichgültigkeit`
+        }]
+    },
+    feste: {
+        mime: ['sxxx', {
+            l: `Geschenk|Luftballon|Hochzeit|Geburtstag|Feuerwerk`,
+            m: `Weihnachten|Ostern|Silvester|Karneval|Halloween|Party|Torte|Osterhase|Ostereier|Konfetti|Partyhut|Laterne|Geburtstagskuchen|Grillfest|Oktoberfest|Valentinstag|Taufe|Wunderkerze|Polterabend|Brautstrauß|Hochzeitstanz|Eiersuche|Hochzeitstorte|Geburtstagsständchen|Überraschungsparty`,
+            s: `Muttertag|Vatertag|Sankt Martin|Junggesellenabschied|Abschlussball|Kindergeburtstag|Kirmes|Fasching|Neujahr|Bleigießen|Maibaum|Tanz in den Mai|Weihnachtsfeier|Babyparty|Brautjungfer|Kommunion|Rosenmontag|Thanksgiving|Ramadan|Trauzeuge|Kamelle|Osterfeuer|Junggesellinnenabschied|Martinsgans|Helau und Alaaf|Narrenkappe|Krampuslauf`
+        }],
+        draw: ['sxxx', {
+            l: `Geschenk|Luftballon|Torte|Ostereier|Laterne|Partyhut`,
+            m: `Geburtstag|Weihnachten|Ostern|Feuerwerk|Osterhase|Konfetti|Geburtstagskuchen|Hochzeit|Halloween|Valentinstag|Wunderkerze|Glücksschwein|Maibaum|Silvester|Hochzeitstorte|Brautstrauß`,
+            s: `Karneval|Party|Grillfest|Oktoberfest|Kirmes|Sankt Martin|Muttertag|Taufe|Neujahr|Osterfeuer|Narrenkappe|Martinsgans|Chanukka|Sonnenwende|Kamelle`
+        }],
+        sound: ['----', {
+            l: `Feuerwerk`,
+            m: `Silvester|Party|Geburtstag|Karneval|Halloween|Luftballon|Geburtstagsständchen|Oktoberfest|Wunderkerze|Helau und Alaaf`,
+            s: `Weihnachten|Hochzeit|Konfetti|Grillfest|Kirmes|Polterabend|Kindergeburtstag|Rosenmontag|Fasching|Junggesellenabschied|Überraschungsparty|Neujahr|Osterfeuer|Straßenfest|Sankt Martin|Prunksitzung`,
+            x: `Ostern|Taufe|Muttertag|Walpurgisnacht|Kamelle|Krampuslauf`
+        }]
+    },
+    winter: {
+        mime: ['mxxx', {
+            l: `Weihnachtsmann|Schneemann|Schneeballschlacht|Engel|Schlittschuhe|Glocke|Schneeengel|Plätzchen backen`,
+            m: `Rudolph mit der roten Nase|Nussknacker|Schneeschaufel|Weihnachtsbaum schmücken|Bescherung|Mistelzweig|Zuckerstange|Iglu|Wichteln|Fäustlinge|Krampus|Weihnachtself`,
+            s: `Christkind|Adventskranz|Adventskalender|Lichterkette|Weihnachtsmarkt|Krippe|Wunschzettel|Geschenkpapier|Kamin|Lebkuchenmann|Plätzchen|Weihnachtsgans|Bratapfel|Kinderpunsch|Christbaumkugel|Lametta|Räuchermännchen|Heiligabend|Rodelbahn|Eislaufbahn|Weihnachtspulli|Knecht Ruprecht|Heilige Drei Könige|Sternsinger|Stille Nacht|Jingle Bells|Frostbeule|Thermounterwäsche|Winterreifen|Schneekette|Geschenkestress|Kerzenschein|Last Christmas|Schrottwichteln|Skihütte|Krippenspiel|Christbaumloben`
+        }],
+        draw: ['sxxx', {
+            l: `Weihnachtsbaum|Schneemann|Glocke|Stiefel|Engel|Zuckerstange`,
+            m: `Weihnachtsmann|Rentier|Adventskranz|Lichterkette|Krippe|Kamin|Lebkuchenmann|Schlittschuhe|Plätzchen|Christbaumkugel|Iglu|Weihnachtsstern|Zimtstern|Mistelzweig|Schneeengel|Eisbär|Nussknacker|Schwibbogen|Adventskalender`,
+            s: `Nikolaus|Glühwein|Geschenkpapier|Wunschzettel|Rudolph mit der roten Nase|Weihnachtsgans|Christstollen|Bratapfel|Lametta|Räuchermännchen|Weihnachtspyramide|Schneeschaufel|Weihnachtspulli|Fäustlinge|Tannennadeln|Heilige Drei Könige|Christbaumständer|Dominosteine|Skihütte`
+        }],
+        sound: ['----', {
+            l: `Glocke|Weihnachtsmann`,
+            m: `Rentier|Eisbär|Schneeballschlacht|Jingle Bells|Last Christmas|Stille Nacht|O Tannenbaum|Kamin|Nussknacker`,
+            s: `Nikolaus|Weihnachtsmarkt|Glühwein|Schlittschuhe|Plätzchen|Rudolph mit der roten Nase|Weihnachtsgans|Bescherung|Krampus|Sternsinger|Schneeschaufel|Weihnachtself|Frostbeule|Geschenkpapier|Engel|Rodelbahn|Christmette`,
+            x: `Schneemann|Weihnachtsbaum|Lametta|Kinderpunsch|Weihnachtsansprache|Polarexpress|Pulverschnee`
+        }]
+    },
+    kinder: {
+        mime: ['mmmm', {
+            l: `Ball|Schaukel|Rutsche|Seifenblasen|Luftballon|Schnuller|Trampolin|Wasserpistole|Katze|Hund|Ente|Fisch|Pferd|Schmetterling|Banane|Eis|Zahnbürste|Flugzeug|Pirat|Hexe|Clown|Zauberer|Baby|Fahrrad|Kitzeln|Verstecken|Fangen|Hüpfen|Singen|Malen|Schneeball|Roller|Teddybär|Kuscheltier|Puppe|Prinzessin|Ritter|Geschenk|Opa|Oma|Dino|Zug|Weihnachtsmann|Schneemann`,
+            s: `Regenbogen|Stern|Mond|Marienkäfer|Kindergarten|Spielplatz|Zahnfee|Gute-Nacht-Geschichte|Bilderbuch|Malbuch|Gummibärchen|Kekse|Planschbecken|Murmeln|Matsch|Mama|Papa|Polizeiauto|Feuerwehrauto`
+        }],
+        draw: ['mmmm', {
+            l: `Ball|Luftballon|Drachen|Regenbogen|Sonne|Mond|Stern|Fisch|Apfel|Banane|Eis|Pizza|Rakete|Schneemann|Geschenk|Lolli|Schmetterling|Kreisel`,
+            s: `Kuscheltier|Seifenblasen|Kreide|Buntstift|Malbuch|Gummibärchen|Bilderbuch|Gute-Nacht-Geschichte|Zahnfee|Nudeln|Pommes|Kekse|Milch|Pflaster|Kindergarten|Spielplatz|Matsch|Pfütze|Kitzeln|Verstecken|Fangen|Hüpfen|Singen|Malen|Oma|Opa|Mama|Papa|Baby|Geburtstag|Zauberer|Clown|Dino|Pirat|Ritter|Prinzessin|Einhorn|Schwimmflügel|Planschbecken|Sandkasten|Laufrad|Dreirad|Wasserpistole|Murmeln|Bauklötze|Trampolin|Schnuller|Zahnbürste`
+        }],
+        sound: ['----', {
+            l: `Katze|Hund|Ente|Kuh|Pferd|Biene|Zug|Baby|Feuerwehrauto|Polizeiauto|Singen`,
+            m: `Flugzeug|Traktor|Bagger|Rakete|Pirat|Hexe|Drache|Dino|Clown|Kitzeln|Wasserpistole|Luftballon|Fahrrad|Seifenblasen|Hüpfen|Weihnachtsmann|Opa|Oma`,
+            s: `Ball|Schaukel|Rutsche|Trampolin|Schnuller|Eis|Pommes|Kekse|Milch|Zahnbürste|Badewanne|Matsch|Pfütze|Geburtstag|Spielplatz|Kindergarten|Fangen|Verstecken|Teddybär|Roller|Ritter|Einhorn|Mama|Papa|Fisch|Gummistiefel|Planschbecken|Kreide`
+        }]
+    },
+    spiele: {
+        mime: ['sxxx', {
+            l: `Würfel|Jo-Jo|Frisbee|Verstecken|Fangen`,
+            m: `Puzzle|Kartenspiel|Schach|Lego|Mikado|Jenga|Twister|Poker|Blinde Kuh|Topfschlagen|Reise nach Jerusalem|Flaschendrehen|Stille Post|Gummitwist|Zauberwürfel|Himmel und Hölle|Spielzeugauto|Tischkicker|Flipper|Kartenhaus|Diabolo|Steckenpferd|Domino|Game Boy`,
+            s: `Kniffel|Skat|Schiffe versenken|Galgenmännchen|Tic-Tac-Toe|Schnitzeljagd|PlayStation|Nintendo Switch|Xbox|Tetris|Mario Kart|Pokémon Go|Guitar Hero|SingStar|Wii Sports|Airhockey|Angry Birds|Fortnite|Minecraft|Wahrheit oder Pflicht|Scrabble|Tabu|Activity|Halli Galli|Pong|Murmelbahn|Furby|Tamagotchi`
+        }],
+        draw: ['xxxx', {
+            l: `Würfel`,
+            m: `Puzzle|Schach|Tic-Tac-Toe|Galgenmännchen|Domino|Jo-Jo|Frisbee|Lego|Kartenspiel|Himmel und Hölle|Mühle|Schiffe versenken|Kartenhaus|Tetris`,
+            s: `Memory|Mikado|Jenga|Spielzeugauto|Puppenhaus|Ritterburg|Spielzeugeisenbahn|Zauberwürfel|Dame|Quartett|Game Boy|Flaschendrehen|Pong|Tangram|Murmelbahn|Tischkicker|Monopoly|UNO`
+        }],
+        sound: ['----', {
+            m: `Game Boy|Tetris|Mario Kart|Flipper|Würfel|Spielzeugeisenbahn|Tischkicker|Pong|Topfschlagen`,
+            s: `Fangen|Verstecken|Spielzeugauto|Kartenspiel|Schach|Poker|Jenga|Flaschendrehen|Stille Post|Blinde Kuh|Reise nach Jerusalem|PlayStation|Nintendo Switch|Xbox|Minecraft|Fortnite|Angry Birds|Candy Crush|Tamagotchi|Furby|Airhockey|SingStar|Guitar Hero|Domino|Kniffel|Schiffe versenken|Murmelbahn`,
+            x: `Monopoly|Puzzle|Lego|Mikado|Twister|Call of Duty|Pokémon Go|Atari`
+        }]
+    },
+    marken: {
+        mime: ['xxxx', {
+            s: `Coca-Cola|McDonald's|Nutella|Haribo|Nike|Apple|iPhone|Red Bull|Mercedes|Porsche|Tempo|Tesa|Lego|Kinder Überraschung|Starbucks|Burger King|Labello|Nivea|Uhu|Edding|Post-it|Tupperware|Thermomix|Rolex|Ferrari|Deutsche Bahn|Lufthansa|Capri-Sonne|Pringles|Toblerone|Jägermeister|Birkenstock|Crocs|Ray-Ban|Vespa|Harley-Davidson|Netflix|IKEA|Amazon|Spotify|Dyson|Hansaplast|Tic Tac|Zewa|Persil`
+        }],
+        draw: ['xxxx', {
+            m: `Nike|Apple|Mercedes|McDonald's|Adidas|Audi|Toblerone`,
+            s: `Coca-Cola|Lego|BMW|VW Käfer|Amazon|Netflix|IKEA|Google|Puma|Milka|Red Bull|Tesla|Opel|Twix|Kitkat|Pringles|Post-it|Rolex|Ferrari|Lufthansa|Deutsche Bahn|Duplo|Smarties|Oreo|Starbucks|Microsoft|Samsung|Nutella|Haribo|Tempo|Tesa|dm|Mars|Crocs|Vespa|Billy-Regal`
+        }],
+        sound: ['----', {
+            s: `Coca-Cola|McDonald's|Haribo|Netflix|Red Bull|Ferrari|Porsche|Harley-Davidson|Deutsche Bahn|Tempo|Pringles|Thermomix|Dyson|iPhone|Tic Tac|Vespa|Lamborghini|Trabant|Capri-Sonne|Fisherman's Friend|Mercedes|BMW`,
+            x: `Nutella|Fanta|Sprite|Pepsi|Spotify|Microsoft|Tupperware|Ricola|Ahoj-Brause|Lufthansa|Miele|Bosch`
+        }]
+    },
+    buero: {
+        mime: ['sxxx', {
+            l: `Telefon|Kaffeetasse|Tacker|Locher`,
+            m: `Kaffeemaschine|Drucker|Computer|Chef|Bürostuhl|Ordner|Büroklammer|Feierabend|Mittagspause|Notizblock|Textmarker|Aktenkoffer|Videokonferenz|Präsentation|Überstunden|Kündigung|Druckerstau|Mikrofon stumm|Passwort vergessen|Visitenkarte|Stempeluhr|Kaffeeautomat`,
+            s: `Homeoffice|Teambuilding|Weihnachtsfeier|Beamer|Flipchart|Whiteboard|Gehaltserhöhung|Vorstellungsgespräch|Bewerbung|Dienstreise|Bluescreen|Neustart|Deadline|Brainstorming|Small Talk|Bildschirm teilen|Firmenwagen|To-do-Liste|Kaffeeküche|Praktikant|Azubi|Firmenlauf|Netzwerkkabel|Krankmeldung|Urlaubsantrag|Server-Ausfall|Elevator Pitch|Workshop|Protokoll|Backup|Feedbackgespräch|Daily Stand-up`
+        }],
+        draw: ['sxxx', {
+            l: `Telefon|Kalender|Büroklammer|Ordner|Kaffeetasse`,
+            m: `Computer|Drucker|Schreibtisch|Bürostuhl|Aktenkoffer|Notizblock|Kaffeemaschine|Flipchart|Whiteboard|Excel-Tabelle|To-do-Liste|Visitenkarte|Beamer|Locher|Tacker|Textmarker`,
+            s: `Präsentation|PowerPoint|Videokonferenz|Großraumbüro|Firmenwagen|Stempeluhr|Kaffeeautomat|Netzwerkkabel|Meilenstein|Projektplan|Budget|Kanban|Roadmap|Bluescreen`
+        }],
+        sound: ['----', {
+            l: `Telefon`,
+            m: `Kaffeemaschine|Drucker|Tacker|Locher|Druckerstau|Feierabend|Meeting|Kaffeeautomat`,
+            s: `Computer|Chef|Mittagspause|Kantine|Videokonferenz|Großraumbüro|Überstunden|Kündigung|Bluescreen|Neustart|Small Talk|Mikrofon stumm|Passwort vergessen|Stempeluhr|Gehaltserhöhung|Weihnachtsfeier|Deadline|Server-Ausfall|Kaffeeküche|Rundmail`,
+            x: `Kollege|Bürostuhl|Homeoffice|Brainstorming|Jahresgespräch|Teambuilding|Postfach voll|Buzzword-Bingo`
+        }]
+    },
+    reisen: {
+        mime: ['mxxx', {
+            l: `Koffer|Sonnencreme|Taucherbrille|Luftmatratze|Liegestuhl`,
+            m: `Schnorcheln|Skiurlaub|Sicherheitskontrolle|Jetlag|Sonnenstich|Backpacking|Handgepäck|Sightseeing|Bananenboot|Gepäckband|Wellnessurlaub|Hotelbuffet`,
+            s: `Hotel|Souvenir|Eisdiele|Wohnwagen|Reisepass|Flugticket|Landkarte|Kreuzfahrt|Check-in|Reiseführer|Campingplatz|Roadtrip|Strandkorb|Urlaubsflirt|Mietwagen|Stadtrundfahrt|Strandbar|Zimmerservice|Minibar|Tauchschein|Safari|Zollkontrolle|Trinkgeld|Reisekrankheit|Gipfelkreuz|Animateur|Handtuchreservierung|Gepäck verloren|Höhenkrankheit|Heimreise|Hostel`
+        }],
+        draw: ['sxxx', {
+            l: `Koffer|Sonnenschirm|Muschel|Zelt|Postkarte|Schwimmring`,
+            m: `Hotel|Pool|Wohnwagen|Landkarte|Liegestuhl|Luftmatratze|Strand|Taucherbrille|Flugticket|Reisepass|Strandkorb|Gipfelkreuz|Sonnencreme`,
+            s: `Eisdiele|Souvenir|Urlaubsfoto|Kreuzfahrt|Campingplatz|Bananenboot|Ausflugsschiff|Wanderkarte|Mietwagen|Schnorcheln|Skiurlaub|Kofferanhänger|Reisestecker|Zeitzonen|Safari|Handgepäck`
+        }],
+        sound: ['----', {
+            s: `Pool|Strand|Koffer|Sonnencreme|Luftmatratze|Kreuzfahrt|Gepäckband|Sicherheitskontrolle|Jetlag|Schnorcheln|Bananenboot|Sonnenstich|Hotelbuffet|Eisdiele|Urlaubsflirt|Reisekrankheit|Safari|Skiurlaub|Strandbar|Wohnwagen`,
+            x: `Hotel|Zelt|Check-in|Wellnessurlaub|Roadtrip|Zimmerservice|Campingplatz|Muschel`
+        }]
+    },
+    schule: {
+        mime: ['sxxx', {
+            l: `Radiergummi|Spitzer|Schulranzen`,
+            m: `Tafel|Heft|Hausaufgaben|Mathe|Kunst|Lineal|Füller|Pausenbrot|Lehrer|Spickzettel|Nachsitzen|Schulbus|Schulglocke|Tafelschwamm|Klassenarbeit|Zirkel|Hitzefrei`,
+            s: `Vokabeltest|Klassenfahrt|Wandertag|Turnhalle|Einschulung|Abitur|Physik|Chemie|Geodreieck|Vorlesung|Bibliothek|Referat|Prüfungsangst|Nachhilfe|Sitzenbleiben|Abistreich|Karteikarten|Mitschrift|Bundesjugendspiele|Klausur|Mensa|Professor|WG-Party|Bruchrechnen|Pausenaufsicht|Blauer Brief|Overheadprojektor|Abschlussfeier`
+        }],
+        draw: ['sxxx', {
+            l: `Tafel|Heft|Lineal|Mathe`,
+            m: `Schule|Schulranzen|Radiergummi|Spitzer|Füller|Zeugnis|Geodreieck|Zirkel|Federmäppchen|Schulbus|Stundenplan|Schulglocke|Satz des Pythagoras|Bruchrechnen|Kunst`,
+            s: `Pausenbrot|Klassenzimmer|Hausaufgaben|Physik|Chemie|Erdkunde|Spickzettel|Bibliothek|Turnhalle|Hörsaal|Karteikarten|Overheadprojektor|Tafelschwamm|Klassenbuch|Blauer Brief|Fußnote`
+        }],
+        sound: ['----', {
+            m: `Schulglocke|Pause|Tafel`,
+            s: `Schule|Lehrer|Hausaufgaben|Ferien|Mathe|Kunst|Spitzer|Füller|Klassenzimmer|Schulhof|Schulbus|Turnhalle|Klassenarbeit|Nachsitzen|Hitzefrei|Mensa|Vorlesung|Prüfungsangst|WG-Party|Abistreich|Englisch|Latein|Chemie`,
+            x: `Zeugnis|Radiergummi|Elternabend|Bibliothek|Lehrerzimmer|Sitzenbleiben|Klausur`
+        }]
+    },
+    party: {
+        mime: ['msxx', {
+            l: `Bier|Sekt|Polonaise|Karaoke|DJ|Kater|Macarena|YMCA|Ententanz|Fliegerlied|Schnaps|Tanzfläche|Strohhalm|Türsteher|Bierpong`,
+            m: `Cocktail|Diskokugel|Luftschlange|Chips|Eiswürfel|Trinkspiel|Tanzbattle|Discofox|Fotobox|Silent Disco|Konfettikanone|Sektglas|Pyjamaparty|Barkeeper|Fassanstich|Ohrstöpsel|Maßkrug|Freestyle-Rap|Rave|Stroboskop|Zapfhahn|Flunkyball|Katerfrühstück|Schaumparty|Après-Ski|Speed-Dating`,
+            s: `Bowle|Taxischlange|Dönerbude|Nebelmaschine|Lichtshow|Feierabendbier|Bierzelt|Ballermann|Kneipentour|Herrengedeck|Sperrstunde|Mitternachtssnack|Tresen`
+        }],
+        draw: ['xxxx', {
+            l: `Cocktail|Sektglas|Strohhalm`,
+            m: `Bier|Sekt|Diskokugel|Luftschlange|Eiswürfel|Chips|Bierdeckel|Maßkrug|Konfettikanone`,
+            s: `Tanzfläche|Bowle|DJ|Karaoke|Kater|Bierpong|Fotobox|Rollmops|Bierzelt|Zapfhahn|Tresen|Stroboskop|Mojito|Kölschkranz|Dönerbude`
+        }],
+        sound: ['----', {
+            l: `Karaoke|DJ`,
+            m: `Sekt|Bier|Kater|Polonaise|Macarena|YMCA|Ententanz|Fliegerlied|Tanzfläche|Cocktail|Chips|Konfettikanone|Freestyle-Rap|Rave`,
+            s: `Eiswürfel|Strohhalm|Schnaps|Bierpong|Trinkspiel|Türsteher|Hausparty|Silent Disco|Tanzbattle|Discofox|Happy Hour|Afterparty|Nebelmaschine|Fassanstich|Bierzelt|Ballermann|Après-Ski|Schaumparty|Barkeeper|Zapfhahn|Partyplaylist|Luftschlange|Katerfrühstück`,
+            x: `Diskokugel|Bowle|Sperrstunde|Kneipentour|Pub-Quiz|Lichtshow|Dönerbude`
+        }]
+    },
+    adult: {
+        mime: ['msxx', {
+            l: `Zungenkuss|Knutschen|Striptease|Rülpser|Furz|Saufen|Handschellen|Vollrausch|Bierbauch|BH|Kloschüssel umarmen|Lapdance|Poledance|Peitsche`,
+            m: `Knutschfleck|Kondom|Tanga|Nacktbaden|Filmriss|Anmachspruch|Schwangerschaftstest|Walk of Shame|Strapse|Push-up-BH|Domina|Massageöl|Schnapsleiche|Alkoholfahne|Bierbong|Strip-Poker|Flitzer|Nacktputzer|Quickie|Telefonsex|Sexting|Nackt-Yoga|Orgasmus|Vibrator|Burlesque|Adamskostüm|Feigenblatt`,
+            s: `One-Night-Stand|Blind Date|Affäre|Fremdgehen|Flitterwochen|Hochzeitsnacht|Sexshop|Nacktfoto|Vorspiel|Antibabypille|Liebhaber|Dessous|Fesselspiele|Liebesschaukel|Keuschheitsgürtel|Lack und Leder|Dirty Talk|Casanova|Schürzenjäger|Lustmolch|Liebestrank|Tantra-Massage|Gigolo|Moulin Rouge|Evaskostüm`
+        }],
+        draw: ['xxxx', {
+            m: `BH|Tanga|Kondom|Handschellen|Peitsche|Bierbauch`,
+            s: `Knutschfleck|Strapse|Push-up-BH|Dessous|Wasserbett|Schwangerschaftstest|Antibabypille|Feigenblatt|Keuschheitsgürtel|Liebesschaukel|Bierbong|Zungenkuss|Nacktfoto|Vibrator|Poledance|Flitzer`
+        }],
+        sound: ['----', {
+            l: `Rülpser|Furz|Knutschen|Zungenkuss`,
+            m: `Orgasmus|Saufen|Vollrausch|Telefonsex|Kloschüssel umarmen|Peitsche|Schnapsleiche|Dirty Talk|Anmachspruch`,
+            s: `Striptease|Quickie|Wasserbett|Vibrator|Bierbong|Alkoholfahne|Handschellen|Domina|Hochzeitsnacht|One-Night-Stand|Filmriss|Lustmolch|Vorspiel|Erotikfilm|Flitzer`,
+            x: `Blind Date|Affäre|Liebesschaukel|Swingerclub|Stripclub|Lapdance|Sexting`
+        }]
+    }
+    };
 
 
     // =======================================================
     // Konstanten
     // =======================================================
     const STORE_KEY = 'kopfnuss_v1';
-    const VERSION = '1.0';
+    const SESSION_LIMIT = 60; // Auch 60 einzeln gespielte V1-Runden vollständig übernehmen.
+    const VERSION = '2.0';
     const DIFFS = [['l', 'Leicht'], ['m', 'Mittel'], ['s', 'Schwer'], ['x', 'Extrem']];
     const DIFF_NAME = { l: 'Leicht', m: 'Mittel', s: 'Schwer', x: 'Extrem' };
     const TIMES = [30, 45, 60, 90, 120, 180];
@@ -852,10 +1525,11 @@
         { id: 'draw', name: 'Zeichnen', hint: 'Mit dem Finger in die Luft malen' }
     ];
     const SENS = { soft: 42, normal: 32, fast: 24 };
-    const CAT_COLOR = { tiere: '#00804A', essen: '#C6441D', haushalt: '#56687A', berufe: '#1F6CD1', sport: '#BD4E00', hobbys: '#D23069', taetig: '#7A3FB5', geo: '#007996', orte: '#4F52C9', dtl: '#946300', promis: '#9B3FA8', geschichte: '#8A5A3C', figuren: '#CC3F3F', filme: '#2E4291', musik: '#B83280', maerchen: '#8E44AD', natur: '#007E77', pflanzen: '#3B7A1E', koerper: '#C54350', technik: '#2C6DCF', verkehr: '#BF4D0E', mode: '#C13584', wissen: '#3D3FB0', sprueche: '#9A6400', gefuehle: '#C73C70', feste: '#B5359A', winter: '#1377A1', kinder: '#4D7B00', spiele: '#5E35B1', marken: '#D2342E', buero: '#5666C2', reisen: '#0D7F6B', schule: '#2E6B4F', party: '#A1309B' };
+    const CAT_COLOR = { tiere: '#00804A', essen: '#C6441D', haushalt: '#56687A', berufe: '#1F6CD1', sport: '#BD4E00', hobbys: '#D23069', taetig: '#7A3FB5', geo: '#007996', orte: '#4F52C9', dtl: '#946300', promis: '#9B3FA8', geschichte: '#8A5A3C', figuren: '#CC3F3F', filme: '#2E4291', musik: '#B83280', maerchen: '#8E44AD', natur: '#007E77', pflanzen: '#3B7A1E', koerper: '#C54350', technik: '#2C6DCF', verkehr: '#BF4D0E', mode: '#C13584', wissen: '#3D3FB0', sprueche: '#9A6400', gefuehle: '#C73C70', feste: '#B5359A', winter: '#1377A1', kinder: '#4D7B00', spiele: '#5E35B1', marken: '#D2342E', buero: '#5666C2', reisen: '#0D7F6B', schule: '#2E6B4F', party: '#A1309B', adult: '#8C1D40' };
     const OWN_COLORS = ['#007E77', '#C6441D', '#4F52C9', '#C0369C', '#BD4E00', '#00804A', '#8E44AD', '#007996'];
     const OWN_ICONS = ['⭐', '🎯', '🏢', '👨‍👩‍👧', '🍻', '🎮', '📚', '🐶', '🎤', '🌴', '🔥', '💡', '🍀', '🎂', '⚽', '🎵'];
     const TEAM_COLORS = ['#C6441D', '#1F6CD1', '#00804A', '#946300', '#8E44AD', '#007E77'];
+    const CHART_COLOR = { '#C6441D': '#E8693F', '#1F6CD1': '#4C8FEA', '#00804A': '#14905C', '#946300': '#C39117', '#8E44AD': '#B673D6', '#007E77': '#19A79E', '#D39A57': '#C98F4B' };
     const TEAM_NAMES = ['Die Kopfnüsse', 'Stirnrunzler', 'Ratefüchse', 'Wortakrobaten', 'Geistesblitze', 'Schlaumeier', 'Denkzwerge', 'Quasselstrippen', 'Pantomimen-Profis', 'Team Bauchgefühl', 'Die Ahnungslosen', 'Hirnakrobaten'];
     const DEFAULT_CATS = ['tiere', 'essen', 'haushalt', 'berufe', 'sport', 'hobbys', 'taetig', 'orte', 'figuren', 'filme', 'promis', 'winter'];
     const DEFAULT_SETTINGS = {
@@ -932,7 +1606,7 @@
     // =======================================================
     // Speicher
     // =======================================================
-    let store = { v: 1, settings: clone(DEFAULT_SETTINGS), userCats: [], userTerms: [], hidden: {}, lastPlayed: {}, stats: null, history: [] };
+    let store = { v: 1, settings: clone(DEFAULT_SETTINGS), userCats: [], userTerms: [], hidden: {}, lastPlayed: {}, stats: null, history: [], sessions: [] };
     const memFallback = {};
     function save() {
         const data = JSON.stringify(store);
@@ -946,23 +1620,90 @@
             const s = JSON.parse(raw);
             store = Object.assign(store, s);
             store.settings = Object.assign(clone(DEFAULT_SETTINGS), s.settings || {});
-            ['userCats', 'userTerms', 'history'].forEach(k => { if (!Array.isArray(store[k])) store[k] = []; });
+            ['userCats', 'userTerms', 'history', 'sessions'].forEach(k => { if (!Array.isArray(store[k])) store[k] = []; });
             ['hidden', 'lastPlayed'].forEach(k => { if (!store[k] || typeof store[k] !== 'object') store[k] = {}; });
         } catch (e) { return false; }
         return true;
     }
     const S = () => store.settings;
+    // Version 1 hat jede Runde einzeln gespeichert. Daraus werden Spiele: gleiche Spielart,
+    // gleiche Rundenzeit und höchstens 20 Minuten Abstand gehören zusammen.
+    function migrateHistory() {
+        if (!store.history.length) return;
+        const out = [];
+        let cur = null;
+        store.history.slice().reverse().forEach(h => {
+            if (!h || typeof h.date !== 'number') return;
+            const teamsOn = !!h.team;
+            if (!cur || h.date - cur.end > 20 * 60000 || cur.teamsOn !== teamsOn || cur.time !== h.time) {
+                cur = { id: uid() + out.length, start: h.date - (h.time || 60) * 1000, end: h.date, teamsOn, planned: 0, time: h.time || 60, modes: [], diffs: [], teams: [], rounds: [], done: false, legacy: true };
+                out.push(cur);
+            }
+            let ti = cur.teams.findIndex(t => t.name === (h.team || ''));
+            if (ti < 0) { cur.teams.push({ name: h.team || '', color: h.color || '#D39A57' }); ti = cur.teams.length - 1; }
+            cur.rounds.push({ at: h.date, team: ti, score: h.score || 0, ok: h.ok || 0, pass: h.pass || 0, none: 0, gold: null, goldSeen: null, time: h.time || 60 });
+            cur.end = h.date;
+        });
+        // Mehrere Spiele direkt hintereinander: teilen, wenn die Rundenzahl zur eingestellten Spiellänge passt
+        const split = [];
+        out.forEach(x => {
+            const T = x.teams.length, size = (S().rounds || 0) * T;
+            const cyclic = x.teamsOn && T > 1 && x.rounds.every((r, i) => r.team === i % T);
+            if (!cyclic || !size || x.rounds.length <= size || x.rounds.length % size) { split.push(x); return; }
+            for (let i = 0; i < x.rounds.length; i += size) {
+                const part = x.rounds.slice(i, i + size);
+                split.push(Object.assign({}, x, { id: x.id + '_' + i, rounds: part, start: part[0].at - (x.time || 60) * 1000, end: part[part.length - 1].at }));
+            }
+        });
+        out.length = 0;
+        out.push(...split);
+        out.forEach(x => {
+            const per = x.teams.map((t, i) => x.rounds.filter(r => r.team === i).length);
+            x.planned = x.teamsOn ? Math.max(...per) : 0;
+            x.done = x.teamsOn && x.teams.length > 1 && per.every(n => n === per[0]);
+        });
+        store.sessions = store.sessions.concat(out.reverse()).slice(0, SESSION_LIMIT);
+        store.history = [];
+    }
     function emptyStats() { return { games: 0, rounds: 0, ok: 0, pass: 0, gold: 0, best: null, cats: {}, modes: {} }; }
 
     // =======================================================
     // Katalog: eingebaute + eigene Kategorien
     // =======================================================
     let CAT_CACHE = null;
-    const BUILTIN = DB.map(([id, name, icon, fam, lv]) => {
+    // Jeder eingebaute Begriff trägt eine Stufe je Modus (ml). Leer = in diesem Modus nie zeigen.
+    const LV_MODES = ['mime', 'draw', 'sound'];
+    const BUILTIN = DB.map(([id, name, icon, fam, lv, opt]) => {
+        const rules = (typeof MODE_LV !== 'undefined' && MODE_LV[id]) || {};
+        const ex = {};
+        LV_MODES.forEach(m => {
+            ex[m] = {};
+            const e = rules[m] && rules[m][1];
+            if (e) Object.keys(e).forEach(L => e[L].split('|').forEach(t => { t = t.trim(); if (t) ex[m][t] = L === 'n' ? '' : L; }));
+        });
         const terms = [];
-        ['l', 'm', 's', 'x'].forEach(d => { if (lv[d]) lv[d].split('|').forEach(t => { t = t.trim(); if (t) terms.push({ t, d, c: id, key: norm(t), own: false }); }); });
-        return { id, name, icon, fam: !!fam, color: CAT_COLOR[id] || '#4F52C9', own: false, base: terms };
+        ['l', 'm', 's', 'x'].forEach((d, di) => { if (lv[d]) lv[d].split('|').forEach(t => {
+            t = t.trim();
+            if (!t) return;
+            const ml = { talk: d, one: d };
+            LV_MODES.forEach(m => {
+                const r = rules[m];
+                let L = d;
+                if (r) { L = Object.prototype.hasOwnProperty.call(ex[m], t) ? ex[m][t] : r[0][di]; if (L === '-') L = ''; }
+                ml[m] = L;
+            });
+            terms.push({ t, d, ml, c: id, key: norm(t), own: false });
+        }); });
+        return { id, name, icon, fam: !!fam, adult: !!(opt && opt.adult), color: CAT_COLOR[id] || '#4F52C9', own: false, base: terms };
     });
+    // Stufe eines Begriffs im Modus; eigene Begriffe haben eine Stufe für alle Modi
+    const lvlOf = (t, mode) => (t.ml ? t.ml[mode] : t.d);
+    // Passt der Begriff zur gewählten Stufe in mindestens einem gewählten Modus?
+    function fits(t) {
+        if (store.hidden[t.key]) return false;
+        const ds = S().diffs;
+        return S().modes.some(m => { const L = lvlOf(t, m); return !!L && ds.includes(L); });
+    }
     function catalog() {
         if (CAT_CACHE) return CAT_CACHE;
         const list = [];
@@ -989,18 +1730,18 @@
         return set;
     }
     function catCount(cat) {
-        const ds = new Set(S().diffs), seen = new Set();
-        cat.terms.forEach(t => { if (ds.has(t.d) && !store.hidden[t.key]) seen.add(t.key); });
+        const seen = new Set();
+        cat.terms.forEach(t => { if (fits(t)) seen.add(t.key); });
         return seen.size;
     }
     function buildPool() {
         const { byId } = catalog();
-        const ds = new Set(S().diffs), seen = new Set(), pool = [];
+        const seen = new Set(), pool = [];
         S().cats.forEach(id => {
             const c = byId[id];
             if (!c) return;
             c.terms.forEach(t => {
-                if (!ds.has(t.d) || store.hidden[t.key] || seen.has(t.key)) return;
+                if (seen.has(t.key) || !fits(t)) return;
                 seen.add(t.key);
                 pool.push(t);
             });
@@ -1044,7 +1785,7 @@
         let h = '';
         list.forEach(c => {
             const n = catCount(c);
-            h += `<button class="tile${sel.has(c.id) ? ' on' : ''}" data-cat="${esc(c.id)}" style="--c:${c.color}" aria-pressed="${sel.has(c.id)}">${c.own || c.terms.some(t => t.own) ? '<i class="own" title="enthält eigene Begriffe"></i>' : ''}<span class="emo">${esc(c.icon)}</span><span class="nm">${esc(c.name)}</span><span class="ct">${n}</span></button>`;
+            h += `<button class="tile${sel.has(c.id) ? ' on' : ''}${c.adult ? ' adult' : ''}" data-cat="${esc(c.id)}" style="--c:${c.color}" aria-pressed="${sel.has(c.id)}">${c.own || c.terms.some(t => t.own) ? '<i class="own" title="enthält eigene Begriffe"></i>' : ''}<span class="emo">${esc(c.icon)}</span><span class="nm">${esc(c.name)}</span><span class="ct">${n}</span></button>`;
         });
         h += `<button class="tile new" data-act="newcat">${ICON.plus}<span class="nm" style="flex:none">Eigene Kategorie</span></button>`;
         $('cat-grid').innerHTML = h;
@@ -1053,7 +1794,8 @@
     function updatePoolCount() {
         const n = buildPool().length;
         const selCats = S().cats.filter(id => catalog().byId[id]).length;
-        $('pool-count').textContent = n ? `${fmtN(n)} Begriffe aus ${selCats} ${selCats === 1 ? 'Kategorie' : 'Kategorien'}` : 'Wähle mindestens eine Kategorie';
+        const adultOn = S().cats.some(id => { const c = catalog().byId[id]; return c && c.adult; });
+        $('pool-count').textContent = n ? `${fmtN(n)} Begriffe aus ${selCats} ${selCats === 1 ? 'Kategorie' : 'Kategorien'}${adultOn ? ', mit 18+' : ''}` : selCats ? 'Keine Begriffe für Stufe und Modus' : 'Wähle mindestens eine Kategorie';
         $('cat-count').textContent = `${selCats} von ${catalog().list.length} gewählt`;
         document.querySelector('.play').disabled = !n;
     }
@@ -1169,13 +1911,25 @@
         g.gain.setValueAtTime(0.0001, t0);
         g.gain.exponentialRampToValueAtTime(vol, t0 + .012);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        o.connect(g).connect(ac.destination);
+        o.connect(g).connect(outBus(ac));
         o.start(t0); o.stop(t0 + dur + .02);
+    }
+    // Begrenzer vor dem Lautsprecher: laute Töne dürfen sich überlagern, ohne zu verzerren
+    function outBus(ac) {
+        if (!ac._bus) {
+            try { const c = ac.createDynamicsCompressor(); c.threshold.value = -12; c.knee.value = 10; c.ratio.value = 8; c.attack.value = .003; c.release.value = .12; c.connect(ac.destination); ac._bus = c; }
+            catch (e) { ac._bus = ac.destination; }
+        }
+        return ac._bus;
     }
     const SFX = {
         ok: () => { tone(660, .12, 'triangle', .24); tone(988, .2, 'triangle', .24, .09); },
-        gold: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .16, 'triangle', .2, i * .07)); },
-        pass: () => tone(392, .2, 'sine', .22, 0, 247),
+        // Goldkarte erscheint: helles Glitzern aus schnellen hohen Tönen, klar anders als „Richtig“
+        goldIn: () => { [2093, 2637, 2093, 2637, 3136, 2637, 3136].forEach((f, i) => tone(f, .09, 'sine', .2, i * .055)); tone(1047, .5, 'sine', .1, 0); },
+        // Goldkarte geschafft: „Richtig“ plus Münzklang
+        goldOk: () => { tone(660, .12, 'triangle', .24); tone(988, .16, 'triangle', .24, .09); tone(1319, .08, 'square', .13, .24); tone(1976, .42, 'square', .13, .31); },
+        // Passen: tiefer Doppelton, lauter und länger; Obertöne, damit ihn auch kleine Lautsprecher bringen
+        pass: () => { tone(330, .2, 'sawtooth', .34, 0, 233); tone(660, .2, 'square', .1, 0, 466); tone(247, .36, 'sawtooth', .36, .19, 156); tone(494, .36, 'square', .1, .19, 311); },
         tick: () => tone(1250, .05, 'square', .06),
         count: () => tone(660, .14, 'sine', .25),
         go: () => tone(988, .32, 'triangle', .3),
@@ -1281,7 +2035,7 @@
         }
         enterImmersive();
         lockWake();
-        G.session = { teams: teamList(), rounds: S().teamsOn ? S().rounds : 0, roundNo: 0, turn: 0, deck: orderPool(pool), pos: 0, poolSize: pool.length, started: Date.now(), rematch };
+        G.session = { teams: teamList(), rounds: S().teamsOn ? S().rounds : 0, roundNo: 0, turn: 0, deck: orderPool(pool), pos: 0, poolSize: pool.length, started: Date.now(), rematch, hid: null };
         if (!G.layer) {
             G.layer = { kind: 'game', hide: () => { if (G.round && G.phase === 'over') commitRound(); leaveGame(true); }, onBack: () => {
                 if (['countdown', 'play', 'overtime'].includes(G.phase)) {
@@ -1399,28 +2153,41 @@
         };
         G.raf = requestAnimationFrame(tick);
     }
-    function pickMode() {
-        const ms = S().modes;
-        if (ms.length === 1) return ms[0];
-        let m, tries = 0;
-        do { m = ms[Math.floor(Math.random() * ms.length)]; tries++; } while (tries < 6 && G.lastModes.length >= 2 && G.lastModes.slice(-2).every(x => x === m));
-        G.lastModes.push(m);
-        return m;
+    function modeOrder() {
+        const ms = S().modes.slice();
+        if (ms.length === 1) return ms;
+        shuffle(ms);
+        // nicht dreimal derselbe Modus in Folge
+        if (G.lastModes.length >= 2 && G.lastModes.slice(-2).every(x => x === ms[0])) ms.push(ms.shift());
+        return ms;
     }
-    function drawTerm() {
-        const s = G.session;
-        if (s.pos >= s.deck.length) {
+    // Erst den Modus würfeln, dann den nächsten Begriff nehmen, der in diesem Modus zur gewählten Stufe passt
+    function drawCardSpec() {
+        const s = G.session, ds = S().diffs;
+        for (let turn = 0; turn < 2; turn++) {
+            for (const m of modeOrder()) {
+                for (let i = s.pos; i < s.deck.length; i++) {
+                    const t = s.deck[i], L = lvlOf(t, m);
+                    if (!L || !ds.includes(L) || store.hidden[t.key]) continue;
+                    s.deck.splice(i, 1);
+                    s.deck.splice(s.pos, 0, t);
+                    s.pos++;
+                    G.lastModes.push(m);
+                    return { term: t, mode: m, lv: L };
+                }
+            }
             const pool = buildPool();
             if (!pool.length) return null;
             s.deck = orderPool(pool); s.pos = 0;
-            toast('Alle Begriffe einmal gespielt – es geht mit gemischtem Stapel weiter.');
+            if (turn === 0) toast('Alle Begriffe einmal gespielt – es geht mit gemischtem Stapel weiter.');
         }
-        return s.deck[s.pos++];
+        return null;
     }
     function nextCard() {
-        const term = drawTerm();
-        if (!term) { endRound(); return; }
-        renderCard({ t: term.t, key: term.key, c: term.c, d: term.d, own: term.own, mode: pickMode(), gold: S().gold && Math.random() < .1 }, true);
+        const spec = drawCardSpec();
+        if (!spec) { endRound(); return; }
+        const term = spec.term;
+        renderCard({ t: term.t, key: term.key, c: term.c, d: spec.lv, own: term.own, mode: spec.mode, gold: S().gold && Math.random() < .1 }, true);
     }
     function renderCard(card, fresh) {
         const cat = catById(card.c) || { name: '', icon: '', color: '#4F52C9' };
@@ -1437,7 +2204,7 @@
         if (showMode) $('g-mode').innerHTML = `${ICON[mode.id]}<span>${mode.name}</span><small>${mode.hint}</small>`;
         $('g-gold').hidden = !card.gold;
         $('game').classList.toggle('gold', !!card.gold);
-        if (card.gold && fresh) SFX.gold();
+        if (card.gold && fresh) { SFX.goldIn(); buzz([25, 45, 25, 45, 25]); }
         fitWord();
     }
     function fitWord() {
@@ -1464,10 +2231,10 @@
         store.lastPlayed[c.key] = Date.now();
         recalcRound();
         const f = $('g-flash');
-        f.className = 'g-flash ' + kind;
-        f.innerHTML = kind === 'ok' ? `${ICON.check}<b>${c.gold ? '+2 Richtig!' : 'Richtig!'}</b>` : `${ICON.pass}<b>Passen</b>`;
+        f.className = 'g-flash ' + kind + (kind === 'ok' && c.gold ? ' gold' : '');
+        f.innerHTML = kind === 'ok' ? `${ICON.check}<b>${c.gold ? 'Gold! +2' : 'Richtig!'}</b>` : `${ICON.pass}<b>Passen</b>`;
         void f.offsetWidth; f.classList.add('show');
-        if (kind === 'ok') { (c.gold ? SFX.gold : SFX.ok)(); buzz(c.gold ? [30, 40, 30] : 35); } else { SFX.pass(); buzz([15, 40, 15]); }
+        if (kind === 'ok') { (c.gold ? SFX.goldOk : SFX.ok)(); buzz(c.gold ? [35, 50, 90] : 35); } else { SFX.pass(); buzz([110, 80, 190]); }
         if (G.phase === 'overtime') { later(() => endRound(), 520); return; }
         later(() => {
             G.lock = false;
@@ -1511,6 +2278,7 @@
         if (G.card) { G.card.res = 'none'; G.round.cards.push(G.card); G.card = null; }
         recalcRound();
         $('g-over').hidden = true;
+        $('game').classList.remove('gold'); $('g-gold').hidden = true;
         if (!wasOvertime) { SFX.end(); buzz([200, 80, 200]); }
         $('end-sub').textContent = `${G.round.score} ${Math.abs(G.round.score) === 1 ? 'Punkt' : 'Punkte'}`;
         $('g-end').hidden = false;
@@ -1615,8 +2383,20 @@
         });
         const team = s.teams[r.team];
         if (!st.best || r.score > st.best.score) st.best = { score: r.score, team: team.name || '', date: Date.now(), time: S().time };
-        store.history.unshift({ date: Date.now(), team: team.name || '', color: team.color, score: r.score, ok: okN, pass: passN, time: S().time });
-        if (store.history.length > 60) store.history.length = 60;
+        let rec = s.hid ? store.sessions.find(x => x.id === s.hid) : null;
+        if (!rec) {
+            rec = { id: uid(), start: s.started, end: Date.now(), teamsOn: S().teamsOn, planned: s.rounds, time: S().time, modes: S().modes.slice(), diffs: S().diffs.slice(), teams: s.teams.map(t => ({ name: t.name, color: t.color })), rounds: [], done: false };
+            s.hid = rec.id;
+            store.sessions.unshift(rec);
+        }
+        rec.rounds.push({ at: Date.now(), team: r.team, score: r.score, ok: okN, pass: passN, none: r.cards.filter(c => c.res === 'none').length,
+            gold: r.cards.filter(c => c.res === 'ok' && c.gold).length, goldSeen: r.cards.filter(c => c.gold && c.res !== 'none').length, time: S().time,
+            cards: r.cards.map(c => [c.t, c.res === 'ok' ? 1 : c.res === 'pass' ? 0 : -1, c.gold ? 1 : 0, c.mode, c.c]) });
+        rec.end = Date.now();
+        if (S().teamsOn && s.roundNo + 1 >= s.rounds * s.teams.length) rec.done = true;
+        if (store.sessions.length > SESSION_LIMIT) store.sessions.length = SESSION_LIMIT;
+        // Begriffslisten nur für die jüngsten Spiele aufheben, das spart Speicher
+        store.sessions.slice(15).forEach(x => x.rounds.forEach(q => { delete q.cards; }));
         // Gespielt-Zeitstempel ausdünnen
         const keys = Object.keys(store.lastPlayed);
         if (keys.length > 4000) keys.sort((a, b) => store.lastPlayed[a] - store.lastPlayed[b]).slice(0, keys.length - 3500).forEach(k => delete store.lastPlayed[k]);
@@ -1778,7 +2558,7 @@
         return { add, dups, unhide, newCats: [...newCats.values()] };
     }
     function commitImport(prep) {
-        const nameToId = {};
+        const nameToId = Object.create(null);
         prep.newCats.forEach((name, i) => {
             const id = 'u_' + uid();
             store.userCats.push({ id, name, icon: OWN_ICONS[(store.userCats.length + i) % OWN_ICONS.length], color: OWN_COLORS[store.userCats.length % OWN_COLORS.length] });
@@ -1792,7 +2572,7 @@
             touched.add(c);
         });
         prep.unhide.forEach(k => { delete store.hidden[k]; });
-        touched.forEach(id => { if (!S().cats.includes(id)) S().cats.push(id); });
+        touched.forEach(id => { if (!S().cats.includes(id) && !catById(id)?.adult) S().cats.push(id); });
         invalidate();
         save();
         renderHome();
@@ -1818,7 +2598,7 @@
         const options = [`<option value="__own">⭐ Eigene Begriffe${store.userCats.some(c => c.name === 'Eigene Begriffe') ? '' : ' (neu)'}</option>`]
             .concat(store.userCats.filter(c => c.name !== 'Eigene Begriffe').map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`))
             .concat(['<option value="__new">➕ Neue Kategorie …</option>'])
-            .concat(BUILTIN.map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`));
+            .concat(cats.filter(c => !c.own).map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`));
         let diff = 'm', split = 'auto', parsed = [];
         const ov = openSheet({
             title: 'Begriffe hinzufügen',
@@ -1940,7 +2720,7 @@
                     <div class="btn-col" style="margin:8px 0 4px"><button class="btn ghost" data-newcat>${ICON.plus}Neue Kategorie</button></div>
                     <h3>Eingebaute Kategorien (antippen zum Durchsehen und Ausblenden)</h3>
                     <div class="cardgrid">${built.map(c => `<button class="action-card" data-browse="${esc(c.id)}"><span style="font-size:22px;line-height:1">${esc(c.icon)}</span><span><b>${esc(c.name)}</b><small>${c.terms.length} Begriffe${c.terms.some(t => t.own) ? ', mit eigenen' : ''}</small></span></button>`).join('')}</div>
-                    ${S().family ? '<p class="tiny" style="margin-top:8px">Familienmodus ist an: „Party & Feiern“ ist ausgeblendet.</p>' : ''}`;
+                    ${S().family ? '<p class="tiny" style="margin-top:8px">Familienmodus ist an: „Party & Feiern“ und „18+“ sind ausgeblendet.</p>' : ''}`;
             } else if (cur === 'hidden') {
                 const keys = Object.keys(store.hidden);
                 const label = {};
@@ -1951,8 +2731,8 @@
                 body.innerHTML = `<div class="cardgrid">
                     <button class="action-card" data-sh="text">${ICON.copy}<span><b>Als Text kopieren</b><small>${n} eigene Begriffe mit Kategorien. Per WhatsApp schicken, beim anderen unter „Begriffe“ einfügen.</small></span></button>
                     <button class="action-card" data-sh="file">${ICON.share}<span><b>Als Datei teilen</b><small>JSON-Datei mit deinen Begriffen, lässt sich per „Datei laden“ importieren.</small></span></button>
-                    <button class="action-card" data-sh="link">${ICON.link}<span><b>Teilen-Link kopieren</b><small>Öffnet die App mit deinen Begriffen. Klappt, wenn Kopfnuss online liegt.</small></span></button>
-                    <button class="action-card" data-sh="backup">${ICON.download}<span><b>Komplette Sicherung</b><small>Einstellungen, eigene Begriffe, Ausgeblendetes und Statistik.</small></span></button>
+                    <button class="action-card" data-sh="link">${ICON.link}<span><b>Teilen-Link kopieren</b><small>Der Link enthält deine Begriffe und öffnet Kopfnuss. Zum Import ist die Freigabe für Spiele nötig.</small></span></button>
+                    <button class="action-card" data-sh="backup">${ICON.download}<span><b>Komplette Sicherung</b><small>Einstellungen, eigene Begriffe, Ausgeblendetes, Statistik und Spielverlauf.</small></span></button>
                     <button class="action-card" data-sh="restore">${ICON.upload}<span><b>Sicherung oder Liste laden</b><small>Sicherungsdatei, JSON, CSV oder Text.</small></span></button>
                     <button class="action-card danger" data-sh="reset">${ICON.trash}<span><b>App zurücksetzen</b><small>Löscht alles, was auf diesem Gerät gespeichert ist.</small></span></button>
                 </div>
@@ -2014,23 +2794,23 @@
         } });
     }
     function openBrowse(catId) {
-        const draw = ov => {
+        let vm = S().modes[0] || 'talk';
+        const draw = () => {
             const c = catalog().byId[catId] || BUILTIN.find(b => b.id === catId);
             if (!c) return '';
             const terms = (catalog().byId[catId] || c).terms || c.base;
-            return DIFFS.map(([k, n]) => {
-                const ts = terms.filter(t => t.d === k);
-                if (!ts.length) return '';
-                return `<div class="browse-group"><h3><span class="dpill ${k}" style="height:22px;min-width:0;display:inline-grid;place-items:center">${n}</span>${ts.length}</h3><div class="tagcloud">${ts.map(t => `<span class="tc${store.hidden[t.key] ? ' off' : ''}${t.own ? ' own' : ''}">${esc(t.t)}<button data-tg="${esc(t.key)}" aria-label="${store.hidden[t.key] ? 'Einblenden' : 'Ausblenden'}">${store.hidden[t.key] ? ICON.eye : ICON.eyeoff}</button></span>`).join('')}</div></div>`;
-            }).join('');
+            const grp = (k, n, ts) => ts.length ? `<div class="browse-group"><h3><span class="dpill ${k}" style="height:22px;min-width:0;display:inline-grid;place-items:center">${n}</span>${ts.length}</h3><div class="tagcloud">${ts.map(t => `<span class="tc${store.hidden[t.key] ? ' off' : ''}${t.own ? ' own' : ''}">${esc(t.t)}<button data-tg="${esc(t.key)}" aria-label="${store.hidden[t.key] ? 'Einblenden' : 'Ausblenden'}">${store.hidden[t.key] ? ICON.eye : ICON.eyeoff}</button></span>`).join('')}</div></div>` : '';
+            return DIFFS.map(([k, n]) => grp(k, n, terms.filter(t => lvlOf(t, vm) === k))).join('') + grp('n', 'Nicht in diesem Modus', terms.filter(t => !lvlOf(t, vm)));
         };
         const c = catById(catId);
-        const ov = openSheet({ title: `${esc(c.icon)} ${esc(c.name)}`, body: `<p class="sheet-text">Mit dem Auge blendest du einzelne Begriffe aus. Gold umrandet: deine eigenen.</p><div class="btn-row" style="margin-bottom:8px"><button class="btn ghost" data-add-here>${ICON.plus}Begriffe hier hinzufügen</button></div><div id="br-body"></div>`, onClose: () => { invalidate(); renderHome(); } });
+        const ov = openSheet({ title: `${esc(c.icon)} ${esc(c.name)}`, body: `<p class="sheet-text">Die Stufe hängt vom Modus ab: Was sich leicht erklären lässt, kann als Pantomime schwer sein. Mit dem Auge blendest du einzelne Begriffe aus. Gold umrandet: deine eigenen.</p><div class="field"><span>Stufen für den Modus</span><div class="seg" id="br-modes">${MODES.map(m => `<button class="chip" data-vm="${m.id}" aria-pressed="${m.id === vm}">${m.name}</button>`).join('')}</div></div><div class="btn-row" style="margin:8px 0"><button class="btn ghost" data-add-here>${ICON.plus}Begriffe hier hinzufügen</button></div><div id="br-body"></div>`, onClose: () => { invalidate(); renderHome(); } });
         const bb = ov.querySelector('#br-body');
-        bb.innerHTML = draw(ov);
+        bb.innerHTML = draw();
         ov.addEventListener('click', e => {
+            const mb = e.target.closest('[data-vm]');
+            if (mb) { vm = mb.dataset.vm; ov.querySelectorAll('[data-vm]').forEach(x => x.setAttribute('aria-pressed', String(x === mb))); bb.innerHTML = draw(); return; }
             const tg = e.target.closest('[data-tg]');
-            if (tg) { const k = tg.dataset.tg; if (store.hidden[k]) delete store.hidden[k]; else store.hidden[k] = 1; save(); invalidate(); bb.innerHTML = draw(ov); return; }
+            if (tg) { const k = tg.dataset.tg; if (store.hidden[k]) delete store.hidden[k]; else store.hidden[k] = 1; save(); invalidate(); bb.innerHTML = draw(); return; }
             if (e.target.closest('[data-add-here]')) openQuickAdd(catId);
         });
     }
@@ -2039,7 +2819,7 @@
         return { app: 'kopfnuss', v: 1, exported: new Date().toISOString(), terms: store.userTerms.map(u => ({ t: u.t, d: u.d, c: (byId[u.c] || BUILTIN.find(b => b.id === u.c) || { name: 'Eigene Begriffe' }).name })) };
     }
     function ownAsText() {
-        const groups = {};
+        const groups = Object.create(null);
         exportOwn().terms.forEach(t => { (groups[t.c] = groups[t.c] || []).push(t.d === 'm' ? t.t : `${t.t} (${DIFF_NAME[t.d].toLowerCase()})`); });
         return Object.entries(groups).map(([c, ts]) => `# ${c}\n${ts.join('\n')}`).join('\n\n');
     }
@@ -2068,8 +2848,9 @@
         if (kind === 'link') {
             const ex = exportOwn();
             const payload = b64enc(JSON.stringify({ k: 1, t: ex.terms.map(t => [t.t, t.d, t.c]) }));
-            const url = location.href.split('#')[0] + '#deck=' + payload;
-            copyText(url, location.protocol.startsWith('http') ? 'Link kopiert.' : 'Link kopiert – er funktioniert erst, wenn die App online liegt.');
+            const app = document.querySelector('meta[name="kopfnuss-url"]')?.content;
+            const url = (app ? app + '?deck=' : location.href.split('#')[0] + '#deck=') + payload;
+            copyText(url, /^https?:/.test(url) ? 'Link kopiert.' : 'Link kopiert – er funktioniert erst, wenn die App online liegt.');
             return;
         }
         if (kind === 'backup') { download(`Kopfnuss_Sicherung_${stamp()}.json`, JSON.stringify(Object.assign({ app: 'kopfnuss', backup: true }, store), null, 1)); return; }
@@ -2080,8 +2861,12 @@
                 if (j && j.app === 'kopfnuss' && j.backup) {
                     confirmDialog({ title: 'Sicherung einspielen?', text: 'Deine aktuellen Daten auf diesem Gerät werden durch die Sicherung ersetzt.', ok: 'Einspielen', okCls: 'primary', onOk: () => {
                         delete j.app; delete j.backup;
-                        store = Object.assign({ v: 1, userCats: [], userTerms: [], hidden: {}, lastPlayed: {}, stats: null, history: [] }, j);
+                        store = Object.assign({ v: 1, userCats: [], userTerms: [], hidden: {}, lastPlayed: {}, stats: null, history: [], sessions: [] }, j);
+                        if (!Array.isArray(store.sessions)) store.sessions = [];
+                        if (!Array.isArray(store.history)) store.history = [];
                         store.settings = Object.assign(clone(DEFAULT_SETTINGS), j.settings || {});
+                        normalizeSelection();
+                        migrateHistory();
                         invalidate(); save(); closeAllSheets(); renderHome();
                         toast('Sicherung eingespielt.');
                     } });
@@ -2094,7 +2879,7 @@
         if (kind === 'reset') {
             confirmDialog({ title: 'App zurücksetzen?', text: 'Löscht eigene Begriffe, Kategorien, Ausgeblendetes, Statistik und Einstellungen auf diesem Gerät.', ok: 'Alles löschen', onOk: () => {
                 try { localStorage.removeItem(STORE_KEY); } catch (e) { delete memFallback[STORE_KEY]; }
-                store = { v: 1, settings: clone(DEFAULT_SETTINGS), userCats: [], userTerms: [], hidden: {}, lastPlayed: {}, stats: null, history: [] };
+                store = { v: 1, settings: clone(DEFAULT_SETTINGS), userCats: [], userTerms: [], hidden: {}, lastPlayed: {}, stats: null, history: [], sessions: [] };
                 invalidate(); closeAllSheets(); renderHome();
                 toast('Kopfnuss ist wie neu.');
             } });
@@ -2103,20 +2888,20 @@
     function closeAllSheets() { for (let i = overlays.length - 1; i >= 0; i--) if (overlays[i].kind === 'sheet') closeLayer(overlays[i]); }
     // Import über Teilen-Link
     function checkHashImport() {
-        const m = location.hash.match(/^#deck=([A-Za-z0-9_-]+)/);
-        if (!m) return;
-        try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* egal */ }
+        const deck = document.querySelector('meta[name="kopfnuss-deck"]')?.content || location.hash.match(/^#deck=([A-Za-z0-9_-]+)$/)?.[1];
+        if (!deck) return;
+        if (location.hash) try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* egal */ }
         try {
-            const j = JSON.parse(b64dec(m[1]));
+            const j = JSON.parse(b64dec(deck));
             const items = (j.t || []).map(a => ({ t: a[0], d: a[1], c: a[2] }));
             if (!items.length) return;
             const prep = prepareImport(items, null, 'm');
             const n = prep.add.length;
             if (!n) { toast('Alle Begriffe aus dem Link hast du schon.'); return; }
-            confirmDialog({ title: `${n} Begriffe übernehmen?`, text: `Jemand hat dir Begriffe geschickt${prep.newCats.length ? ` (Kategorien: ${prep.newCats.map(esc).join(', ')})` : ''}. ${prep.dups.length ? `${prep.dups.length} davon hast du schon. ` : ''}Sie landen bei deinen eigenen Begriffen.`, ok: 'Übernehmen', okCls: 'primary', onOk: () => {
+            confirmDialog({ title: n === 1 ? 'Einen Begriff übernehmen?' : `${n} Begriffe übernehmen?`, text: `Jemand hat dir Begriffe geschickt${prep.newCats.length ? ` (Kategorien: ${prep.newCats.map(esc).join(', ')})` : ''}. ${prep.dups.length ? `${prep.dups.length} davon hast du schon. ` : ''}Sie landen bei deinen eigenen Begriffen.`, ok: 'Übernehmen', okCls: 'primary', onOk: () => {
                 prep.add.forEach(a => { if (!a.c && !a.newCat) a.c = ensureDefaultOwnCat(); });
                 commitImport(prep);
-                toast(`${n} Begriffe übernommen.`);
+                toast(n === 1 ? 'Ein Begriff übernommen.' : `${n} Begriffe übernommen.`);
             } });
         } catch (e) { toast('Der Link enthält keine lesbaren Begriffe.'); }
     }
@@ -2143,7 +2928,7 @@
                     ${sw('penalty', 'Passen kostet einen Punkt', 'Für Profis')}
                     ${sw('overtime', 'Letzte Chance', 'Nach Ablauf zählt der aktuelle Begriff noch 6 Sekunden')}
                     ${sw('fresh', 'Frische Begriffe zuerst', 'Lange nicht gespielte kommen zuerst')}
-                    ${sw('family', 'Familienmodus', 'Blendet „Party & Feiern“ aus')}
+                    ${sw('family', 'Familienmodus', 'Blendet „Party & Feiern“ und „18+“ aus')}
                 </div>
                 <h3>Gerät</h3>
                 <div class="set-grid">
@@ -2157,7 +2942,7 @@
             const k = e.target.dataset.set;
             if (!k) return;
             S()[k] = e.target.checked;
-            if (k === 'family') { invalidate(); renderHome(); }
+            if (k === 'family') { invalidate(); if (S().family) S().cats = S().cats.filter(id => { const c = BUILTIN.find(b => b.id === id); return !c || c.fam; }); renderHome(); }
             if (k === 'sound' && e.target.checked) SFX.ok();
             if (k === 'vibrate' && e.target.checked) buzz(30);
             save();
@@ -2170,7 +2955,7 @@
         });
     }
     function openModes() {
-        const ov = openSheet({ title: 'Spielmodus', cls: 'small', body: `<p class="sheet-text">Einen oder mehrere wählen. Bei mehreren wechselt der Modus mit jeder Karte.</p><div id="md-list"></div>`, onClose: () => renderHome() });
+        const ov = openSheet({ title: 'Spielmodus', cls: 'small', body: `<p class="sheet-text">Einen oder mehrere wählen. Bei mehreren wechselt der Modus mit jeder Karte. Die Stufe gilt je Modus: Ein Begriff kann beim Erklären leicht und als Pantomime schwer sein, und für Geräusche kommen nur Begriffe, die man hören kann.</p><div id="md-list"></div>`, onClose: () => renderHome() });
         const box = ov.querySelector('#md-list');
         const draw = () => { box.innerHTML = MODES.map(m => `<button class="opt" data-md="${m.id}" aria-pressed="${S().modes.includes(m.id)}">${ICON[m.id]}<span><b>${m.name}</b><small>${m.hint}</small></span><i class="tick">${S().modes.includes(m.id) ? ICON.check : ''}</i></button>`).join(''); };
         draw();
@@ -2209,25 +2994,162 @@
             if (r) { s.rounds = +r.dataset.rounds; save(); draw(); }
         });
     }
+    // ---------- Spielverlauf: Runden eines Spiels gehören zusammen ----------
+    const chartColor = c => CHART_COLOR[c] || c || '#C98F4B';
+    const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7-6.2-3.7L5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg>';
+    const pts = n => `${n} ${Math.abs(n) === 1 ? 'Punkt' : 'Punkte'}`;
+    const goldTxt = n => `${n} ${n === 1 ? 'Goldkarte' : 'Goldkarten'}`;
+    function sessSum(x) {
+        const teams = x.teams.map((t, i) => ({ i, name: t.name, color: t.color, score: 0, ok: 0, pass: 0, none: 0, gold: 0, goldSeen: 0, rounds: 0 }));
+        const sum = { teams, ok: 0, pass: 0, none: 0, score: 0, gold: 0, goldSeen: 0, goldKnown: false };
+        x.rounds.forEach(r => {
+            const t = teams[r.team] || teams[0];
+            [t, sum].forEach(o => { o.score += r.score; o.ok += r.ok; o.pass += r.pass; o.none += r.none || 0; if (r.gold != null) { o.gold += r.gold; o.goldSeen += r.goldSeen || 0; } });
+            t.rounds++;
+            if (r.gold != null) sum.goldKnown = true;
+        });
+        sum.order = teams.slice().sort((p, q) => q.score - p.score);
+        sum.winners = sum.order.filter(t => t.score === sum.order[0].score);
+        sum.rate = sum.ok + sum.pass ? Math.round(sum.ok / (sum.ok + sum.pass) * 100) : null;
+        sum.perTeam = Math.max(0, ...teams.map(t => t.rounds));
+        return sum;
+    }
+    function sessTitle(x, sum) {
+        if (!x.teamsOn) return `Freies Spiel: ${pts(sum.score)}`;
+        if (sum.teams.length === 2) return `${sum.teams[0].name} ${sum.teams[0].score} : ${sum.teams[1].score} ${sum.teams[1].name}`;
+        return sum.winners.length > 1 ? `Unentschieden mit ${pts(sum.order[0].score)}` : `${sum.order[0].name} gewinnt mit ${pts(sum.order[0].score)}`;
+    }
+    function sessMeta(x, sum) {
+        const n = x.rounds.length;
+        return `${fmtDate(x.start)}, ${x.teamsOn ? `${x.teams.length} Teams je ${sum.perTeam} ${sum.perTeam === 1 ? 'Runde' : 'Runden'}` : `${n} ${n === 1 ? 'Runde' : 'Runden'}`}, ${x.time} s`;
+    }
+    function sparkSvg(x) {
+        const rs = x.rounds.slice(-24), n = rs.length, bw = n > 14 ? 3 : 5, H = 34;
+        const max = Math.max(1, ...rs.map(r => r.score));
+        const W = n * (bw + 2) - 2;
+        return `<svg class="spark" width="${W}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${rs.map((r, i) => { const h = Math.max(2, Math.round((H - 2) * Math.max(0, r.score) / max)); return `<rect x="${i * (bw + 2)}" y="${H - h}" width="${bw}" height="${h}" rx="1.5" fill="${chartColor((x.teams[r.team] || {}).color)}"/>`; }).join('')}</svg>`;
+    }
+    function sessItem(x) {
+        const sum = sessSum(x), chips = [];
+        if (x.teamsOn && sum.teams.length > 2) sum.order.forEach(t => chips.push(`<span class="schip"><i style="background:${chartColor(t.color)}"></i>${esc(t.name)} ${t.score}</span>`));
+        if (sum.rate != null) chips.push(`<span class="schip">${sum.rate} % Treffer</span>`);
+        if (sum.goldKnown) chips.push(`<span class="schip gold">${STAR}${goldTxt(sum.gold)}</span>`);
+        if (x.teamsOn && !x.done) chips.push('<span class="schip">nicht beendet</span>');
+        return `<button class="sess" data-sess="${esc(x.id)}"><div class="sess-main"><b>${esc(sessTitle(x, sum))}</b><small>${esc(sessMeta(x, sum))}</small><div class="sess-chips">${chips.join('')}</div></div>${sparkSvg(x)}${ICON.chev}</button>`;
+    }
+    // Gruppierte Balken: je Durchgang ein Balken pro Team, Nulllinie als Basis
+    function sessChartSvg(x, W) {
+        const nT = Math.max(1, x.teams.length), cnt = x.teams.map(() => 0), bars = [];
+        let groups = 0;
+        x.rounds.forEach((r, idx) => { const k = cnt[r.team]++; groups = Math.max(groups, k + 1); bars.push({ r, idx, g: k }); });
+        if (!groups) return '';
+        const vals = x.rounds.map(r => r.score);
+        const vMax = Math.max(1, ...vals), vMin = Math.min(0, ...vals), span = vMax - vMin;
+        const step = span <= 5 ? 1 : span <= 10 ? 2 : span <= 25 ? 5 : span <= 50 ? 10 : 20;
+        const top = Math.ceil(vMax / step) * step, bot = Math.floor(vMin / step) * step;
+        const L = 26, R = 6, T = 20, B = 22, H = 178;
+        W = Math.max(W, L + R + groups * (nT * 9 + 10));
+        const pw = W - L - R, ph = H - T - B, gw = pw / groups;
+        const bw = Math.max(6, Math.min(34, (gw - 10) / nT - 2));
+        const f = n => +n.toFixed(1);
+        const y = v => T + ph * (top - v) / (top - bot);
+        const y0 = y(0), showVal = bw >= 14;
+        let h = `<svg viewBox="0 0 ${f(W)} ${H}" width="${f(W)}" height="${H}" role="img" aria-label="Punkte je Runde als Balken">`;
+        for (let v = bot; v <= top; v += step) h += `<line x1="${L}" x2="${f(W - R)}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="#FFFFFF" stroke-opacity="${v === 0 ? .3 : .09}"/><text x="${L - 6}" y="${f(y(v) + 4)}" text-anchor="end" font-size="11" fill="#9C8AB0">${v}</text>`;
+        bars.forEach(b => {
+            const ti = b.r.team, v = b.r.score, up = v >= 0;
+            const x0 = L + b.g * gw + (gw - (nT * (bw + 2) - 2)) / 2 + ti * (bw + 2);
+            const hh = Math.max(2, Math.abs(y(v) - y0)), rr = Math.min(4, bw / 2, hh), yt = up ? y0 - hh : y0 + hh;
+            const d = up ? `M${f(x0)} ${f(y0)}V${f(yt + rr)}a${rr} ${rr} 0 0 1 ${rr} ${-rr}h${f(bw - 2 * rr)}a${rr} ${rr} 0 0 1 ${rr} ${rr}V${f(y0)}Z`
+                : `M${f(x0)} ${f(y0)}V${f(yt - rr)}a${rr} ${rr} 0 0 0 ${rr} ${rr}h${f(bw - 2 * rr)}a${rr} ${rr} 0 0 0 ${rr} ${-rr}V${f(y0)}Z`;
+            h += `<g data-bar="${b.idx}"><rect class="bar-hit" x="${f(x0 - 1)}" y="${T - 14}" width="${f(bw + 2)}" height="${ph + 14}"/><path class="bar" d="${d}" fill="${chartColor((x.teams[ti] || {}).color)}"/>`;
+            if (showVal) h += `<text x="${f(x0 + bw / 2)}" y="${f(up ? yt - 5 : yt + 13)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFF6EA" pointer-events="none">${v}</text>`;
+            h += '</g>';
+        });
+        for (let g = 0; g < groups; g++) h += `<text x="${f(L + g * gw + gw / 2)}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="#9C8AB0">${gw > 64 ? 'Runde ' : ''}${g + 1}</text>`;
+        return h + '</svg>';
+    }
+    function openSession(id, canDelete = true) {
+        const x = store.sessions.find(q => q.id === id);
+        if (!x) return;
+        const sum = sessSum(x), multi = x.teamsOn && x.teams.length > 1;
+        const mins = Math.max(1, Math.round((x.end - x.start) / 60000));
+        const modes = (x.modes || []).map(m => (MODES.find(q => q.id === m) || {}).name).filter(Boolean);
+        const kp = (v, l) => `<div class="kpi"><b>${v}</b><small>${l}</small></div>`;
+        const perRound = [];
+        const cnt = x.teams.map(() => 0);
+        x.rounds.forEach(r => perRound.push(++cnt[r.team]));
+        const bitsOf = r => { const q = [`${r.ok} richtig`, `${r.pass} gepasst`]; if (r.none) q.push(`${r.none} offen`); if (r.gold) q.push(goldTxt(r.gold)); return q.join(', '); };
+        const teamRows = (multi ? sum.order : sum.teams).map(t => {
+            const shown = t.ok + t.pass, rate = shown ? Math.round(t.ok / shown * 100) : null;
+            const win = multi && x.done && sum.winners.includes(t);
+            return `<div class="tsplit"><div class="ts-head"><i style="background:${chartColor(t.color)}"></i><b>${t.name ? esc(t.name) : 'Alle Runden'}</b>${win ? ICON.trophy : ''}<em>${pts(t.score)}</em></div>
+                <div class="ts-bar" role="img" aria-label="${t.ok} richtig, ${t.pass} gepasst">${t.ok ? `<span class="ok" style="flex:${t.ok}"></span>` : ''}${t.pass ? `<span class="pass" style="flex:${t.pass}"></span>` : ''}${t.none ? `<span class="none" style="flex:${t.none}"></span>` : ''}</div>
+                <small>${t.ok} richtig, ${t.pass} gepasst${rate != null ? `, ${rate} % Treffer` : ''}${sum.goldKnown && t.goldSeen ? `, ${t.gold} von ${goldTxt(t.goldSeen)} geholt` : ''}</small></div>`;
+        }).join('');
+        const roundRows = x.rounds.map((r, i) => {
+            const t = x.teams[r.team] || {}, can = Array.isArray(r.cards) && r.cards.length > 0;
+            const inner = `<span class="rd-no" style="background:${chartColor(t.color)}">${perRound[i]}</span><span class="rd-main"><b>${t.name ? esc(t.name) + ': ' : ''}${pts(r.score)}</b><small>${bitsOf(r)}</small></span>`;
+            if (!can) return `<div class="rd"><div class="rd-head">${inner}</div></div>`;
+            return `<div class="rd"><button class="rd-head" data-rd="${i}" aria-expanded="false">${inner}${ICON.chev}</button><div class="rd-cards" hidden>${r.cards.map(c => `<span class="cw ${c[1] === 1 ? 'ok' : c[1] === 0 ? 'pass' : 'none'}${c[2] ? ' gold' : ''}">${c[1] === 1 ? ICON.check : c[1] === 0 ? ICON.pass : ''}${esc(c[0])}${c[2] ? STAR : ''}</span>`).join('')}</div></div>`;
+        }).join('');
+        const ov = openSheet({
+            title: esc(sessTitle(x, sum)),
+            body: `<p class="sheet-text">${esc(sessMeta(x, sum))}, Dauer ${mins} Min${modes.length ? `, ${esc(modes.join(' + '))}` : ''}${x.teamsOn && !x.done ? ', nicht beendet' : ''}</p>
+                <div class="kpis">${kp(sum.score, multi ? 'Punkte insgesamt' : 'Punkte')}${kp(sum.ok, 'Richtig')}${kp(sum.pass, 'Gepasst')}${kp(sum.rate != null ? sum.rate + ' %' : '–', 'Trefferquote')}${kp(sum.goldKnown ? sum.gold : '–', 'Goldkarten geholt')}</div>
+                <h3>Punkte je Runde</h3>
+                ${multi ? `<div class="legend">${x.teams.map(t => `<span><i style="background:${chartColor(t.color)}"></i>${esc(t.name)}</span>`).join('')}</div>` : ''}
+                <div class="chart-box" id="sx-chart"></div>
+                <p class="chart-tip" id="sx-tip">Balken antippen zeigt die Runde im Detail.</p>
+                <h3>${multi ? 'Teams' : 'Richtig und gepasst'}</h3>
+                ${teamRows}
+                <div class="key"><span><i style="background:var(--ok)"></i>Richtig</span><span><i style="background:var(--pass)"></i>Gepasst</span>${sum.none ? '<span><i style="background:rgba(255,255,255,.2)"></i>Offen bei Zeitablauf</span>' : ''}</div>
+                <h3>Runden${x.rounds.some(r => r.cards && r.cards.length) ? ' (antippen zeigt die Begriffe)' : ''}</h3>
+                <div>${roundRows}</div>
+                ${x.legacy ? '<p class="tiny" style="margin-top:8px">Aus Version 1 übernommen und nach Uhrzeit zusammengefasst. Begriffe und Goldkarten wurden damals noch nicht gespeichert.</p>' : ''}
+                ${canDelete ? `<div class="btn-col" style="margin-top:12px"><button class="btn dtext" data-delsess>${ICON.trash}Spiel aus dem Verlauf löschen</button></div>` : ''}`
+        });
+        const box = ov.querySelector('#sx-chart'), tip = ov.querySelector('#sx-tip');
+        const drawC = () => { box.innerHTML = sessChartSvg(x, Math.max(240, box.clientWidth - 16)); };
+        drawC();
+        const onRs = () => { if (document.body.contains(box)) drawC(); else window.removeEventListener('resize', onRs); };
+        window.addEventListener('resize', onRs);
+        ov.addEventListener('click', e => {
+            const bar = e.target.closest('[data-bar]');
+            if (bar) {
+                const i = +bar.dataset.bar, r = x.rounds[i], t = x.teams[r.team] || {};
+                box.querySelectorAll('.bar.sel').forEach(q => q.classList.remove('sel'));
+                bar.querySelector('.bar').classList.add('sel');
+                tip.innerHTML = `<b>Runde ${perRound[i]}${t.name ? ', ' + esc(t.name) : ''}:</b> ${pts(r.score)}, ${bitsOf(r)}`;
+                return;
+            }
+            const rd = e.target.closest('[data-rd]');
+            if (rd) { const open = rd.getAttribute('aria-expanded') !== 'true'; rd.setAttribute('aria-expanded', String(open)); rd.nextElementSibling.hidden = !open; return; }
+            if (e.target.closest('[data-delsess]')) confirmDialog({ title: 'Spiel löschen?', text: 'Das Spiel verschwindet aus dem Verlauf. Die Gesamtstatistik bleibt unverändert.', ok: 'Löschen', onOk: () => { store.sessions = store.sessions.filter(q => q.id !== id); save(); closeAllSheets(); openStats(); } });
+        });
+    }
     function openStats() {
         const st = store.stats || emptyStats();
         const shown = st.ok + st.pass;
         const rate = shown ? Math.round(st.ok / shown * 100) : 0;
-        const cats = Object.entries(st.cats).map(([id, v]) => ({ c: catById(id), n: v.ok + v.pass, r: (v.ok + v.pass) ? v.ok / (v.ok + v.pass) : 0, ok: v.ok })).filter(x => x.c && x.n > 0).sort((a, b) => b.n - a.n).slice(0, 8);
-        const modes = MODES.map(m => ({ m, v: st.modes[m.id] })).filter(x => x.v && (x.v.ok + x.v.pass));
-        openSheet({
+        const cats = Object.entries(st.cats).map(([id, v]) => ({ c: catById(id), n: v.ok + v.pass, r: (v.ok + v.pass) ? v.ok / (v.ok + v.pass) : 0, ok: v.ok })).filter(q => q.c && q.n > 0).sort((p, q) => q.n - p.n).slice(0, 8);
+        const modes = MODES.map(m => ({ m, v: st.modes[m.id] })).filter(q => q.v && (q.v.ok + q.v.pass));
+        const ov = openSheet({
             title: 'Statistik',
             body: `<div class="kpis">
                     <div class="kpi"><b>${fmtN(st.rounds)}</b><small>Runden gespielt</small></div>
                     <div class="kpi"><b>${fmtN(st.ok)}</b><small>Begriffe erraten</small></div>
                     <div class="kpi"><b>${rate} %</b><small>Trefferquote</small></div>
-                    <div class="kpi"><b>${st.best ? st.best.score : '–'}</b><small>${st.best ? `Bestwert${st.best.team ? `, ${esc(st.best.team)}` : ''}` : 'Bestwert'}</small></div>
+                    <div class="kpi"><b>${fmtN(st.gold || 0)}</b><small>Goldkarten geholt</small></div>
+                    <div class="kpi"><b>${st.best ? st.best.score : '–'}</b><small>${st.best ? `Beste Runde${st.best.team ? `, ${esc(st.best.team)}` : ''}` : 'Beste Runde'}</small></div>
                 </div>
-                ${cats.length ? `<h3>Kategorien nach Trefferquote</h3><div class="bars">${cats.map(x => `<div class="bar-row"><span class="nm">${esc(x.c.icon)} ${esc(x.c.name)}</span><span class="tr"><i style="width:${Math.round(x.r * 100)}%;background:${x.c.color}"></i></span><em>${Math.round(x.r * 100)} %</em></div>`).join('')}</div>` : '<p class="sheet-text">Nach der ersten Runde erscheinen hier Auswertungen.</p>'}
-                ${modes.length ? `<h3>Spielmodi</h3><div class="bars">${modes.map(x => { const n = x.v.ok + x.v.pass, r = x.v.ok / n; return `<div class="bar-row"><span class="nm">${x.m.name}</span><span class="tr"><i style="width:${Math.round(r * 100)}%;background:var(--nut)"></i></span><em>${Math.round(r * 100)} %</em></div>`; }).join('')}</div>` : ''}
-                ${store.history.length ? `<h3>Letzte Runden</h3><div class="list">${store.history.slice(0, 10).map(h => `<div class="li"><span class="team-dot" style="background:${h.color || 'var(--nut)'};width:14px;height:14px"></span><div class="li-main"><b>${h.team ? esc(h.team) : 'Freies Spiel'}: ${h.score} ${Math.abs(h.score) === 1 ? 'Punkt' : 'Punkte'}</b><small>${fmtDate(h.date)}, ${h.ok} richtig, ${h.pass} gepasst, ${h.time} s</small></div></div>`).join('')}</div>` : ''}
+                <h3>Letzte Spiele${store.sessions.length ? ' (antippen zeigt Runden und Auswertung)' : ''}</h3>
+                ${store.sessions.length ? store.sessions.map(sessItem).join('') : '<p class="sheet-text">Nach dem ersten Spiel erscheint es hier mit allen Runden.</p>'}
+                ${cats.length ? `<h3>Kategorien nach Trefferquote</h3><div class="bars">${cats.map(q => `<div class="bar-row"><span class="nm">${esc(q.c.icon)} ${esc(q.c.name)}</span><span class="tr"><i style="width:${Math.round(q.r * 100)}%;background:${q.c.color}"></i></span><em>${Math.round(q.r * 100)} %</em></div>`).join('')}</div>` : ''}
+                ${modes.length ? `<h3>Spielmodi</h3><div class="bars">${modes.map(q => { const n = q.v.ok + q.v.pass, r = q.v.ok / n; return `<div class="bar-row"><span class="nm">${q.m.name}</span><span class="tr"><i style="width:${Math.round(r * 100)}%;background:var(--nut)"></i></span><em>${Math.round(r * 100)} %</em></div>`; }).join('')}</div>` : ''}
                 <p class="tiny" style="margin-top:10px">${fmtN(Object.keys(store.lastPlayed).length)} verschiedene Begriffe gespielt, ${fmtN(st.games)} Spiele gestartet.</p>`
         });
+        ov.addEventListener('click', e => { const b = e.target.closest('[data-sess]'); if (b) openSession(b.dataset.sess); });
     }
 
     // =======================================================
@@ -2245,7 +3167,10 @@
         const tile = t.closest('[data-cat]');
         if (tile && tile.closest('#cat-grid')) {
             if (tile._long) { tile._long = false; return; }
-            toggleIn(S().cats, tile.dataset.cat, false); save(); renderCats(); return;
+            toggleIn(S().cats, tile.dataset.cat, false); save(); renderCats();
+            const tc = catalog().byId[tile.dataset.cat];
+            if (tc && tc.adult && S().cats.includes(tc.id)) toast('18+ ist aktiv: nicht jugendfreie Begriffe sind im Stapel.', { ms: 3600 });
+            return;
         }
         const ri = t.closest('[data-ri]');
         if (ri && G.round) {
@@ -2272,9 +3197,9 @@
         else if (act === 'modes') openModes();
         else if (act === 'portrait-ok') { $('game').classList.add('portrait-ok'); setTimeout(() => { if (G.card) fitWord(); }, 60); }
         else if (act === 'newcat') newCategory();
-        else if (act === 'cat-all') { S().cats = catalog().list.map(c => c.id); save(); renderCats(); }
+        else if (act === 'cat-all') { S().cats = catalog().list.filter(c => !c.adult).map(c => c.id); save(); renderCats(); }
         else if (act === 'cat-none') { S().cats = []; save(); renderCats(); }
-        else if (act === 'cat-rand') { const ids = shuffle(catalog().list.filter(c => catCount(c) > 0).map(c => c.id)); S().cats = ids.slice(0, 3); save(); renderCats(); toast(`Zufallsmix: ${S().cats.map(id => catById(id).name).join(', ')}`); }
+        else if (act === 'cat-rand') { const ids = shuffle(catalog().list.filter(c => !c.adult && catCount(c) > 0).map(c => c.id)); S().cats = ids.slice(0, 3); save(); renderCats(); toast(`Zufallsmix: ${S().cats.map(id => esc(catById(id).name)).join(', ')}`); }
         else if (act === 'start') { audio(); if (G.phase === 'ready') beginCountdown(); }
         else if (act === 'leave') goHome();
         else if (act === 'pause') pauseGame();
@@ -2284,6 +3209,7 @@
         else if (act === 'next') nextFromResult();
         else if (act === 'home') goHome();
         else if (act === 'rematch') { const keep = S().teamsOn; leaveGame(false); if (keep) startGame(true); }
+        else if (act === 'sess-final' && G.session && G.session.hid) openSession(G.session.hid, false);
         else if (act === 'share-final' && G.session) { const order = G.session.teams.slice().sort((x, y) => y.score - x.score); shareText(`Kopfnuss – Endstand vom ${fmtDate(Date.now())}\n` + order.map((x, i) => `${i + 1}. ${x.name}: ${x.score}`).join('\n')); }
     });
     // Lange drücken auf eine Kategorie: Begriffe ansehen
@@ -2343,17 +3269,23 @@
     // =======================================================
     // Start
     // =======================================================
+    function normalizeSelection() {
+        // Kategorien, die es nicht mehr gibt, aus der Auswahl entfernen
+        const known = new Set(BUILTIN.map(c => c.id).concat(store.userCats.map(c => c.id)));
+        // 18+ ist nach jedem Start aus und muss bewusst angetippt werden
+        const adultIds = new Set(BUILTIN.filter(c => c.adult).map(c => c.id));
+        S().cats = S().cats.filter(id => known.has(id) && !adultIds.has(id));
+        if (!S().diffs.length) S().diffs = ['l', 'm'];
+        if (!S().modes.length) S().modes = ['talk'];
+    }
     function init() {
         document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', ICON[el.dataset.icon] || ''));
         $('logo').innerHTML = LOGO;
         document.querySelectorAll('.logo-sm').forEach(el => { el.innerHTML = LOGO; });
         const had = load();
         if (!store.stats) store.stats = emptyStats();
-        // Kategorien, die es nicht mehr gibt, aus der Auswahl entfernen
-        const known = new Set(BUILTIN.map(c => c.id).concat(store.userCats.map(c => c.id)));
-        S().cats = S().cats.filter(id => known.has(id));
-        if (!S().diffs.length) S().diffs = ['l', 'm'];
-        if (!S().modes.length) S().modes = ['talk'];
+        normalizeSelection();
+        if (store.history.length) { migrateHistory(); save(); }
         renderHome();
         if (!had) save();
         checkHashImport();
