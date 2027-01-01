@@ -180,8 +180,6 @@
         .av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; line-height: 1; flex: none; background: var(--s3); box-shadow: inset 0 0 0 2.5px var(--pc, var(--lamp)); }
         .dig { position: relative; width: min(100%, 380px); height: 310px; border-radius: 28px; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; box-shadow: 0 18px 44px rgba(0, 0, 0, .5); flex: none; cursor: pointer; }
         .dig .face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 22px 20px; background: var(--paper); color: var(--ink); }
-        .dig .face.f-mole { background: #FFE4DB; }
-        .dig .face.f-snake { background: #DDF3F5; }
         .dig .face small { font-size: 14px; font-weight: 800; color: #7A6450; }
         .dig .face .word { display: block; width: 100%; font-size: 44px; font-weight: 900; line-height: 1.04; letter-spacing: -.02em; margin: 6px 0 2px; overflow-wrap: normal; }
         .dig .face p { margin: 8px 0 0; font-size: 14.5px; color: #5A4636; line-height: 1.35; }
@@ -189,9 +187,10 @@
         .dig .face .extra { margin-top: 10px; font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: rgba(33, 23, 15, .08); line-height: 1.3; }
         .dig .face .ricon { display: block; width: 62px; height: 62px; margin-bottom: 2px; }
         .dig .face .ricon svg { width: 100%; height: 100%; display: block; }
-        .dig .cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; color: #F6E6D2; transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+        .dig .cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; color: #F6E6D2;
             background: radial-gradient(circle at 30% 35%, rgba(0, 0, 0, .22) 0 2.5px, transparent 3.5px) 0 0 / 23px 23px, radial-gradient(circle at 70% 70%, rgba(255, 240, 220, .07) 0 2px, transparent 3px) 0 0 / 17px 17px, radial-gradient(120% 80% at 50% 0%, #7A5638 0%, #5A3E29 55%, #3F2B1D 100%); }
-        .dig.open .cover { transform: translateY(101%); }
+        .dig.open .cover { transform: translateY(101%); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+        .dig:not(.open) .face { visibility: hidden; }
         .dig .cover svg { width: 110px; height: 92px; }
         .dig .cover b { font-size: 19px; font-weight: 850; }
         .dig .cover small { font-size: 13.5px; opacity: .85; }
@@ -209,7 +208,6 @@
         .event small { display: block; font-size: 12px; font-weight: 800; color: var(--lamp); }
         .event b { display: block; font-size: 17px; font-weight: 850; line-height: 1.2; }
         .event p { margin: 3px 0 0; color: var(--soft); font-size: 14px; line-height: 1.35; }
-        .event .reroll { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; color: var(--soft); flex: none; }
         .focus { margin-top: 12px; border-radius: 24px; padding: 18px 16px 16px; background: var(--s2); border: 1px solid var(--line); text-align: center; }
         .focus .av { width: 76px; height: 76px; font-size: 42px; margin: 0 auto 8px; }
         .focus h2 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -450,6 +448,61 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
+        /* Wühlkarte und Phasen */
+        .deal { display: flex; flex-direction: column; align-items: center; gap: 16px; perspective: 1100px; text-align: center; }
+        .deal-heading { margin-top: auto; padding-top: 10px; }
+        .deal-heading small, .wcard small, .asker small { font-size: 12px; font-weight: 850; text-transform: uppercase; letter-spacing: .11em; color: var(--lamp); }
+        .deal-heading h2 { font-size: 23px; margin: 4px 0 0; }
+        .wcard { position: relative; flex: none; width: min(100%, 350px); min-height: clamp(255px, 42vh, 418px); border-radius: 26px; padding: 28px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 15px 32px #0005, inset 0 0 0 6px var(--paper), inset 0 0 0 8px #9f754d; }
+        .wcard.back { background: repeating-linear-gradient(45deg, transparent 0 9px, #ffdb9810 9px 11px), radial-gradient(ellipse at center,#674326,#342116); color: var(--lamp); gap: 12px; transform: rotate(-3deg) scale(.96); }
+        .wcard.back svg { height: 100px; width: 100px; }
+        .wcard.back b { font-size: 28px; letter-spacing: -.02em; }
+        .wcard.back span { font-size: 24px; }
+        .wcard.front { background: linear-gradient(160deg,#fff8eb,var(--paper)); color: var(--ink); animation: unearth .48s cubic-bezier(.2,.8,.25,1) both; }
+        .wcard.front small { color: #825221; }
+        @keyframes unearth { 0% { transform: rotateY(-100deg) scale(.94); opacity: .3 } 100% { transform: none; opacity: 1 } }
+        .seal { font-size: 46px; line-height: 1; margin: 14px 0 10px; }
+        .wcard h2 { font-size: 26px; line-height: 1.1; margin: 0; overflow-wrap: anywhere; max-width: 100%; }
+        .wcard p { font-size: 16px; line-height: 1.4; margin: 12px 0 0; }
+        .example { border-top: 1px solid #82522144; margin-top: 14px; padding: 12px 0 0; font-size: 14px; color: #5b4530; }
+        .example strong { display: block; font-size: 12px; margin-bottom: 4px; }
+        .deal-note { max-width: 340px; font-size: 14px; color: var(--soft); margin: 2px 0 auto; }
+        #clues .event { position: sticky; top: 0; z-index: 3; }
+        .focus.sketch { padding: 10px; }
+        .sketch h2 { font-size: 20px; }
+        .sketch .cv-wrap { width: min(100%, 37vh); margin-bottom: 10px; }
+        .prompt { font-size: 19px; line-height: 1.35; color: var(--text); background: var(--s3); font-weight: 750; padding: 16px; margin: 12px auto; border-radius: 16px; }
+        .asker h2, .btn, .cv-hand b, .wbox b { overflow-wrap: anywhere; }
+        .asker .mini { min-height: 42px; }
+        #ask .bigtimer { height: 108px; width: 108px; }
+        #ask .bigtimer b { font-size: 26px; }
+        .poll-result { padding: 14px; background: var(--s2); border-radius: 16px; margin: 12px 0; }
+        .poll-result p { margin: 6px 0; overflow-wrap: anywhere; }
+        .poll-result small { color: var(--soft); }
+        .secret-guess { width: 100%; min-width: 0; border-radius: 16px; border: 1px solid var(--line2); padding: 14px; background: var(--s1); font-size: 18px; margin: 4px 0 12px; }
+        .dig .face .word, .dig .face .cat, .dig .face .extra { max-width: 100%; overflow-wrap: anywhere; }
+        .dig .face.f-mole .ricon { width: 42px; height: 42px; margin-bottom: 4px; }
+        .dig .face.f-mole .ricon svg { width: 42px; height: 42px; }
+        .elim { justify-content: safe center; }
+        .elim > * { flex-shrink: 0; }
+        .deal .wcard { overflow-wrap: anywhere; }
+        @media (max-width: 380px) {
+            .words { flex-direction: column; }
+            .wbox { flex: auto; }
+            .wcard.front { padding: 22px 18px; }
+            .deal { gap: 12px; }
+            .wcard h2 { font-size: 23px; }
+        }
+        @media (max-height: 560px) {
+            #clues .event { position: static; }
+            .deal { gap: 9px; }
+            .wcard { min-height: 185px; padding: 18px; }
+            .wcard.back svg { height: 60px; width: 60px; }
+            .seal { font-size: 28px; margin: 4px; }
+            .dig .face { padding: 8px 12px; }
+            .dig .face .ricon { display: none; }
+            .dig .face p, .dig .face .extra { font-size: 12px; margin-top: 3px; }
+        }
     </style>
 </head>
 <body>
@@ -457,7 +510,7 @@
 
     <section class="screen on" id="home" aria-label="Start">
         <header class="top">
-            <div class="brand"><span id="logo"></span><div><b>Maulwurf</b><small>Das Bluff-Spiel</small></div></div>
+            <div class="brand"><span id="logo"></span><div><b>Maulwurf</b><small>Das Bluff-Spiel · 2.0</small></div></div>
             <button class="ibtn" data-act="scores" aria-label="Rangliste" data-icon="trophy"></button>
             <button class="ibtn" data-act="settings" aria-label="Einstellungen" data-icon="gear"></button>
         </header>
@@ -478,25 +531,248 @@
     <script>
     'use strict';
     // =======================================================
-    // Wortpaare: [id, Name, Symbol, zeichenbar, "A/B|A/B|…"]
-    // =======================================================
+    // [Kategorie, Name, Symbol, Zeichenbegriffe, Gruppen mit einem indirekten Tipp für Blind]
     const CATS = [
-        ['essen', 'Essen & Trinken', '🍕', 1, `Kaffee/Tee|Butter/Margarine|Pizza/Flammkuchen|Döner/Dürüm|Ketchup/Mayonnaise|Bratwurst/Currywurst|Apfel/Birne|Zitrone/Limette|Honig/Marmelade|Brezel/Brötchen|Spaghetti/Lasagne|Pommes/Kroketten|Croissant/Brioche|Bier/Radler|Rotwein/Weißwein|Cola/Limonade|Schokolade/Nutella|Joghurt/Quark|Müsli/Cornflakes|Pfannkuchen/Waffeln|Kartoffelsalat/Nudelsalat|Burger/Hotdog|Gurke/Zucchini|Erdbeere/Himbeere|Kirsche/Pflaume|Salami/Schinken|Espresso/Cappuccino|Muffin/Cupcake|Popcorn/Chips|Knödel/Spätzle|Schnitzel/Frikadelle|Suppe/Eintopf|Sahne/Milch|Orange/Mandarine|Tomate/Paprika|Zwiebel/Knoblauch|Reis/Couscous|Gummibärchen/Lakritz|Spiegelei/Rührei|Senf/Meerrettich|Mozzarella/Feta|Sushi/Sashimi`],
-        ['tiere', 'Tiere', '🦔', 1, `Hund/Wolf|Katze/Luchs|Pferd/Esel|Kuh/Büffel|Maus/Ratte|Hase/Kaninchen|Krokodil/Alligator|Delfin/Wal|Biene/Wespe|Schmetterling/Motte|Frosch/Kröte|Löwe/Tiger|Eule/Uhu|Adler/Falke|Gans/Schwan|Hai/Orca|Igel/Stachelschwein|Maulwurf/Wühlmaus|Fuchs/Waschbär|Reh/Hirsch|Elefant/Nashorn|Affe/Gorilla|Spinne/Skorpion|Ameise/Termite|Papagei/Wellensittich|Hamster/Meerschweinchen|Schaf/Ziege|Huhn/Pute|Lama/Alpaka|Krake/Qualle|Flamingo/Storch|Kamel/Dromedar|Panda/Koala|Biber/Otter|Taube/Möwe|Seehund/Seelöwe|Schnecke/Nacktschnecke`],
-        ['haushalt', 'Haushalt & Wohnen', '🏠', 1, `Gabel/Löffel|Kissen/Decke|Sofa/Sessel|Spülmaschine/Waschmaschine|Staubsauger/Besen|Kühlschrank/Gefriertruhe|Toaster/Sandwichmaker|Zahnbürste/Zahnseide|Shampoo/Duschgel|Handtuch/Bademantel|Teller/Schüssel|Tasse/Becher|Schere/Messer|Kerze/Lampe|Fenster/Tür|Treppe/Leiter|Wecker/Küchenuhr|Regenschirm/Regenjacke|Schlüssel/Schloss|Bett/Hängematte|Badewanne/Dusche|Bügeleisen/Föhn|Spiegel/Bilderrahmen|Kochtopf/Pfanne|Wasserkocher/Kaffeemaschine|Teppich/Fußmatte|Vorhang/Jalousie|Klopapier/Taschentuch|Schwamm/Lappen|Waschbecken/Spüle|Heizung/Kamin|Lichtschalter/Steckdose|Briefkasten/Klingel|Mülleimer/Papierkorb`],
-        ['berufe', 'Berufe', '👷', 0, `Arzt/Zahnarzt|Lehrer/Erzieher|Polizist/Feuerwehrmann|Koch/Bäcker|Pilot/Kapitän|Friseur/Kosmetikerin|Maurer/Dachdecker|Richter/Anwalt|Journalist/Moderator|Kellner/Barkeeper|Taxifahrer/Busfahrer|Elektriker/Klempner|Programmierer/Hacker|Verkäufer/Kassierer|Postbote/Paketbote|Gärtner/Bauer|Sänger/Rapper|Schauspieler/Komiker|Detektiv/Spion|Tierarzt/Zoowärter|Metzger/Fischhändler|Bankberater/Versicherungsvertreter|Hausmeister/Handwerker|Bürgermeister/Bundeskanzler|Zauberer/Clown|Fotograf/Kameramann|Model/Influencer|Krankenpfleger/Sanitäter|Architekt/Bauingenieur|Steuerberater/Buchhalter|Trainer/Schiedsrichter|Astronaut/Taucher`],
-        ['sport', 'Sport', '⚽', 1, `Fußball/Handball|Tennis/Badminton|Skifahren/Snowboarden|Schwimmen/Tauchen|Joggen/Walken|Yoga/Pilates|Boxen/Ringen|Golf/Minigolf|Bowling/Kegeln|Radfahren/Mountainbiken|Klettern/Bouldern|Surfen/Segeln|Darts/Billard|Basketball/Volleyball|Eishockey/Hockey|Rudern/Kanu|Tischtennis/Squash|Turnen/Akrobatik|Marathon/Triathlon|Hantel/Kettlebell|Schlittschuh/Inliner|Weitsprung/Hochsprung|Elfmeter/Freistoß|Torwart/Verteidiger|Olympia/Weltmeisterschaft|Formel 1/Rallye|Skispringen/Langlauf|Karate/Judo|Fechten/Bogenschießen|Fallschirmspringen/Bungee-Jumping`],
-        ['freizeit', 'Hobbys & Freizeit', '🎨', 0, `Schach/Dame|Puzzle/Lego|Kino/Theater|Zelten/Glamping|Angeln/Jagen|Karaoke/Disco|Tanzen/Zumba|Malen/Zeichnen|Stricken/Häkeln|Kochen/Backen|Fotografieren/Filmen|Lesen/Hörbuch|Wandern/Spazieren|Grillen/Picknick|Videospiele/Brettspiele|Sudoku/Kreuzworträtsel|Flohmarkt/Basar|Freizeitpark/Jahrmarkt|Achterbahn/Riesenrad|Escape Room/Lasertag|Konzert/Festival|Sauna/Dampfbad|Spieleabend/Kneipenquiz|Kartenspiel/Würfelspiel|Basteln/Töpfern|Gärtnern/Rasenmähen|Shoppen/Bummeln|Tretboot/Ruderboot`],
-        ['orte', 'Orte & Reisen', '🗺️', 0, `Strand/See|Berg/Hügel|Hotel/Hostel|Flughafen/Bahnhof|Paris/London|Italien/Spanien|Berlin/Hamburg|München/Wien|Insel/Halbinsel|Wüste/Steppe|Wald/Park|Schloss/Burg|Museum/Galerie|Freibad/Hallenbad|Kreuzfahrt/Fähre|Supermarkt/Kiosk|Bäckerei/Konditorei|Zoo/Zirkus|New York/Las Vegas|Venedig/Amsterdam|Alpen/Schwarzwald|Nordsee/Ostsee|Mallorca/Ibiza|Dorf/Kleinstadt|Autobahn/Landstraße|Brücke/Tunnel|Leuchtturm/Windmühle|Dom/Kapelle|Parkhaus/Tiefgarage|Campingplatz/Ferienhaus|Rom/Athen|Schweden/Norwegen`],
-        ['technik', 'Technik & Internet', '📱', 1, `Handy/Tablet|Laptop/Computer|WhatsApp/Telegram|Netflix/YouTube|Instagram/TikTok|Kopfhörer/Lautsprecher|Drucker/Scanner|Maus/Touchpad|Fernseher/Beamer|E-Mail/Brief|USB-Stick/Festplatte|WLAN/Bluetooth|Smartwatch/Fitnessarmband|Akku/Powerbank|Kamera/Webcam|Passwort/PIN|Google/Wikipedia|Excel/Word|Teams/Zoom|Siri/Alexa|Spotify/Radio|Selfie/Porträtfoto|Ladekabel/Netzteil|Tastatur/Fernbedienung|Roboter/Drohne|Navi/Landkarte|App/Website|Update/Neustart|Cloud/Server|Virus/Spam|Emoji/Sticker|Podcast/Radiosendung`],
-        ['film', 'Film & Fernsehen', '🎬', 0, `Harry Potter/Herr der Ringe|Star Wars/Star Trek|Batman/Superman|Spider-Man/Iron Man|Micky Maus/Donald Duck|Tatort/Polizeiruf 110|Titanic/Avatar|James Bond/Mission Impossible|Shrek/Ice Age|Die Simpsons/Futurama|Friends/How I Met Your Mother|Die Eiskönigin/Rapunzel|König der Löwen/Dschungelbuch|Indiana Jones/Fluch der Karibik|Zombie/Vampir|Komödie/Drama|Horrorfilm/Thriller|Oscar/Bambi|Kino/Autokino|Asterix/Obelix|Pumuckl/Sams|Biene Maja/Heidi|Sesamstraße/Sendung mit der Maus|Wer wird Millionär/Quizduell|Dschungelcamp/Big Brother|Sherlock Holmes/Miss Marple|Darth Vader/Voldemort|Gandalf/Dumbledore|Hogwarts/Narnia|Super Mario/Sonic|Pikachu/Hello Kitty|Sitcom/Seifenoper`],
-        ['musik', 'Musik', '🎸', 1, `Gitarre/E-Bass|Klavier/Orgel|Geige/Cello|Trompete/Posaune|Schlagzeug/Trommel|Rap/Hip-Hop|Schlager/Volksmusik|Konzert/Musical|Chor/Band|Mikrofon/Megafon|Flöte/Mundharmonika|DJ/Dirigent|Oper/Operette|Ballett/Breakdance|Rock/Metal|Pop/Techno|Karaoke/Playback|Schallplatte/CD|Plattenspieler/Kassettenrekorder|Hymne/Kinderlied|Akkordeon/Dudelsack|Xylophon/Glockenspiel|Mozart/Beethoven|Elvis/Michael Jackson|Eurovision/Grammy|Beatles/Rolling Stones|Notenblatt/Songtext|Harfe/Ukulele`],
-        ['natur', 'Natur & Wetter', '🌿', 1, `Regen/Schnee|Gewitter/Sturm|Sonne/Mond|Nebel/Wolke|Fluss/Bach|Meer/Ozean|Vulkan/Geysir|Blitz/Donner|Regenbogen/Polarlicht|Rose/Tulpe|Tanne/Fichte|Eiche/Buche|Kaktus/Aloe Vera|Pilz/Moos|Sand/Kies|Hagel/Graupel|Wasserfall/Springbrunnen|Höhle/Bergwerk|Stern/Planet|Komet/Sternschnuppe|Gletscher/Eisberg|Sonnenblume/Gänseblümchen|Löwenzahn/Pusteblume|Baum/Busch|Erdbeben/Tsunami|Sonnenaufgang/Sonnenuntergang|Herbst/Frühling|Tornado/Hurrikan|Lagerfeuer/Kaminfeuer|Wiese/Feld|Teich/Pfütze|Muschel/Seestern`],
-        ['kleidung', 'Mode & Kleidung', '👕', 1, `Mütze/Cap|Schal/Krawatte|Jeans/Jogginghose|Pullover/Hoodie|Sneaker/Sandalen|Stiefel/Gummistiefel|Rock/Kleid|Hemd/T-Shirt|Gürtel/Hosenträger|Handschuhe/Fäustlinge|Brille/Sonnenbrille|Ring/Armband|Badehose/Bikini|Schlafanzug/Nachthemd|Rucksack/Handtasche|Socken/Strumpfhose|Anzug/Smoking|Weste/Jacke|Hut/Helm|Krone/Diadem|Ohrringe/Halskette|Lippenstift/Nagellack|Parfum/Deo|Regenmantel/Poncho|Flip-Flops/Hausschuhe|Lederhose/Dirndl|Tattoo/Piercing|Perücke/Haarreif|Fliege/Einstecktuch|Bademütze/Taucherbrille`],
-        ['feste', 'Feste & Silvester', '🎆', 1, `Sekt/Champagner|Raclette/Fondue|Böller/Rakete|Wunderkerze/Fackel|Glücksschwein/Kleeblatt|Bleigießen/Wachsgießen|Neujahrsvorsatz/Wunschzettel|Konfetti/Luftschlangen|Partyhut/Pappnase|Kater/Muskelkater|Feuerwerk/Lasershow|Silvester/Neujahr|Karneval/Halloween|Ostern/Pfingsten|Weihnachtsbaum/Adventskranz|Geburtstag/Jubiläum|Polterabend/Junggesellenabschied|Geschenk/Gutschein|Luftballon/Seifenblase|Torte/Kuchen|Glühwein/Feuerzangenbowle|Plätzchen/Stollen|Nikolaus/Weihnachtsmann|Wichteln/Bescherung|Countdown/Stoppuhr|Mitternacht/Morgengrauen|Hochzeit/Verlobung|Dinner for One/Drei Haselnüsse für Aschenbrödel|Tanzfläche/Bar|Osterei/Schokohase|Lebkuchen/Spekulatius|Kostüm/Maske`],
-        ['dtl', 'Typisch deutsch', '🥨', 0, `Schrebergarten/Balkon|Formular/Antrag|Pfand/Leergut|Autobahn/Bundesstraße|Feierabend/Wochenende|Kaffee und Kuchen/Brunch|Gelber Sack/Biotonne|Sonntagsruhe/Mittagsruhe|Oktoberfest/Cannstatter Wasen|Kuckucksuhr/Gartenzwerg|Weißwurst/Leberkäse|Ordnungsamt/Finanzamt|Bausparvertrag/Riester-Rente|Kehrwoche/Frühjahrsputz|Stammtisch/Vereinsheim|Schützenfest/Kirmes|ICE/Regionalbahn|Ampel/Zebrastreifen|Rasenmäher/Laubbläser|Gartenzaun/Hecke|Sauerkraut/Rotkohl|Maultaschen/Ravioli|Kölsch/Alt|Kaffeefahrt/Butterfahrt|Parkscheibe/Parkschein|Bierdeckel/Bierkasten|Tatort-Abend/Sportschau|Sandalen mit Socken/Funktionsjacke`],
-        ['buero', 'Büro & Schule', '💼', 0, `Meeting/Telefonkonferenz|Chef/Kollege|Urlaub/Homeoffice|Kaffeemaschine/Wasserspender|Kugelschreiber/Bleistift|Ordner/Mappe|Post-it/Notizblock|Montag/Freitag|Bewerbung/Kündigung|Präsentation/Referat|Lineal/Geodreieck|Radiergummi/Tintenkiller|Tafel/Whiteboard|Zeugnis/Urkunde|Hausaufgaben/Klassenarbeit|Kantine/Mensa|Schreibtisch/Stehpult|Kopierer/Faxgerät|Praktikant/Azubi|Deadline/Termin|Betriebsausflug/Weihnachtsfeier|Klassenfahrt/Wandertag|Lehrerzimmer/Sekretariat|Taschenrechner/Rechenschieber|Stempel/Unterschrift|Gehaltserhöhung/Beförderung|IT-Support/Hausmeister|Elternabend/Sprechstunde|Laptoptasche/Aktenkoffer|Großraumbüro/Einzelbüro`],
-        ['kinder', 'Kinderleicht', '🧸', 1, `Rutsche/Schaukel|Teddy/Puppe|Bauklötze/Murmeln|Kreide/Buntstift|Sandkasten/Planschbecken|Laterne/Taschenlampe|Dinosaurier/Drache|Prinzessin/Königin|Pirat/Ritter|Einhorn/Pegasus|Zauberer/Hexe|Schneemann/Sandburg|Roller/Laufrad|Ball/Frisbee|Kuscheltier/Schmusetuch|Bilderbuch/Comic|Kasperle/Clown|Fischstäbchen/Chicken Nuggets|Eis am Stiel/Lolli|Wasserpistole/Wasserbombe|Trampolin/Hüpfburg|Gespenst/Monster|Feuerwehrauto/Krankenwagen|Bagger/Traktor|Schatzkarte/Kompass|Superheld/Roboter|Verstecken/Fangen|Fee/Elfe`]
+        ["essen", "Essen & Trinken", "🍕", ["Kaffee", "Tee", "Butter", "Margarine", "Pizza", "Flammkuchen", "Döner", "Dürüm", "Ketchup", "Mayonnaise", "Bratwurst", "Currywurst", "Apfel", "Birne", "Zitrone", "Limette", "Honig", "Marmelade", "Brezel", "Brötchen", "Spaghetti", "Lasagne", "Pommes", "Kroketten", "Croissant", "Brioche", "Bier", "Radler", "Rotwein", "Weißwein", "Cola", "Limonade", "Schokolade", "Nutella", "Joghurt", "Quark", "Müsli", "Cornflakes", "Pfannkuchen", "Waffeln", "Kartoffelsalat", "Nudelsalat", "Burger", "Hotdog", "Gurke", "Zucchini", "Erdbeere", "Himbeere", "Kirsche", "Pflaume", "Salami", "Schinken", "Espresso", "Cappuccino", "Muffin", "Cupcake", "Popcorn", "Chips", "Knödel", "Spätzle", "Schnitzel", "Frikadelle", "Suppe", "Eintopf", "Sahne", "Milch", "Orange", "Mandarine", "Tomate", "Paprika", "Zwiebel", "Knoblauch", "Reis", "Couscous", "Gummibärchen", "Lakritz", "Spiegelei", "Rührei", "Senf", "Meerrettich", "Mozzarella", "Feta", "Sushi", "Sashimi"], [
+            ["Am Frühstückstisch", ["Kaffee", "Espresso", "Cappuccino", "Latte macchiato", "Milchkaffee"]],
+            ["Für kalte Tage", ["Früchtetee", "Kräutertee", "Schwarztee", "Grüntee", "Chai"]],
+            ["Auf frischem Brot", ["Butter", "Margarine", "Frischkäse", "Kräuterbutter"]],
+            ["Unterwegs auf die Hand", ["Döner", "Dürüm", "Gyros", "Pita", "Falafel"]],
+            ["Zum Teilen aus dem Ofen", ["Pizza", "Flammkuchen", "Pizzabrot", "Focaccia"]],
+            ["Beim Grillabend", ["Ketchup", "Mayonnaise", "Senf", "Grillsoße", "Remoulade"]],
+            ["Am Imbissstand", ["Bratwurst", "Currywurst", "Bockwurst", "Krakauer"]],
+            ["Süßer Brotbelag", ["Honig", "Marmelade", "Nusscreme", "Pflaumenmus"]],
+            ["Direkt vom Bäcker", ["Brezel", "Laugenstange", "Laugenbrötchen", "Laugenzopf"]],
+            ["Mit einer Soße", ["Spaghetti", "Penne", "Tagliatelle", "Fusilli", "Tortellini"]],
+            ["Als knusprige Beilage", ["Pommes", "Kroketten", "Kartoffelecken", "Rösti"]],
+            ["Mit der Hand geschält", ["Orange", "Mandarine", "Clementine", "Blutorange"]],
+            ["Zum Löffeln", ["Joghurt", "Quark", "Skyr", "Pudding"]],
+            ["Süß aus der Pfanne", ["Pfannkuchen", "Crêpe", "Pancake", "Kaiserschmarrn"]],
+            ["Auf dem Partybuffet", ["Kartoffelsalat", "Nudelsalat", "Reissalat", "Couscoussalat"]],
+            ["Im Kuchenschaufenster", ["Muffin", "Cupcake", "Brownie", "Mini-Gugelhupf"]],
+            ["Ein kleiner Snack", ["Chips", "Salzstangen", "Popcorn", "Erdnüsse"]],
+            ["Beim Sonntagsfrühstück", ["Spiegelei", "Rührei", "Omelett", "gekochtes Ei"]],
+            ["Im kleinen Glas", ["Sekt", "Champagner", "Prosecco", "Crémant"]],
+            ["Aus der Eisdiele", ["Vanilleeis", "Milcheis", "Stracciatella", "Joghurteis"]],
+            ["Aus einer großen Schüssel", ["Müsli", "Cornflakes", "Granola", "Haferflocken"]],
+            ["Auf dem Käsebrett", ["Gouda", "Emmentaler", "Edamer", "Bergkäse"]],
+            ["Frisch und fruchtig", ["Erdbeere", "Himbeere", "Brombeere", "Heidelbeere"]],
+            ["In einer Schale serviert", ["Suppe", "Eintopf", "Brühe", "Cremesuppe"]]
+        ]],
+        ["tiere", "Tiere", "🦔", ["Hund", "Wolf", "Katze", "Luchs", "Pferd", "Esel", "Kuh", "Büffel", "Maus", "Ratte", "Hase", "Kaninchen", "Krokodil", "Alligator", "Delfin", "Wal", "Biene", "Wespe", "Schmetterling", "Motte", "Frosch", "Kröte", "Löwe", "Tiger", "Eule", "Uhu", "Adler", "Falke", "Gans", "Schwan", "Hai", "Orca", "Igel", "Stachelschwein", "Maulwurf", "Wühlmaus", "Fuchs", "Waschbär", "Reh", "Hirsch", "Elefant", "Nashorn", "Affe", "Gorilla", "Spinne", "Skorpion", "Ameise", "Termite", "Papagei", "Wellensittich", "Hamster", "Meerschweinchen", "Schaf", "Ziege", "Huhn", "Pute", "Lama", "Alpaka", "Krake", "Qualle", "Flamingo", "Storch", "Kamel", "Dromedar", "Panda", "Koala", "Biber", "Otter", "Taube", "Möwe", "Seehund", "Seelöwe", "Schnecke", "Nacktschnecke"], [
+            ["Im Rudel unterwegs", ["Hund", "Wolf", "Schakal", "Kojote"]],
+            ["Auf leisen Pfoten", ["Katze", "Luchs", "Wildkatze", "Puma"]],
+            ["Auf der Weide", ["Pferd", "Esel", "Pony", "Maultier"]],
+            ["Rund um den Stall", ["Kuh", "Büffel", "Bison", "Ochse"]],
+            ["Winzige Pfoten", ["Maus", "Ratte", "Hamster", "Rennmaus"]],
+            ["Oft in der Dämmerung aktiv", ["Hase", "Kaninchen", "Feldhase", "Wildkaninchen"]],
+            ["Am Ufer auf der Lauer", ["Krokodil", "Alligator", "Kaiman"]],
+            ["Zum Atmen nach oben", ["Delfin", "Wal", "Orca", "Schweinswal"]],
+            ["An warmen Tagen im Garten", ["Biene", "Wespe", "Hummel", "Hornisse"]],
+            ["Im und am Teich", ["Frosch", "Kröte", "Unke", "Laubfrosch"]],
+            ["Große Raubkatzen", ["Löwe", "Tiger", "Leopard", "Gepard", "Jaguar"]],
+            ["Nachts auf der Jagd", ["Schleiereule", "Uhu", "Waldkauz", "Steinkauz"]],
+            ["Hoch über dem Feld", ["Adler", "Falke", "Bussard", "Milan"]],
+            ["In der Nähe von Wasser", ["Gans", "Schwan", "Ente", "Blässhuhn"]],
+            ["Geschickte Kletterer", ["Gorilla", "Schimpanse", "Orang-Utan", "Bonobo"]],
+            ["In der Herde", ["Schaf", "Ziege", "Widder", "Steinbock"]],
+            ["Zwischen Felsen und Wellen", ["Seehund", "Seelöwe", "Seebär", "Walross"]],
+            ["Tragen ihr Gepäck", ["Lama", "Alpaka", "Vikunja", "Guanako"]],
+            ["Im Garten unter der Erde", ["Maulwurf", "Wühlmaus", "Feldmaus", "Spitzmaus"]]
+        ]],
+        ["haushalt", "Haushalt & Wohnen", "🏠", ["Gabel", "Löffel", "Kissen", "Decke", "Sofa", "Sessel", "Spülmaschine", "Waschmaschine", "Staubsauger", "Besen", "Kühlschrank", "Gefriertruhe", "Toaster", "Sandwichmaker", "Zahnbürste", "Zahnseide", "Shampoo", "Duschgel", "Handtuch", "Bademantel", "Teller", "Schüssel", "Tasse", "Becher", "Schere", "Messer", "Kerze", "Lampe", "Fenster", "Tür", "Treppe", "Leiter", "Wecker", "Küchenuhr", "Regenschirm", "Regenjacke", "Schlüssel", "Schloss", "Bett", "Hängematte", "Badewanne", "Dusche", "Bügeleisen", "Föhn", "Spiegel", "Bilderrahmen", "Kochtopf", "Pfanne", "Wasserkocher", "Kaffeemaschine", "Teppich", "Fußmatte", "Vorhang", "Jalousie", "Klopapier", "Taschentuch", "Schwamm", "Lappen", "Waschbecken", "Spüle", "Heizung", "Kamin", "Lichtschalter", "Steckdose", "Briefkasten", "Klingel", "Mülleimer", "Papierkorb"], [
+            ["Auf dem gedeckten Tisch", ["Gabel", "Messer", "Löffel", "Teelöffel"]],
+            ["Für einen gemütlichen Abend", ["Sofa", "Sessel", "Schaukelstuhl", "Sitzsack"]],
+            ["Gegen Krümel", ["Besen", "Handfeger", "Staubsauger", "Saugroboter"]],
+            ["Schnell etwas Warmes", ["Toaster", "Sandwichmaker", "Waffeleisen", "Kontaktgrill"]],
+            ["Im Badezimmer", ["Duschgel", "Shampoo", "Flüssigseife", "Badezusatz"]],
+            ["Zum Servieren", ["Teller", "Schüssel", "Schale", "Platte"]],
+            ["Aus dem Küchenschrank", ["Tasse", "Becher", "Trinkglas", "Teeglas"]],
+            ["Für gemütliches Licht", ["Kerze", "Teelicht", "Windlicht", "Laterne"]],
+            ["Damit man höher kommt", ["Treppe", "Leiter", "Trittleiter", "Stufenhocker"]],
+            ["Weckt am Morgen", ["Wecker", "Radiowecker", "Handywecker", "Lichtwecker"]],
+            ["Für regnerische Tage", ["Regenschirm", "Regenjacke", "Poncho", "Regenmantel"]],
+            ["Zur Entspannung", ["Badewanne", "Dusche", "Whirlpool", "Dampfdusche"]],
+            ["Auf dem Herd", ["Kochtopf", "Pfanne", "Wok", "Bräter"]],
+            ["Vor dem Fenster", ["Vorhang", "Jalousie", "Rollo", "Gardine"]],
+            ["Beim Saubermachen", ["Schwamm", "Lappen", "Mikrofasertuch", "Spülbürste"]],
+            ["Für die persönliche Ablage", ["Kommode", "Regal", "Schrank", "Sideboard"]]
+        ]],
+        ["berufe", "Berufe", "👷", [], [
+            ["Hilfe bei Beschwerden", ["Arzt", "Physiotherapeut", "Heilpraktiker", "Chiropraktiker"]],
+            ["Jeden Tag etwas vermitteln", ["Lehrer", "Erzieher", "Dozent", "Nachhilfelehrer"]],
+            ["Beim Einsatz mit Blaulicht", ["Polizist", "Feuerwehrmann", "Sanitäter", "Notarzt"]],
+            ["Frisch zubereitet", ["Koch", "Bäcker", "Konditor", "Patissier"]],
+            ["Reisen mit Verantwortung", ["Pilot", "Kapitän", "Lokführer", "Busfahrer"]],
+            ["Im Salon", ["Friseur", "Barbier", "Visagist", "Kosmetiker"]],
+            ["Auf der Baustelle", ["Maurer", "Dachdecker", "Zimmermann", "Gerüstbauer"]],
+            ["Im Gerichtssaal", ["Richter", "Anwalt", "Staatsanwalt", "Schöffe"]],
+            ["Rund um Nachrichten", ["Journalist", "Reporter", "Redakteur", "Korrespondent"]],
+            ["Lange auf den Beinen", ["Kellner", "Barkeeper", "Barista", "Sommelier"]],
+            ["Mit Software beschäftigt", ["Programmierer", "Softwaretester", "Webentwickler", "Systemadministrator"]],
+            ["Mit einer Lieferung unterwegs", ["Postbote", "Paketbote", "Fahrradkurier", "Pizzabote"]],
+            ["Medienproduktion", ["Fotograf", "Kameramann", "Regisseur", "Videograf"]],
+            ["Berät bei Zahlen", ["Steuerberater", "Buchhalter", "Wirtschaftsprüfer", "Controller"]]
+        ]],
+        ["sport", "Sport", "⚽", ["Fußball", "Handball", "Tennis", "Badminton", "Skifahren", "Snowboarden", "Schwimmen", "Tauchen", "Joggen", "Walken", "Yoga", "Pilates", "Boxen", "Ringen", "Golf", "Minigolf", "Bowling", "Kegeln", "Radfahren", "Mountainbiken", "Klettern", "Bouldern", "Surfen", "Segeln", "Darts", "Billard", "Basketball", "Volleyball", "Eishockey", "Hockey", "Rudern", "Kanu", "Tischtennis", "Squash", "Turnen", "Akrobatik", "Marathon", "Triathlon", "Hantel", "Kettlebell", "Schlittschuh", "Inliner", "Weitsprung", "Hochsprung", "Elfmeter", "Freistoß", "Torwart", "Verteidiger", "Olympia", "Weltmeisterschaft", "Formel 1", "Rallye", "Skispringen", "Langlauf", "Karate", "Judo", "Fechten", "Bogenschießen", "Fallschirmspringen", "Bungee-Jumping"], [
+            ["Mit Schläger und Netz", ["Tennis", "Badminton", "Tischtennis", "Padel"]],
+            ["Zwei Mannschaften und ein Ball", ["Fußball", "Handball", "Basketball", "Volleyball"]],
+            ["Im Schnee unterwegs", ["Skifahren", "Snowboarden", "Langlauf", "Schlittenfahren"]],
+            ["Im Wasser unterwegs", ["Schwimmen", "Tauchen", "Schnorcheln", "Apnoetauchen"]],
+            ["Im eigenen Tempo unterwegs", ["Joggen", "Walken", "Wandern", "Spazieren"]],
+            ["Beweglichkeit und Kontrolle", ["Yoga", "Pilates", "Gymnastik", "Stretching"]],
+            ["Im Zweikampf", ["Boxen", "Judo", "Ringen", "Karate"]],
+            ["Möglichst wenige Versuche", ["Golf", "Minigolf", "Discgolf"]],
+            ["Präzision beim Rollen", ["Bowling", "Kegeln", "Boule", "Boccia"]],
+            ["Auf zwei Rädern", ["Mountainbiken", "Rennradfahren", "BMX", "Gravelbiken"]],
+            ["Hoch hinaus", ["Klettern", "Bouldern", "Eisklettern", "Sportklettern"]],
+            ["Mit Wind und Wasser", ["Windsurfen", "Kitesurfen", "Segeln", "Wellenreiten"]],
+            ["Mit Muskelkraft übers Wasser", ["Rudern", "Kanufahren", "Kajakfahren", "Stand-up-Paddling"]],
+            ["Im Fitnessstudio", ["Kurzhantel", "Langhantel", "Kettlebell", "Medizinball"]],
+            ["Anlauf nehmen", ["Weitsprung", "Hochsprung", "Dreisprung", "Stabhochsprung"]],
+            ["Auf dem Fußballfeld", ["Elfmeter", "Freistoß", "Eckball", "Abstoß"]]
+        ]],
+        ["freizeit", "Hobbys & Freizeit", "🎨", [], [
+            ["Strategie am Tisch", ["Schach", "Dame", "Mühle", "Go"]],
+            ["Auf einem Ausflug mit Publikum", ["Kino", "Theater", "Musical", "Konzert"]],
+            ["Übernachten in der Natur", ["Zelten", "Glamping", "Camping", "Biwakieren"]],
+            ["Ein kreativer Nachmittag", ["Malen", "Zeichnen", "Skizzieren", "Aquarellieren"]],
+            ["Mit Faden und Geduld", ["Stricken", "Häkeln", "Nähen", "Sticken"]],
+            ["Die Küche wird gebraucht", ["Kochen", "Backen", "Grillen", "Braten"]],
+            ["Zum Festhalten von Erinnerungen", ["Fotografieren", "Filmen", "Polaroidfotografie", "Videodreh"]],
+            ["Unterwegs mit einer Geschichte", ["Lesen", "Hörbuch", "Hörspiel", "Podcast"]],
+            ["Ein Rätsel lösen", ["Sudoku", "Kreuzworträtsel", "Quiz", "Knobelaufgabe"]],
+            ["Ein Bummel zwischen Ständen", ["Flohmarkt", "Basar", "Trödelmarkt", "Antikmarkt"]],
+            ["Im Freizeitpark", ["Achterbahn", "Riesenrad", "Karussell", "Autoscooter"]],
+            ["Entspannung mit Wärme", ["Sauna", "Dampfbad", "Infrarotkabine", "Whirlpool"]],
+            ["Ein geselliger Abend", ["Spieleabend", "Kneipenquiz", "Karaokeabend", "Krimidinner"]]
+        ]],
+        ["orte", "Orte & Reisen", "🗺️", [], [
+            ["Auf der Suche nach einem Zimmer", ["Hotel", "Hostel", "Pension", "Ferienwohnung", "Jugendherberge"]],
+            ["Für die Weiterreise", ["Flughafen", "Bahnhof", "Fährterminal", "Busbahnhof"]],
+            ["Am Wasser entspannen", ["Strand", "Badesee", "Freibad", "Badestelle"]],
+            ["Ein Städtetrip", ["Paris", "London", "Berlin", "Wien", "Amsterdam"]],
+            ["Ein Urlaub im Süden", ["Italien", "Spanien", "Griechenland", "Portugal"]],
+            ["Ein Ausflug ins Grüne", ["Wald", "Park", "Naturschutzgebiet", "Botanischer Garten"]],
+            ["Historische Mauern", ["Schloss", "Burg", "Festung", "Palast"]],
+            ["Kultur am Wochenende", ["Museum", "Galerie", "Ausstellung", "Kunsthalle"]],
+            ["Mit Badetasche unterwegs", ["Freibad", "Hallenbad", "Therme", "Erlebnisbad"]],
+            ["Mit Gepäck übers Wasser", ["Kreuzfahrtschiff", "Fähre", "Segelschiff", "Hausboot"]],
+            ["Beim Einkaufen", ["Supermarkt", "Discounter", "Dorfladen", "Biomarkt"]],
+            ["Ein Ziel am Meer", ["Nordsee", "Ostsee", "Atlantik", "Mittelmeer"]],
+            ["Mit dem Auto unterwegs", ["Autobahn", "Landstraße", "Bundesstraße", "Schnellstraße"]],
+            ["Zu Fuß durch kleine Gassen", ["Dorf", "Kleinstadt", "Altstadt", "Bergdorf"]],
+            ["Ein Urlaub auf einer Insel", ["Mallorca", "Ibiza", "Menorca", "Formentera"]]
+        ]],
+        ["technik", "Technik & Internet", "📱", ["Handy", "Tablet", "Laptop", "Computer", "WhatsApp", "Telegram", "Netflix", "YouTube", "Instagram", "TikTok", "Kopfhörer", "Lautsprecher", "Drucker", "Scanner", "Maus", "Touchpad", "Fernseher", "Beamer", "E-Mail", "Brief", "USB-Stick", "Festplatte", "WLAN", "Bluetooth", "Smartwatch", "Fitnessarmband", "Akku", "Powerbank", "Kamera", "Webcam", "Passwort", "PIN", "Google", "Wikipedia", "Excel", "Word", "Teams", "Zoom", "Siri", "Alexa", "Spotify", "Radio", "Selfie", "Porträtfoto", "Ladekabel", "Netzteil", "Tastatur", "Fernbedienung", "Roboter", "Drohne", "Navi", "Landkarte", "App", "Website", "Update", "Neustart", "Cloud", "Server", "Virus", "Spam", "Emoji", "Sticker", "Podcast", "Radiosendung"], [
+            ["Zum Arbeiten unterwegs", ["Laptop", "Tablet", "Notebook", "Convertible"]],
+            ["Zum Nachrichtenschreiben", ["WhatsApp", "Signal", "Telegram", "Threema"]],
+            ["Für einen Filmabend", ["Netflix", "Prime Video", "Disney Plus", "Apple TV Plus"]],
+            ["Für kurze Videos", ["Instagram", "TikTok", "YouTube", "Snapchat"]],
+            ["Beim Musikhören", ["Kopfhörer", "Ohrhörer", "Headset", "Lautsprecher"]],
+            ["Rund um Papier", ["Drucker", "Scanner", "Kopierer", "Multifunktionsgerät"]],
+            ["Für die Bedienung am Bildschirm", ["Maus", "Touchpad", "Trackball", "Grafiktablett"]],
+            ["Mobile Datenablage", ["USB-Stick", "Festplatte", "Speicherkarte", "externe SSD"]],
+            ["Drahtlose Verbindung", ["WLAN", "Bluetooth", "NFC", "Infrarot"]],
+            ["Am Handgelenk", ["Smartwatch", "Fitnessarmband", "Sportuhr", "Schrittzähler"]],
+            ["Für den Zugang", ["Passwort", "PIN", "Passphrase", "Entsperrmuster"]],
+            ["Im virtuellen Meeting", ["Teams", "Zoom", "Google Meet", "Webex"]],
+            ["Reagiert auf Sprache", ["Siri", "Alexa", "Google Assistant", "Copilot"]],
+            ["In der Schreibtischschublade", ["Ladekabel", "Netzteil", "Powerbank", "Ladegerät"]],
+            ["Beim Musikhören unterwegs", ["Spotify", "Radio", "Deezer", "Apple Music"]]
+        ]],
+        ["film", "Film & Fernsehen", "🎬", [], [
+            ["Magische Welten", ["Harry Potter", "Herr der Ringe", "Die Chroniken von Narnia", "Der Hobbit"]],
+            ["Weit draußen im All", ["Star Wars", "Star Trek", "Dune", "Avatar"]],
+            ["Im Superheldenfilm", ["Batman", "Superman", "Spider-Man", "Iron Man"]],
+            ["Ein Fall fürs Fernsehen", ["Tatort", "Polizeiruf 110", "Ein Fall für zwei", "SOKO"]],
+            ["Geheime Aufträge", ["James Bond", "Mission Impossible", "Jason Bourne"]],
+            ["Zum Lachen mit Freunden", ["Friends", "How I Met Your Mother", "The Big Bang Theory", "Scrubs"]],
+            ["Spannung im Kinosaal", ["Horrorfilm", "Thriller", "Krimi", "Mysteryfilm"]],
+            ["Kultige Zeichentrickfamilien", ["Die Simpsons", "Family Guy", "Die Feuersteins"]]
+        ]],
+        ["musik", "Musik", "🎸", ["Gitarre", "E-Bass", "Klavier", "Orgel", "Geige", "Cello", "Trompete", "Posaune", "Schlagzeug", "Trommel", "Rap", "Hip-Hop", "Schlager", "Volksmusik", "Konzert", "Musical", "Chor", "Band", "Mikrofon", "Megafon", "Flöte", "Mundharmonika", "DJ", "Dirigent", "Oper", "Operette", "Ballett", "Breakdance", "Rock", "Metal", "Pop", "Techno", "Karaoke", "Playback", "Schallplatte", "CD", "Plattenspieler", "Kassettenrekorder", "Hymne", "Kinderlied", "Akkordeon", "Dudelsack", "Xylophon", "Glockenspiel", "Mozart", "Beethoven", "Elvis", "Michael Jackson", "Eurovision", "Grammy", "Beatles", "Rolling Stones", "Notenblatt", "Songtext", "Harfe", "Ukulele"], [
+            ["Mit Saiten und Rhythmus", ["Gitarre", "E-Bass", "Ukulele", "Banjo"]],
+            ["Mit schwarzen und weißen Tasten", ["Klavier", "Orgel", "Keyboard", "Flügel"]],
+            ["Im Orchester mit Bogen", ["Geige", "Cello", "Bratsche", "Kontrabass"]],
+            ["Mit viel Luft", ["Trompete", "Posaune", "Tuba", "Horn"]],
+            ["Den Takt angeben", ["Schlagzeug", "Trommel", "Pauke", "Bongos"]],
+            ["Gemeinsam auf der Bühne", ["Chor", "Band", "Orchester", "Ensemble"]],
+            ["Auf großer Bühne", ["Oper", "Operette", "Musical", "Ballett"]],
+            ["Für die Musiksammlung", ["Schallplatte", "CD", "Kassette", "Minidisc"]],
+            ["Im Konzertsaal bekannt", ["Mozart", "Beethoven", "Bach", "Haydn"]]
+        ]],
+        ["natur", "Natur & Wetter", "🌿", ["Regen", "Schnee", "Gewitter", "Sturm", "Sonne", "Mond", "Nebel", "Wolke", "Fluss", "Bach", "Meer", "Ozean", "Vulkan", "Geysir", "Blitz", "Donner", "Regenbogen", "Polarlicht", "Rose", "Tulpe", "Tanne", "Fichte", "Eiche", "Buche", "Kaktus", "Aloe Vera", "Pilz", "Moos", "Sand", "Kies", "Hagel", "Graupel", "Wasserfall", "Springbrunnen", "Höhle", "Bergwerk", "Stern", "Planet", "Komet", "Sternschnuppe", "Gletscher", "Eisberg", "Sonnenblume", "Gänseblümchen", "Löwenzahn", "Pusteblume", "Baum", "Busch", "Erdbeben", "Tsunami", "Sonnenaufgang", "Sonnenuntergang", "Herbst", "Frühling", "Tornado", "Hurrikan", "Lagerfeuer", "Kaminfeuer", "Wiese", "Feld", "Teich", "Pfütze", "Muschel", "Seestern"], [
+            ["Nasses Wetter", ["Regen", "Schneeregen", "Nieselregen", "Hagel"]],
+            ["Windige Zeiten", ["Gewitter", "Sturm", "Orkan", "Tornado"]],
+            ["Unterwegs mit schlechter Sicht", ["Nebel", "Dunst", "Smog", "Bodennebel"]],
+            ["Fließendes Wasser", ["Fluss", "Bach", "Strom", "Kanal"]],
+            ["Kleines Gewässer", ["Teich", "Weiher", "Tümpel", "See"]],
+            ["Im Blumenstrauß", ["Rose", "Tulpe", "Lilie", "Nelke"]],
+            ["Grün im Winter", ["Tanne", "Fichte", "Kiefer", "Douglasie"]],
+            ["Im Laubwald", ["Eiche", "Buche", "Ahorn", "Birke"]],
+            ["Unter den Füßen am Ufer", ["Sand", "Kies", "Schotter", "Muscheln"]],
+            ["Am Nachthimmel", ["Stern", "Planet", "Komet", "Sternschnuppe"]],
+            ["Gefrorenes Wasser", ["Gletscher", "Eisberg", "Eisscholle", "Eiszapfen"]],
+            ["Zu Beginn oder am Ende des Tages", ["Sonnenaufgang", "Sonnenuntergang", "Morgendämmerung", "Abenddämmerung"]],
+            ["Nahe am Feuer", ["Lagerfeuer", "Kaminfeuer", "Feuerschale", "Grillfeuer"]]
+        ]],
+        ["kleidung", "Mode & Kleidung", "👕", ["Mütze", "Cap", "Schal", "Krawatte", "Jeans", "Jogginghose", "Pullover", "Hoodie", "Sneaker", "Sandalen", "Stiefel", "Gummistiefel", "Rock", "Kleid", "Hemd", "T-Shirt", "Gürtel", "Hosenträger", "Handschuhe", "Fäustlinge", "Brille", "Sonnenbrille", "Ring", "Armband", "Badehose", "Bikini", "Schlafanzug", "Nachthemd", "Rucksack", "Handtasche", "Socken", "Strumpfhose", "Anzug", "Smoking", "Weste", "Jacke", "Hut", "Helm", "Krone", "Diadem", "Ohrringe", "Halskette", "Lippenstift", "Nagellack", "Parfum", "Deo", "Regenmantel", "Poncho", "Flip-Flops", "Hausschuhe", "Lederhose", "Dirndl", "Tattoo", "Piercing", "Perücke", "Haarreif", "Fliege", "Einstecktuch", "Bademütze", "Taucherbrille"], [
+            ["Auf dem Kopf", ["Mütze", "Cap", "Hut", "Barett"]],
+            ["Rund um den Hals", ["Schal", "Halstuch", "Loop", "Krawatte"]],
+            ["Für die Beine", ["Jeans", "Jogginghose", "Chino", "Cargohose"]],
+            ["An kühlen Abenden", ["Pullover", "Hoodie", "Strickjacke", "Sweatshirt"]],
+            ["Bei schönem Wetter an den Füßen", ["Sandalen", "Flip-Flops", "Pantoletten", "Espadrilles"]],
+            ["Festes Schuhwerk", ["Stiefel", "Gummistiefel", "Wanderschuhe", "Stiefeletten"]],
+            ["An den Händen", ["Handschuhe", "Fäustlinge", "Lederhandschuhe", "Fingerhandschuhe"]],
+            ["Fürs gute Sehen", ["Brille", "Sonnenbrille", "Lesebrille", "Skibrille"]],
+            ["Für kleine Wertsachen", ["Rucksack", "Handtasche", "Bauchtasche", "Umhängetasche"]],
+            ["Bei einem festlichen Anlass", ["Anzug", "Smoking", "Frack", "Sakko"]],
+            ["Zum Schmücken", ["Ohrringe", "Halskette", "Armband", "Ring"]],
+            ["Für regnerische Tage", ["Regenmantel", "Poncho", "Regenjacke", "Windjacke"]]
+        ]],
+        ["feste", "Feste & Silvester", "🎆", ["Sekt", "Champagner", "Raclette", "Fondue", "Böller", "Rakete", "Wunderkerze", "Fackel", "Glücksschwein", "Kleeblatt", "Bleigießen", "Wachsgießen", "Neujahrsvorsatz", "Wunschzettel", "Konfetti", "Luftschlangen", "Partyhut", "Pappnase", "Kater", "Muskelkater", "Feuerwerk", "Lasershow", "Silvester", "Neujahr", "Karneval", "Halloween", "Ostern", "Pfingsten", "Weihnachtsbaum", "Adventskranz", "Geburtstag", "Jubiläum", "Polterabend", "Junggesellenabschied", "Geschenk", "Gutschein", "Luftballon", "Seifenblase", "Torte", "Kuchen", "Glühwein", "Feuerzangenbowle", "Plätzchen", "Stollen", "Nikolaus", "Weihnachtsmann", "Wichteln", "Bescherung", "Countdown", "Stoppuhr", "Mitternacht", "Morgengrauen", "Hochzeit", "Verlobung", "Dinner for One", "Drei Haselnüsse für Aschenbrödel", "Tanzfläche", "Bar", "Osterei", "Schokohase", "Lebkuchen", "Spekulatius", "Kostüm", "Maske"], [
+            ["Ein geselliger Abend am Tisch", ["Raclette", "Fondue", "Tischgrill", "Heißer Stein"]],
+            ["Draußen an Silvester", ["Böller", "Rakete", "Wunderkerze", "Feuerwerksbatterie"]],
+            ["Ein kleines Mitbringsel für Glück", ["Glücksschwein", "Kleeblatt", "Hufeisen", "Schornsteinfeger"]],
+            ["Für bunte Partystimmung", ["Konfetti", "Luftschlangen", "Luftballons", "Girlanden"]],
+            ["Mit Verkleidung", ["Karneval", "Halloween", "Maskenball", "Kostümparty"]],
+            ["Im Dezember dekoriert", ["Weihnachtsbaum", "Adventskranz", "Fensterschmuck", "Weihnachtskrippe"]],
+            ["Ein Grund zum Anstoßen", ["Geburtstag", "Jubiläum", "Hochzeit", "Verlobung"]],
+            ["An einem kalten Winterabend", ["Glühwein", "Punsch", "Feuerzangenbowle", "Glühmost"]],
+            ["In der Weihnachtsbäckerei", ["Plätzchen", "Stollen", "Lebkuchen", "Zimtsterne"]],
+            ["Beim Auspacken", ["Geschenk", "Gutschein", "Überraschung", "Wichtelgeschenk"]]
+        ]],
+        ["dtl", "Typisch deutsch", "🥨", [], [
+            ["Bei der Behörde", ["Formular", "Antrag", "Bescheinigung", "Nachweis"]],
+            ["Für die Fahrt zur Arbeit", ["Regionalbahn", "S-Bahn", "Straßenbahn", "U-Bahn"]],
+            ["Am Wochenende draußen", ["Schrebergarten", "Balkon", "Terrasse", "Vorgarten"]],
+            ["Frisch vom Bäcker", ["Brötchen", "Brezel", "Laugenstange", "Milchbrötchen"]],
+            ["Beim Sortieren im Haushalt", ["Gelbe Tonne", "Altpapier", "Biotonne", "Restmüll"]],
+            ["Auf der Autobahn", ["Baustelle", "Stau", "Umleitung", "Sperrung"]],
+            ["Lange Tische und Musik", ["Oktoberfest", "Volksfest", "Kirmes", "Weinfest"]]
+        ]],
+        ["buero", "Büro & Schule", "💼", [], [
+            ["Mit Kollegen im Kalender", ["Meeting", "Telefonkonferenz", "Workshop", "Besprechung"]],
+            ["Für Mitschriften", ["Notizbuch", "Schreibblock", "Schulheft", "Ringbuch"]],
+            ["Beim Schreiben am Tisch", ["Kugelschreiber", "Bleistift", "Füller", "Filzstift"]],
+            ["Beim Aufbewahren von Papier", ["Ordner", "Schnellhefter", "Mappe", "Hängeregister"]],
+            ["Eine Leistung wird bewertet", ["Klassenarbeit", "Klausur", "Test", "Prüfung"]],
+            ["Vor der Gruppe sprechen", ["Vortrag", "Präsentation", "Referat", "Rede"]],
+            ["Kurze Pause im Arbeitsalltag", ["Kaffeeküche", "Pausenraum", "Kantine", "Cafeteria"]]
+        ]],
+        ["kinder", "Kinderleicht", "🧸", ["Rutsche", "Schaukel", "Teddy", "Puppe", "Bauklötze", "Murmeln", "Kreide", "Buntstift", "Sandkasten", "Planschbecken", "Laterne", "Taschenlampe", "Dinosaurier", "Drache", "Prinzessin", "Königin", "Pirat", "Ritter", "Einhorn", "Pegasus", "Zauberer", "Hexe", "Schneemann", "Sandburg", "Roller", "Laufrad", "Ball", "Frisbee", "Kuscheltier", "Schmusetuch", "Bilderbuch", "Comic", "Kasperle", "Clown", "Fischstäbchen", "Chicken Nuggets", "Eis am Stiel", "Lolli", "Wasserpistole", "Wasserbombe", "Trampolin", "Hüpfburg", "Gespenst", "Monster", "Feuerwehrauto", "Krankenwagen", "Bagger", "Traktor", "Schatzkarte", "Kompass", "Superheld", "Roboter", "Verstecken", "Fangen", "Fee", "Elfe"], [
+            ["Auf dem Spielplatz", ["Rutsche", "Schaukel", "Wippe", "Klettergerüst"]],
+            ["Zum Kuscheln", ["Teddybär", "Kuschelhase", "Stoffhund", "Plüschkatze"]],
+            ["In der Spielzeugkiste", ["Bausteine", "Lego", "Duplo", "Holzeisenbahn"]],
+            ["Auf dem Kindergeburtstag", ["Topfschlagen", "Blinde Kuh", "Verstecken", "Fangen"]],
+            ["Für heiße Sommertage", ["Wasserpistole", "Wasserbombe", "Rasensprenger", "Planschbecken"]],
+            ["Mit Blaulicht unterwegs", ["Feuerwehrauto", "Krankenwagen", "Polizeiauto"]],
+            ["Auf der Baustelle", ["Bagger", "Radlader", "Kran", "Kipplaster"]],
+            ["Auf zwei oder mehr Rädern", ["Roller", "Fahrrad", "Dreirad", "Laufrad"]],
+            ["Eine zauberhafte Geschichte", ["Fee", "Elfe", "Hexe", "Zauberer"]],
+            ["Auf dem Jahrmarkt", ["Trampolin", "Hüpfburg", "Karussell", "Riesenrad"]]
+        ]],
     ];
 
     // =======================================================
@@ -550,85 +826,121 @@
     // =======================================================
     // Wühlkarten: Spezialregeln für eine Hinweisrunde
     // =======================================================
+    // Die Beispiele sind unabhängig vom geheimen Wort und für alle gleich.
     const EVENTS = [
-        { id: 'one', icon: '☝️', t: 'Ein Wort', d: 'Nur ein einziges Wort als Hinweis.' },
-        { id: 'three', icon: '🔢', t: 'Genau drei Wörter', d: 'Dein Hinweis hat genau drei Wörter. Nicht mehr, nicht weniger.' },
-        { id: 'mime', icon: '🤸', t: 'Pantomime', d: 'Kein Ton! Zeig deinen Hinweis nur mit Gesten.' },
-        { id: 'sound', icon: '🔊', t: 'Geräuschkulisse', d: 'Mach ein Geräusch, das zu deinem Wort passt.' },
-        { id: 'whisper', icon: '🤫', t: 'Flüsterrunde', d: 'Alle flüstern ihren Hinweis.' },
-        { id: 'reverse', icon: '🔄', t: 'Rückwärtsgang', d: 'Die Reihenfolge läuft diesmal andersherum.', reverse: true },
-        { id: 'opposite', icon: '🙃', t: 'Gegenteil', d: 'Sag, was dein Begriff auf keinen Fall ist.' },
-        { id: 'feel', icon: '💗', t: 'Gefühlssache', d: 'Beschreibe, wie sich dein Begriff anfühlt.' },
-        { id: 'color', icon: '🎨', t: 'Farbenlehre', d: 'Nenne eine Farbe, die zu deinem Begriff passt.' },
-        { id: 'number', icon: '🎲', t: 'Zahlenspiel', d: 'Nenne eine Zahl, die irgendwie passt. Erklären verboten.' },
-        { id: 'celeb', icon: '⭐', t: 'Promi-Faktor', d: 'Nenne eine berühmte Person, die dazu passt.' },
-        { id: 'memory', icon: '💭', t: 'Erinnerung', d: 'Erzähle in einem Satz eine Mini-Erinnerung dazu.' },
-        { id: 'accent', icon: '🗣️', t: 'Mit Akzent', d: 'Sprich deinen Hinweis mit Akzent oder Dialekt.' },
-        { id: 'noletter', icon: '🚫', t: 'Ohne {L}', d: 'Dein Hinweis darf kein „{L}“ enthalten.', letter: 'ERNAS' },
-        { id: 'start', icon: '🔤', t: 'Alles mit {L}', d: 'Dein Hinweis beginnt mit „{L}“.', letter: 'BDFGHKLMPRSTW' },
-        { id: 'fast', icon: '⚡', t: 'Schnellrunde', d: 'Nur 5 Sekunden pro Hinweis!', timer: 5 },
-        { id: 'face', icon: '😶', t: 'Nur Mimik', d: 'Kein Wort, keine Hände. Nur dein Gesicht.' },
-        { id: 'air', icon: '✍️', t: 'Luftmalerei', d: 'Male deinen Hinweis mit dem Finger in die Luft.' },
-        { id: 'slogan', icon: '📣', t: 'Werbespot', d: 'Verpacke deinen Hinweis als kurzen Werbespruch.' },
-        { id: 'question', icon: '❓', t: 'Gegenfrage', d: 'Stell eine Frage, die zu deinem Begriff passt.' },
-        { id: 'double', icon: '✌️', t: 'Doppelt hält besser', d: 'Zwei Hinweisrunden direkt hintereinander.', laps: 2 },
-        { id: 'point', icon: '👉', t: 'Verdachtsmoment', d: 'Vorher zeigen alle gleichzeitig auf einen Verdächtigen. Dann geht es normal weiter.' },
-        { id: 'resolution', icon: '🎆', t: 'Guter Vorsatz', d: 'Formuliere deinen Hinweis als Neujahrsvorsatz.' },
-        { id: 'together', icon: '📢', t: 'Alle zugleich', d: 'Zählt bis drei, dann sagen alle gleichzeitig ihren Hinweis.', all: true },
-        { id: 'sing', icon: '🎤', t: 'Opernabend', d: 'Sing deinen Hinweis wie in der Oper.' }
-    ];
+        ['child', '🧸', 'Kindheit', 'Erzähle in einem Satz eine Kindheitserinnerung dazu. Du darfst sie erfinden.', '„Damals musste ich dafür auf einen Stuhl steigen.“'],
+        ['wrong', '🧳', 'Fehl am Platz', 'Nenne einen Ort, an dem dein Begriff besonders seltsam wäre.', '„Im Wartezimmer beim Zahnarzt.“'],
+        ['oops', '💥', 'Katastrophe', 'Was könnte schiefgehen? Beschreibe nur die Folge.', '„Dann muss die ganze Küche gewischt werden.“'],
+        ['slogan', '📣', 'Werbung', 'Erfinde einen kurzen Werbeslogan. Keine Marken oder Wortbestandteile.', '„Macht selbst den Montag erträglich.“'],
+        ['feel', '💗', 'Emotionen', 'Welches Gefühl verbindest du damit? Sag kurz, warum.', '„Erleichterung, weil ich endlich fertig bin.“'],
+        ['link', '🔗', 'Gemeinsamkeit', 'Die erste Person nennt eine Situation. Alle anderen knüpfen an den vorigen Hinweis an.', 'Auf „Urlaub“ folgt „Morgens im Hotel“, dann „in aller Ruhe“.'],
+        ['time', '⏳', 'Zeitreise', 'Wie wäre das vor 100 Jahren gewesen? Falls es das noch nicht gab, nenne einen Ersatz.', '„Früher hätte man extra jemanden dafür eingestellt.“'],
+        ['question', '❓', 'Verhör', 'Stelle jemandem eine indirekte Frage zu deinem Begriff. Die Antwort darf nur ein Wort lang sein.', '„Wem würdest du es überlassen?“ – „Oma.“'],
+        ['mime', '🤸', 'Pantomime', 'Zeige ohne Worte eine typische Situation. Stelle nur eine Begleithandlung dar.', 'Du krempelst die Ärmel hoch und blickst auf die Uhr.'],
+        ['sketch', '✏️', 'Zeichentalent', 'Zeichne auf dem Handy in einem Strich etwas, das dazu passt. Zeige es allen, bevor du weitergibst.', 'Für einen Regentag könnte dein Strich wie eine Wolke aussehen.'],
+        ['soundtrack', '🎧', 'Im Hintergrund', 'Welches Geräusch hörst du in der Nähe? Beschreibe es kurz.', '„Ein leises Klappern.“'],
+        ['after', '⏱️', 'Zehn Minuten später', 'Was macht man kurz danach? Ein kurzer Satz genügt.', '„Ich würde mir die Hände waschen.“'],
+        ['bag', '🎒', 'Eingepackt', 'Nenne etwas, das du in dieser Situation gern dabeihättest.', '„Ein zweites Paar Socken.“'],
+        ['gift', '🎁', 'Geschenkidee', 'Wem würde es gefallen und warum? Keine Namen aus eurer Runde.', '„Meiner Nachbarin, die ist gern draußen.“'],
+        ['without', '🪄', 'Verschwunden', 'Was würde sich ändern, wenn es das ab morgen nicht mehr gäbe?', '„Ich müsste früher aufstehen.“'],
+        ['review', '⭐', 'Ein Stern', 'Gib eine schlechte Bewertung ab, ohne den Begriff zu nennen.', '„Nach fünf Minuten war schon wieder alles vorbei.“'],
+        ['when', '🕰️', 'Perfekter Zeitpunkt', 'Wann passt es am besten? Nenne einen Moment, keine Uhrzeit.', '„Kurz bevor Besuch kommt.“'],
+        ['three', '🔢', 'Drei Wörter', 'Beschreibe eine passende Szene mit genau drei Wörtern.', '„Alle warten ungeduldig.“'],
+        ['fast', '⚡', 'Schnellrunde', 'Du hast fünf Sekunden für einen indirekten Hinweis. Erst nach der Bestätigung läuft die Zeit.', '„Immer am Wochenende.“', true],
+        ['whisper', '🤫', 'Flüsterrunde', 'Flüstere einen Hinweis so, dass ihn gerade noch alle verstehen.', '„Das war früher mein Lieblingsmoment.“', true],
+        ['accent', '🗣️', 'Dialekt', 'Gib deinen Hinweis in einem Dialekt deiner Wahl.', '„Ei, des kenn isch von de Oma!“', true],
+        ['sing', '🎤', 'Opernabend', 'Singe deinen Hinweis mit einer selbst erfundenen Melodie.', '„Ach, wie laaange muss ich waaaarten!“', true],
+        ['face', '😶', 'Nur Mimik', 'Zeige deine Reaktion mit dem Gesicht. Lass die Hände unten.', 'Du verziehst den Mund und hebst eine Augenbraue.', true],
+        ['air', '🖐️', 'Luftmalerei', 'Zeichne eine passende Form mit dem Finger in die Luft.', 'Du malst einen großen Bogen.', true],
+        ['sound', '🔊', 'Geräuschkulisse', 'Mache ein passendes Geräusch aus der Umgebung.', 'Das Knarren einer Tür.', true]
+    ].map(([id, icon, t, d, example, party = false]) => ({ id, icon, t, d, example, party }));
 
+    const PLACE_QUESTIONS = [
+        'Was würdest du hier als Erstes tun?', 'Wann ist es hier besonders ruhig?', 'Woran erkennst du, dass jemand zum ersten Mal hier ist?',
+        'Was sollte man hier besser lassen?', 'Wie würdest du dich für diesen Ort anziehen?', 'Was hörst du gerade im Hintergrund?',
+        'Was könnte dich hier nervös machen?', 'Worauf wartest du gerade?', 'Was würdest du hier ungern verlieren?',
+        'Wie lange würdest du freiwillig bleiben?', 'Was wäre hier ein guter Grund, sich zu beeilen?', 'Wen könntest du hier um Hilfe bitten?',
+        'Was würdest du kurz vor dem Gehen überprüfen?', 'Worüber könntest du dich hier beschweren?', 'Was darfst du hier auf keinen Fall vergessen?',
+        'Wann lohnt es sich, früh zu kommen?', 'Was könnte hier teuer werden?', 'Wie würde ein Kind diesen Ort erleben?',
+        'Was ist hier an einem Sonntag anders?', 'Was würdest du an einem heißen Tag anders machen?', 'Welcher Geruch würde dich hier überraschen?',
+        'Was möchtest du hier lieber nicht fotografieren?', 'Wie fällt man hier am schnellsten auf?', 'Welche Regel würdest du hier ändern?'
+    ];
+    const CROSS_QUESTIONS = [
+        'Was wäre daran im Urlaub anders?', 'Würdest du es jemandem empfehlen?', 'Was wäre eine günstige Alternative?',
+        'Was könnte daran peinlich sein?', 'Was passiert kurz davor?', 'Wer würde das besonders vermissen?',
+        'Macht es zu zweit mehr Spaß?', 'Was wäre ein typischer Anfängerfehler?', 'Wann würdest du lieber darauf verzichten?',
+        'Würde deine Oma das genauso beschreiben?', 'Was passt überhaupt nicht dazu?', 'Woran merkt man, dass es zu viel wird?'
+    ];
+    const teamMode = mode => mode === 'classic' || mode === 'double';
 
     // =======================================================
     // Grundwerte
     // =======================================================
     const STORE_KEY = 'maulwurf_v1';
-    const VERSION = '1.0';
+    const VERSION = '2.0';
     const AVATARS = ['🦊', '🐰', '🦉', '🐸', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐵', '🐔', '🐧', '🦄', '🐙', '🦋', '🐞', '🐢', '🐳', '🦒', '🦓', '🦘', '🐹'];
     const PCOLORS = ['#FF7B5C', '#4FC3CF', '#7CC35B', '#FFB547', '#A9B2FF', '#F28DB2', '#E2AC6E', '#5FA8FF', '#C792EA', '#9BD67A', '#FF9F6B', '#66D9C2', '#F7D046', '#B8A3FF', '#FF8FA3', '#8DD3F0', '#D9B48F', '#A6E36E', '#FFB38A', '#7FD1AE', '#E5A3FF', '#FFD18A', '#9FC2FF', '#F4A261'];
     const DRAW_COLORS = ['#E0452B', '#1F7FB8', '#2E9E44', '#E08A00', '#6B4FD8', '#D23C7E', '#8A5A2B', '#0E8C8C', '#B5179E', '#4C7A12', '#C2410C', '#1D4ED8'];
     const MODES = {
-        classic: { name: 'Klassisch', color: '#FFB547', min: 3, max: 20, meta: '3–20 Spieler · 10–20 Min', short: 'Der Maulwurf hat ein ähnliches Wort und weiß es nicht.' },
-        blind: { name: 'Blind', color: '#FF7B5C', min: 3, max: 20, meta: '3–20 Spieler · 5 Min', short: 'Der Maulwurf weiß Bescheid, kennt das Wort aber nicht.' },
-        place: { name: 'Ortstermin', color: '#4FC3CF', min: 3, max: 12, meta: '3–12 Spieler · 8 Min', short: 'Alle kennen den Ort, nur der Maulwurf nicht. Fragen statt Hinweise.' },
+        classic: { name: 'Klassisch', color: '#FFB547', min: 3, max: 20, meta: '3–20 Spieler · 10–20 Min', short: 'Ein Wort zur Tarnung, ein geheimer Verdacht und ein Verhör. Wer hat das andere Wort?' },
+        double: { name: 'Doppelagent', color: '#A9B2FF', min: 6, max: 20, meta: '6–20 Spieler · 15–25 Min', short: 'Zwei Maulwürfe, zwei verschiedene Tarnwörter. Niemand kennt die eigene Rolle.' },
+        blind: { name: 'Blind', color: '#FF7B5C', min: 3, max: 20, meta: '3–20 Spieler · 5 Min', short: 'Für Profis. Der Maulwurf blufft mit einem kleinen Tipp und darf am Ende raten.' },
+        place: { name: 'Ortstermin', color: '#4FC3CF', min: 3, max: 12, meta: '3–12 Spieler · 8 Min', short: 'Alle kennen den Ort, nur der Maulwurf nicht. Die App führt euch durch die Fragen.' },
         draw: { name: 'Strichweise', color: '#F28DB2', min: 3, max: 10, meta: '3–10 Spieler · 10 Min', short: 'Gemeinsam malen, Strich für Strich. Der Maulwurf kennt nur die Kategorie.' }
     };
+    const HUNT_STEPS = [
+        'Tarnung – gebt reihum genau ein indirektes Wort. Keine Farben, Wortteile oder offensichtlichen Eigenschaften.',
+        'Gebt danach alle heimlich einen ersten Verdacht ab. Niemand scheidet aus. Erst im Ergebnis seht ihr die Verteilung.',
+        'Verdacht – zieht eine Wühlkarte und gebt reihum einen zweiten Hinweis. Ohne Karten wählt ihr den Hinweis selbst.',
+        'Verhör – jeder darf jemand anderem eine Frage stellen. Diskutiert anschließend. Erst jetzt zählt die Wahl.',
+        'Die Person mit den meisten Stimmen scheidet aus. Ist das Spiel noch offen, folgen neue Hinweise und ein weiteres Verhör.'
+    ];
+    const HUNT_WIN = [
+        '<b>Gärtner</b> gewinnen, wenn alle Maulwürfe und gegebenenfalls die Blindschleiche ausgeschieden sind.',
+        '<b>Maulwürfe</b> gewinnen bei Gleichstand oder Überzahl gegenüber den Gärtnern. Eine aktive Blindschleiche zählt dabei zu ihnen.',
+        'Jeder enttarnte Maulwurf hat einen Versuch, das Gärtnerwort zu erraten. Ein Treffer gewinnt das Spiel für sein Team. Sind noch andere Maulwürfe oder die Blindschleiche dabei, prüft das Handy die Antwort verdeckt.'
+    ];
     const MODE_RULES = {
         classic: {
-            goal: 'Findet die Maulwürfe, bevor sie euch untergraben.',
-            steps: ['Das Handy geht reihum. Jeder hält seine Karte gedrückt und merkt sich sein Wort.', 'Reihum gibt jeder einen kurzen Hinweis zu seinem Wort.', 'Diskutiert und stimmt ab. Wer die meisten Stimmen hat, fliegt raus, und die App zeigt seine Rolle.', 'Dann folgt die nächste Hinweisrunde, bis ein Team gewonnen hat.'],
-            win: ['<b>Gärtner</b> gewinnen, wenn alle Maulwürfe und Blindschleichen raus sind.', '<b>Maulwürfe</b> gewinnen, wenn sie mindestens so viele sind wie die Gärtner.', 'Die <b>Blindschleiche</b> gewinnt allein, wenn sie nach ihrem Rauswurf das Gärtner-Wort errät.', 'Die <b>Elster</b> gewinnt allein, wenn sie in der ersten Abstimmung rausfliegt.'],
-            tip: 'Der Maulwurf weiß nicht, dass er der Maulwurf ist. Passen die Hinweise der anderen nicht zu deinem Wort? Dann bist du es vielleicht selbst. Pass dich an!'
+            goal: 'Fast alle haben dasselbe Wort. Die Maulwürfe bekommen einen ähnlichen Begriff, ohne von ihrer Rolle zu wissen.',
+            steps: HUNT_STEPS,
+            win: HUNT_WIN.concat(['Die Blindschleiche gewinnt allein, wenn sie nach ihrem Rauswurf das Wort errät. Die Elster gewinnt allein, wenn sie als Erste rausfliegt.']),
+            tip: 'Ein sehr genauer Hinweis macht dich glaubwürdig, hilft aber auch dem Maulwurf beim Raten.'
+        },
+        double: {
+            goal: 'Zwei Maulwürfe spielen unwissentlich zusammen. Beide haben verschiedene Tarnwörter aus derselben Gruppe.',
+            steps: HUNT_STEPS, win: HUNT_WIN,
+            tip: 'Beispiel für sechs Personen: viermal Hotel, einmal Hostel und einmal Pension. Auch die beiden Außenseiter kennen ihre Rolle nicht.'
         },
         blind: {
-            goal: 'Enttarnt den Maulwurf. Er weiß Bescheid, kennt euer Wort aber nicht.',
-            steps: ['Karten ziehen: Alle sehen das Wort, der Maulwurf höchstens die Kategorie.', 'Reihum gibt jeder einen Hinweis, eine oder zwei Runden lang.', 'Eine Abstimmung: Wer ist der Maulwurf?', 'Erwischt? Dann darf der Maulwurf das Wort raten.'],
-            win: ['<b>Gärtner</b> gewinnen, wenn sie den Maulwurf erwischen und er das Wort nicht errät.', 'Der <b>Maulwurf</b> gewinnt, wenn er unentdeckt bleibt oder das Wort errät.'],
-            tip: 'Gebt Hinweise, die nur versteht, wer das Wort kennt. Zu deutlich hilft dem Maulwurf.'
+            goal: 'Der Maulwurf kennt seine Rolle und muss das Wort aus euren Hinweisen erschließen.',
+            steps: ['Die Gärtner sehen das Wort. Maulwürfe erhalten auf Wunsch die Kategorie und einen indirekten Tipp.', 'Spielt eine oder zwei Hinweisrunden. Bei aktiven Wühlkarten zieht ihr für jede Runde eine neue Aufgabe.', 'Diskutiert und stimmt ab. Bei mehreren Maulwürfen müsst ihr alle finden.'],
+            win: ['Die Gärtner gewinnen, wenn sie alle Maulwürfe erwischen und keiner das Wort errät.', 'Ein falscher Rauswurf oder ein richtig geratenes Wort bringt den Maulwürfen den Sieg.'],
+            tip: 'Wer zuerst dran ist, kann sich am Tipp orientieren. Ohne Tipp spielt ihr die schwerste Variante.'
         },
         place: {
-            goal: 'Enttarnt den Maulwurf, bevor er herausfindet, wo ihr seid.',
-            steps: ['Karten ziehen: Alle sehen den Ort und ihre Rolle, der Maulwurf sieht nichts.', 'Die App bestimmt, wer anfängt. Diese Person stellt jemandem eine Frage, etwa „Was hast du heute an?“.', 'Wer gefragt wurde, antwortet und stellt die nächste Frage. Direkt zurückfragen gilt nicht.', 'Hat jemand einen Verdacht, wird abgestimmt. Spätestens, wenn die Zeit abläuft.'],
-            win: ['<b>Gärtner</b> gewinnen, wenn sie den Maulwurf erwischen und er den Ort falsch rät.', 'Der <b>Maulwurf</b> gewinnt, wenn ein Gärtner rausfliegt oder er den Ort errät.', 'Der Maulwurf darf sich jederzeit selbst aufdecken und den Ort raten. Liegt er falsch, verliert er.'],
-            tip: 'Fragt und antwortet so, dass Eingeweihte es verstehen, der Maulwurf aber nicht sofort den Ort errät.'
+            goal: 'Findet heraus, wer den Ort nicht kennt, bevor der Maulwurf ihn errät.',
+            steps: ['Alle außer dem Maulwurf sehen den Ort und auf Wunsch eine Rolle.', 'Das Handy gibt Fragen und Reihenfolge vor. Wer antwortet, stellt die nächste Frage. Ihr dürft die Frage wechseln.', 'Jeder fragt und antwortet mindestens einmal. Danach könnt ihr abstimmen oder weiterfragen. Läuft die Zeit vorher ab, schließt ihr die erste Runde noch ab.'],
+            win: ['Die Gärtner müssen den Maulwurf erwischen und er muss beim Raten falsch liegen.', 'Der Maulwurf siegt bei einem falschen Verdacht oder wenn er den Ort errät. Er darf sich jederzeit aufdecken und einmal raten.'],
+            tip: 'Antworte aus deiner Rolle. Lass Details weg, die den Ort sofort verraten.'
         },
         draw: {
             goal: 'Malt gemeinsam ein Bild und findet heraus, wer nur so tut.',
             steps: ['Karten ziehen: Alle sehen das Wort, der Maulwurf nur die Kategorie.', 'Reihum zeichnet jeder einen Strich, ohne den Finger abzusetzen.', 'Ist das Bild fertig, stimmt ihr ab, wer der Maulwurf ist.', 'Erwischt? Dann darf der Maulwurf das Wort raten.'],
             win: ['<b>Gärtner</b> gewinnen, wenn sie den Maulwurf erwischen und er das Wort nicht errät.', 'Der <b>Maulwurf</b> gewinnt, wenn er unentdeckt bleibt oder das Wort errät.'],
-            tip: 'Zeichnet nicht zu deutlich, sonst errät der Maulwurf das Wort am fertigen Bild.'
+            tip: 'Jeder kann anfangen. Auch eine neutrale Linie ist ein guter erster Strich. Eindeutige Details helfen dem Maulwurf beim Raten.'
         }
     };
     const ROLE = {
         g: { name: 'Gärtner', color: '#7CC35B', info: 'Haben alle dasselbe Wort. Ziel: alle Maulwürfe ausbuddeln.' },
-        m: { name: 'Maulwurf', color: '#FF7B5C', info: 'Klassisch: hat ein ähnliches Wort und weiß nichts davon. In den anderen Modi weiß er Bescheid, kennt aber Wort oder Ort nicht.' },
+        m: { name: 'Maulwurf', color: '#FF7B5C', info: 'Klassisch und Doppelagent geben ihm ein Tarnwort, ohne die Rolle zu verraten. Sonst kennt er seine Rolle. Er darf beim Rauswurf einmal raten.' },
         s: { name: 'Blindschleiche', color: '#4FC3CF', info: 'Nur Klassisch: bekommt kein Wort und weiß das. Fliegt sie raus, darf sie das Gärtner-Wort raten. Richtig geraten gewinnt sie allein. Sie fängt nie an.' },
         h: { name: 'Igel', color: '#E2AC6E', info: 'Nur Klassisch: ein Gärtner mit Spürnase. Er weiß von einem Mitspieler sicher, dass er Gärtner ist.' },
-        e: { name: 'Elster', color: '#A9B2FF', info: 'Nur Klassisch: hat das Gärtner-Wort, aber einen eigenen Plan. Fliegt sie in der ersten Abstimmung raus, gewinnt sie allein.' }
+        e: { name: 'Elster', color: '#A9B2FF', info: 'Nur Klassisch: hat das Gärtner-Wort, aber einen eigenen Plan. Fliegt sie bei der ersten echten Wahl raus, gewinnt sie allein.' }
     };
     const DEFAULTS = {
-        mode: 'classic', moles: 1, snake: false, hedgehog: false, magpie: false, events: true, clueTimer: 0, voteMode: 'secret',
-        blindHint: true, blindRounds: 1, molesKnow: true, placeTime: 420, placeRoles: true, strokes: 2,
+        mode: 'classic', moles: 1, snake: false, hedgehog: false, magpie: false, events: true, party: false, clueTimer: 0, voteMode: 'secret',
+        blindHint: true, blindRounds: 2, molesKnow: true, placeTime: 420, placeRoles: true, strokes: 2,
         cats: ['essen', 'tiere', 'haushalt', 'berufe', 'sport', 'freizeit', 'orte', 'technik', 'natur', 'kleidung', 'feste', 'kinder'],
         sound: true, vibrate: true
     };
@@ -679,6 +991,7 @@
     };
     const MODE_SVG = {
         classic: moleHead(),
+        double: '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><circle cx="15" cy="21" r="13"/><circle cx="33" cy="27" r="13"/></g><path d="M5 18h20m-2 7h20" stroke="#241A14" stroke-width="6"/><path d="M11 27h7m11 7h7" stroke="#241A14" stroke-width="3" stroke-linecap="round"/></svg>',
         blind: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20h15a2 2 0 0 1 2 2v3a8 8 0 0 1-8 8h-1a8 8 0 0 1-8-8z" fill="currentColor"/><path d="M42 20H27a2 2 0 0 0-2 2v3a8 8 0 0 0 8 8h1a8 8 0 0 0 8-8z" fill="currentColor"/><path d="M23 23h2" stroke="currentColor" stroke-width="3"/><path d="M10 24h5M30 24h5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M14 13l20 22" stroke="#261C16" stroke-width="4" stroke-linecap="round"/><path d="M14 13l20 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
         place: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43s-13-11.6-13-21.5a13 13 0 0 1 26 0C37 31.4 24 43 24 43z" fill="currentColor"/><circle cx="24" cy="21" r="5.2" fill="#261C16"/><text x="24" y="25" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor" font-family="system-ui,Roboto,sans-serif">?</text></svg>',
         draw: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36c6-1 7-10 13-10s5 8 11 8 6-8 12-9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M30 6l7 7-14 14-8 1 1-8z" fill="currentColor"/><path d="M28 8l7 7" stroke="#261C16" stroke-width="2"/></svg>'
@@ -737,26 +1050,37 @@
     // =======================================================
     // Begriffe
     // =======================================================
-    const BUILTIN = CATS.map(([id, name, icon, draw, str]) => ({ id, name, icon, draw: !!draw, pairs: str.split('|').map(x => { const [a, b] = x.split('/'); return { a: a.trim(), b: (b || '').trim(), c: id }; }) }));
+    const BUILTIN = CATS.map(([id, name, icon, drawing, sets]) => ({
+        id, name, icon, drawing, groups: sets.map(([hint, words]) => ({ c: id, hint, words }))
+    }));
     const PLACE_LIST = PLACES.map(([name, icon, roles]) => ({ name, icon, roles: roles.split('|') }));
+    function wordsOf(u) {
+        const words = [u.a, u.b, ...(Array.isArray(u.more) ? u.more : [])].filter(Boolean);
+        return [...new Map(words.map(w => [norm(w), w])).values()];
+    }
     function catalog() {
-        const list = BUILTIN.map(c => Object.assign({}, c, { pairs: c.pairs.slice(), own: false }));
-        store.customCats.forEach(c => list.push({ id: c.id, name: c.name, icon: c.icon || '⭐', draw: true, pairs: [], own: true }));
-        const by = {};
-        list.forEach(c => { by[c.id] = c; });
-        store.custom.forEach(u => { const c = by[u.c]; if (c) c.pairs.push({ a: u.a, b: u.b || '', c: c.id, own: true }); });
+        const list = BUILTIN.map(c => ({ ...c, groups: c.groups.slice(), drawing: c.drawing.slice() }));
+        store.customCats.forEach(c => list.push({ id: c.id, name: c.name, icon: c.icon || '⭐', drawing: [], groups: [] }));
+        const by = Object.fromEntries(list.map(c => [c.id, c]));
+        store.custom.forEach(u => {
+            const cat = by[u.c], words = wordsOf(u);
+            if (!cat || !words.length) return;
+            cat.groups.push({ c: cat.id, words, own: true });
+            cat.drawing.push(...words);
+        });
         return { list, by };
     }
-    const catName = id => { const c = catalog().by[id]; return c ? c.name : ''; };
-    function pool(needPair, drawOnly) {
-        const { list } = catalog(), sel = new Set(S().cats), out = [];
-        list.forEach(c => {
-            if (!sel.has(c.id) || (drawOnly && !c.draw)) return;
-            c.pairs.forEach(p => { if (!needPair || p.b) out.push(p); });
-        });
-        return out;
+    const catName = id => catalog().by[id]?.name || '';
+    const groupKey = group => group.words.map(norm).sort().join('|');
+    function entries(cat, mode) {
+        if (mode === 'draw') return [...new Set(cat.drawing)].map(word => ({ c: cat.id, words: [word] }));
+        const min = mode === 'double' ? 3 : mode === 'classic' ? 2 : 1;
+        return cat.groups.filter(g => g.words.length >= min);
     }
-    const pairKey = p => [norm(p.a), norm(p.b)].sort().join('|');
+    function pool(mode) {
+        const selected = new Set(S().cats);
+        return catalog().list.filter(c => selected.has(c.id)).flatMap(c => entries(c, mode));
+    }
     function pickFresh(list, keyFn) {
         const recent = new Set(store.recent);
         let cand = list.filter(x => !recent.has(keyFn(x)));
@@ -766,7 +1090,7 @@
         if (store.recent.length > 160) store.recent.splice(0, store.recent.length - 160);
         return x;
     }
-    function totalPairs() { return catalog().list.reduce((n, c) => n + c.pairs.filter(p => p.b).length, 0); }
+    function totalGroups() { return catalog().list.reduce((n, c) => n + c.groups.filter(g => g.words.length >= 2).length, 0); }
 
     // =======================================================
     // Ebenen, Dialoge, Toasts, Android-Zurück
@@ -902,16 +1226,16 @@
 
     // ---------- Start ----------
     function renderHome() {
-        const n = totalPairs();
+        const n = totalGroups();
         $('home-body').innerHTML = `
             <div class="hero">
                 <div class="hero-sky">${heroSvg()}</div>
                 <div class="hero-soil">
-                    <h1>Alle haben dasselbe Wort. Fast alle.</h1>
+                    <h1>Wer blufft sich durch?</h1>
                     <ol class="steps">
-                        <li><span><b>Karte ziehen:</b> Das Handy geht reihum, jeder sieht geheim sein Wort.</span></li>
-                        <li><span><b>Hinweis geben:</b> Reihum sagt jeder etwas dazu, ohne das Wort zu verraten.</span></li>
-                        <li><span><b>Abstimmen:</b> Wer hat ein anderes Wort? Buddelt den Maulwurf aus!</span></li>
+                        <li><span><b>Geheim schauen</b> und das Handy weiterreichen. Merke dir deine Karte.</span></li>
+                        <li><span><b>Hinweise geben.</b> Verrate so wenig wie möglich. Ein enttarnter Maulwurf darf noch raten!</span></li>
+                        <li><span><b>Verdächtigen und wählen.</b> In Klassisch und Doppelagent bleibt der erste Verdacht geheim.</span></li>
                     </ol>
                     <button class="btn line small" data-act="rules">${ICON.book}Anleitung, Rollen & Wühlkarten</button>
                 </div>
@@ -926,9 +1250,9 @@
                     <button class="mode-info" data-act="mode-info" data-mode="${id}" aria-label="Regeln für ${m.name}">${ICON.info}</button>
                 </div>`).join('')}
             <div class="home-foot">
-                <button class="btn ghost small" data-act="words">${ICON.list}Wortpaare & eigene Begriffe</button>
+                <button class="btn ghost small" data-act="words">${ICON.list}Wortgruppen & eigene Begriffe</button>
             </div>
-            <p class="tiny">${n} Wortpaare · ${PLACE_LIST.length} Orte · ${EVENTS.length} Wühlkarten<br>Läuft komplett offline, alle Daten bleiben auf diesem Gerät.</p>`;
+            <p class="tiny">${n} Wortgruppen · ${PLACE_LIST.length} Orte · ${EVENTS.length} Wühlkarten<br>Läuft komplett offline, alle Daten bleiben auf diesem Gerät.</p>`;
     }
 
     // ---------- Einrichtung ----------
@@ -948,13 +1272,13 @@
         const s = S(), M = MODES[s.mode], n = store.players.length;
         if (n < M.min) return `Noch ${plural(M.min - n, 'Mitspieler', 'Mitspieler')} nötig, mindestens ${M.min}.`;
         if (n > M.max) return `${M.name} geht mit höchstens ${M.max} Leuten.`;
-        if (s.mode !== 'place' && !pool(s.mode === 'classic', s.mode === 'draw').length) return s.mode === 'draw' ? 'Wähle mindestens eine Kategorie mit Zeichenbegriffen.' : 'Wähle mindestens eine Kategorie.';
+        if (s.mode !== 'place' && !pool(s.mode).length) return s.mode === 'double' ? 'Wähle eine Kategorie mit Gruppen aus mindestens drei Begriffen.' : 'Wähle mindestens eine passende Kategorie.';
         return '';
     }
     const sw = (key, label, hint = '', off = false) => `<label class="switch-row${off ? ' off' : ''}"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span><input type="checkbox" data-set="${key}" ${S()[key] ? 'checked' : ''} ${off ? 'disabled' : ''}><i class="switch" aria-hidden="true"></i></label>`;
     const seg = (key, opts, label, hint = '') => `<div class="seg-row"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span><div class="seg">${opts.map(([v, t]) => `<button class="chip" data-seg="${key}" data-val="${v}" aria-pressed="${String(S()[key]) === String(v)}">${t}</button>`).join('')}</div></div>`;
     function roleCounts(mode, n) {
-        const s = S(), moles = mode === 'place' ? 1 : Math.min(s.moles, maxMoles(mode, Math.max(n, 3)));
+        const s = S(), moles = mode === 'place' ? 1 : mode === 'double' ? 2 : Math.min(s.moles, maxMoles(mode, Math.max(n, 3)));
         const sp = mode === 'classic' && n >= 5;
         const snake = sp && s.snake ? 1 : 0, hedge = sp && s.hedgehog ? 1 : 0, magpie = sp && s.magpie ? 1 : 0;
         return { moles, snake, hedge, magpie, gard: Math.max(0, n - moles - snake) };
@@ -969,10 +1293,10 @@
     function renderSetupInner() {
         const s = S(), mode = s.mode, M = MODES[mode], n = store.players.length;
         const maxM = maxMoles(mode, Math.max(n, 3));
-        if (s.moles > maxM) s.moles = maxM;
+        if (mode !== 'double' && mode !== 'place' && s.moles > maxM) s.moles = maxM;
         const rc = roleCounts(mode, n), sp = n >= 5;
         const players = store.players.map(playerView);
-        const cats = catalog().list.filter(c => (mode !== 'draw' || c.draw) && c.pairs.some(p => mode === 'classic' ? p.b : true));
+        const cats = catalog().list.filter(c => entries(c, mode).length);
         const err = setupError();
         $('setup').innerHTML = `
             <header class="gtop"><button class="ibtn" data-act="setup-back" aria-label="Zurück">${ICON.back}</button><div class="gt"><b>${M.name}</b><small>${M.short}</small></div><button class="ibtn" data-act="mode-info" data-mode="${mode}" aria-label="Regeln">${ICON.info}</button></header>
@@ -986,13 +1310,13 @@
 
                 <h3 class="sec">Rollen</h3>
                 <div class="card">
-                    ${mode === 'place' ? `<div class="row"><span><b>Ein Maulwurf</b><small>Beim Ortstermin gibt es immer genau einen.</small></span></div>` : `
+                    ${mode === 'double' ? '<div class="row"><span><b>Zwei verdeckte Maulwürfe</b><small>Jeder bekommt ein anderes Wort aus derselben Gruppe. Beide spielen unbewusst im selben Team.</small></span></div>' : mode === 'place' ? `<div class="row"><span><b>Ein Maulwurf</b><small>Beim Ortstermin gibt es immer genau einen.</small></span></div>` : `
                     <div class="row"><span><b>Maulwürfe</b><small>Höchstens ${maxM} bei ${n < 3 ? 'so wenigen' : n} Spielern</small></span>
                         <div class="stepper"><button data-act="moles" data-d="-1" aria-label="Weniger" ${s.moles <= 1 ? 'disabled' : ''}>−</button><b>${s.moles}</b><button data-act="moles" data-d="1" aria-label="Mehr" ${s.moles >= maxM ? 'disabled' : ''}>+</button></div></div>`}
                     ${mode === 'classic' ? `
                         ${sw('snake', 'Blindschleiche', sp ? 'Bekommt kein Wort und kann durch Raten allein gewinnen.' : 'Ab 5 Spielern.', !sp)}
                         ${sw('hedgehog', 'Igel', sp ? 'Gärtner mit Spürnase: Kennt einen sicheren Gärtner.' : 'Ab 5 Spielern.', !sp)}
-                        ${sw('magpie', 'Elster', sp ? 'Will in der ersten Abstimmung rausfliegen.' : 'Ab 5 Spielern.', !sp)}` : ''}
+                        ${sw('magpie', 'Elster', sp ? 'Will bei der ersten echten Wahl rausfliegen.' : 'Ab 5 Spielern.', !sp)}` : ''}
                     ${(mode === 'blind' || mode === 'draw') && s.moles > 1 ? sw('molesKnow', 'Maulwürfe kennen sich', 'Sie sehen auf ihrer Karte, wer noch Maulwurf ist.') : ''}
                     ${n ? `<div class="rsum">
                         <span class="rtag" style="--rc:${ROLE.g.color}">${plural(rc.gard, 'Gärtner', 'Gärtner')}</span>
@@ -1011,15 +1335,16 @@
                 </div>` : `
                 <h3 class="sec">Kategorien</h3>
                 <div class="card">
-                    <div class="mini-links"><button class="mini" data-act="cats-all">Alle</button><button class="mini" data-act="cats-none">Keine</button>${mode === 'draw' ? '<span class="hint" style="margin:6px 0 0">Nur Kategorien, die sich malen lassen.</span>' : ''}</div>
-                    <div class="chips">${cats.map(c => `<button class="chip" data-cat="${esc(c.id)}" aria-pressed="${s.cats.includes(c.id)}">${esc(c.icon)} ${esc(c.name)} <em>${c.pairs.filter(p => mode === 'classic' ? p.b : true).length}</em></button>`).join('')}</div>
+                    <div class="mini-links"><button class="mini" data-act="cats-all">Alle</button><button class="mini" data-act="cats-none">Keine</button><span class="hint" style="margin:6px 0 0">${mode === 'draw' ? 'Anzahl der Zeichenbegriffe' : mode === 'double' ? 'Gruppen mit mindestens drei Begriffen' : 'Anzahl der Wortgruppen'}</span></div>
+                    <div class="chips">${cats.map(c => `<button class="chip" data-cat="${esc(c.id)}" aria-pressed="${s.cats.includes(c.id)}">${esc(c.icon)} ${esc(c.name)} <em>${entries(c, mode).length}</em></button>`).join('')}</div>
                 </div>`}
 
                 <h3 class="sec">Extras</h3>
                 <div class="card">
-                    ${mode === 'classic' || mode === 'blind' ? sw('events', 'Wühlkarten', 'Jede Hinweisrunde bekommt eine Spezialregel, etwa Pantomime oder Flüstern.') : ''}
-                    ${mode === 'classic' || mode === 'blind' ? seg('clueTimer', [[0, 'Aus'], [15, '15 s'], [30, '30 s'], [45, '45 s']], 'Zeit pro Hinweis') : ''}
-                    ${mode === 'blind' ? seg('blindRounds', [[1, '1'], [2, '2']], 'Hinweisrunden') + sw('blindHint', 'Kategorie als Tipp', 'Der Maulwurf sieht die Kategorie, sonst gar nichts.') : ''}
+                    ${teamMode(mode) ? '<div class="row"><span><b>Tarnung → Verdacht → Verhör</b><small>Die erste geheime Wahl ist nur ein Stimmungsbild. Erst nach dem Verhör kann jemand rausfliegen.</small></span></div>' : ''}
+                    ${teamMode(mode) || mode === 'blind' ? sw('events', 'Wühlkarten', 'Zieht vor jeder freien Hinweisrunde eine gemeinsame Aufgabe mit Beispiel. Einmal neu ziehen ist erlaubt.') + (s.events ? sw('party', 'Partykarten beimischen', 'Zusätzlich flüstern, singen, Dialekt sprechen oder auf Zeit spielen.') : '') + seg('clueTimer', [[0, 'Aus'], [15, '15 s'], [30, '30 s'], [45, '45 s']], 'Zeit pro Hinweis') : ''}
+                    ${mode === 'blind' ? seg('blindRounds', [[1, '1'], [2, '2']], 'Hinweisrunden') + sw('blindHint', 'Kategorie und Tipp', 'Der Maulwurf sieht einen indirekten Hinweis. Ohne diese Hilfe spielt ihr die schwerste Variante.') : ''}
+                    ${mode === 'place' ? '<div class="row"><span><b>Eine ganze Fragerunde</b><small>Alle fragen und antworten mindestens einmal. Danach dürft ihr abstimmen.</small></span></div>' : ''}
                     ${mode === 'place' ? seg('placeTime', [[300, '5 Min'], [420, '7 Min'], [540, '9 Min']], 'Spielzeit') : ''}
                     ${mode === 'draw' ? seg('strokes', [[1, '1'], [2, '2'], [3, '3']], 'Striche pro Person') : ''}
                     ${seg('voteMode', [['secret', 'Geheim'], ['open', 'Offen']], 'Abstimmung', s.voteMode === 'secret' ? 'Das Handy geht reihum, jeder tippt geheim.' : 'Alle zeigen gleichzeitig auf ihren Verdacht.')}
@@ -1061,24 +1386,26 @@
         const s = S(), mode = s.mode, n = store.players.length;
         const prevLayer = G && G.layer;
         if (G) clearTimers();
-        G = { mode, players: store.players.map(p => Object.assign(playerView(p), { role: 'g', word: '', extra: '', alive: true, seen: false })), round: 0, voteNo: 0, elimOrder: [], sniff: {}, timers: [], iv: null, layer: prevLayer || null, startPtr: -1, recentEvents: [], moles: 1 };
+        G = { mode, players: store.players.map(p => Object.assign(playerView(p), { role: 'g', word: '', extra: '', alive: true, seen: false })), round: 0, voteNo: 0, elimOrder: [], sniff: {}, timers: [], iv: null, layer: prevLayer || null, lastStarter: null, recentEvents: [], moles: 1 };
         const idx = shuffle([...Array(n).keys()]);
         let k = 0;
-        G.moles = mode === 'place' ? 1 : Math.min(s.moles, maxMoles(mode, n));
+        G.moles = mode === 'place' ? 1 : mode === 'double' ? 2 : Math.min(s.moles, maxMoles(mode, n));
         for (let i = 0; i < G.moles; i++) G.players[idx[k++]].role = 'm';
         if (mode === 'classic' && n >= 5) {
             if (s.snake) G.players[idx[k++]].role = 's';
             if (s.hedgehog) G.players[idx[k++]].role = 'h';
             if (s.magpie) G.players[idx[k++]].role = 'e';
         }
-        if (mode === 'classic') {
-            const pair = pickFresh(pool(true, false), pairKey);
-            const swap = Math.random() < .5;
-            G.wordG = swap ? pair.b : pair.a; G.wordM = swap ? pair.a : pair.b; G.cat = pair.c;
-            G.players.forEach(p => { p.word = p.role === 'm' ? G.wordM : p.role === 's' ? '' : G.wordG; });
+        if (teamMode(mode)) {
+            const group = pickFresh(pool(mode), groupKey);
+            const [goal, decoy, second] = shuffle(group.words.slice());
+            G.wordG = goal; G.cat = group.c;
+            G.players.forEach(p => { p.word = p.role === 'm' ? decoy : p.role === 's' ? '' : goal; });
+            if (mode === 'double') G.players[idx[1]].word = second;
         } else if (mode === 'blind' || mode === 'draw') {
-            const pair = pickFresh(pool(false, mode === 'draw'), pairKey);
-            G.wordG = pair.b && Math.random() < .5 ? pair.b : pair.a; G.cat = pair.c;
+            const group = pickFresh(pool(mode), groupKey);
+            G.wordG = rnd(group.words); G.cat = group.c;
+            G.hint = group.hint || (G.wordG.length < 6 ? 'Ein kurzes Wort' : G.wordG.length < 11 ? 'Ein mittellanger Begriff' : 'Ein längerer Begriff');
             G.players.forEach(p => { p.word = p.role === 'm' ? '' : G.wordG; });
         } else {
             G.place = pickFresh(PLACE_LIST, x => 'ort:' + x.name);
@@ -1101,9 +1428,9 @@
     function cardFace(p) {
         const mode = G.mode, cn = esc(catName(G.cat));
         const extra = p.extra ? `<span class="extra">${p.role === 'h' ? '🦔 Du bist der Igel. ' : ''}${esc(p.extra)}</span>` : '';
-        if (mode === 'classic') {
+        if (teamMode(mode)) {
             if (p.role === 's') return `<div class="face f-snake"><span class="ricon">${ROLE_SVG.s}</span><small>Du bist die</small><b class="word" data-max="40">Blindschleiche</b><p>Du hast kein Wort. Hör genau zu und bluffe dich durch. Fliegst du raus, darfst du das Wort der Gärtner raten.</p></div>`;
-            const tail = p.role === 'e' ? '<span class="extra">🐦 Du bist die Elster: Fliegst du in der ersten Abstimmung raus, gewinnst du allein.</span>' : '';
+            const tail = p.role === 'e' ? '<span class="extra">🐦 Du bist die Elster: Fliegst du bei der ersten echten Wahl raus, gewinnst du allein.</span>' : '';
             return `<div class="face"><small>Dein Wort</small><b class="word">${esc(p.word)}</b>${tail}${extra}</div>`;
         }
         if (mode === 'place') {
@@ -1112,7 +1439,7 @@
         }
         if (p.role === 'm') {
             const hint = mode === 'draw' || S().blindHint;
-            return `<div class="face f-mole"><span class="ricon">${ROLE_SVG.m}</span><small>Du bist der</small><b class="word" data-max="40">Maulwurf</b><p>${hint ? `Kategorie: <b>${cn}</b>. ` : 'Du kennst weder Wort noch Kategorie. '}${mode === 'draw' ? 'Zeichne unauffällig mit.' : 'Bluffe dich durch.'}</p>${extra}</div>`;
+            return `<div class="face f-mole"><span class="ricon">${ROLE_SVG.m}</span><small>Du bist der</small><b class="word" data-max="40">Maulwurf</b><p>${hint ? `Kategorie: <b>${cn}</b>. ` : 'Du kennst weder Wort noch Kategorie. '}${mode === 'draw' ? 'Zeichne unauffällig mit.' : hint ? `<br>Tipp: ${esc(G.hint)}` : 'Bluffe dich durch.'}</p>${extra}</div>`;
         }
         return `<div class="face"><small>Dein Wort</small><b class="word">${esc(p.word)}</b><span class="cat">Kategorie: ${cn}</span></div>`;
     }
@@ -1162,69 +1489,110 @@
     }
 
     // =======================================================
-    // Hinweisrunde (Klassisch, Blind)
-    // =======================================================
-    function drawEvent() {
-        const avail = EVENTS.filter(e => !G.recentEvents.includes(e.id));
-        const ev = Object.assign({}, rnd(avail.length ? avail : EVENTS));
-        G.recentEvents.push(ev.id);
-        if (G.recentEvents.length > 8) G.recentEvents.shift();
-        if (ev.letter) { const L = rnd(ev.letter.split('')); ev.t = ev.t.replace('{L}', L); ev.d = ev.d.replace('{L}', L); }
-        return ev;
-    }
-    function applyOrder() {
-        let order = G.baseOrder.slice();
-        if (G.event && G.event.reverse) order = [order[0]].concat(order.slice(1).reverse());
-        G.order = order;
-        G.laps = Math.max(G.event && G.event.laps ? G.event.laps : 1, G.mode === 'blind' ? S().blindRounds : 1);
-    }
+    // Die erste Wahl hat weder Einfluss auf die Wertung noch auf einen Rauswurf.
     function startRound() {
-        clearTimers();
         G.round++;
-        const al = alive();
-        let start = G.round === 1 ? Math.floor(Math.random() * al.length) : (G.startPtr + 1) % al.length;
-        for (let i = 0; i < al.length && al[start].role === 's'; i++) start = (start + 1) % al.length;
-        G.startPtr = start;
-        G.baseOrder = al.slice(start).concat(al.slice(0, start)).map(p => p.id);
-        G.event = S().events ? drawEvent() : null;
-        G.rerolled = false; G.turn = 0; G.allDone = false;
-        applyOrder();
+        if (G.mode === 'blind') { G.blindLap = 1; startPhase('hint'); }
+        else startPhase(G.round === 1 ? 'mask' : 'hint');
+    }
+    function startPhase(phase) {
+        clearTimers();
+        const players = alive();
+        G.phase = phase; G.turn = 0; G.event = null; G.rerolled = false; G.sketch = null;
+        const eligible = players.filter(p => p.role !== 's' && p.id !== G.lastStarter);
+        const first = rnd(eligible.length ? eligible : players.filter(p => p.role !== 's'));
+        G.lastStarter = first.id;
+        const start = players.indexOf(first);
+        G.order = players.slice(start).concat(players.slice(0, start)).map(p => p.id);
+        G.prompts = phase === 'cross' ? shuffle(CROSS_QUESTIONS.slice()) : [];
+        G.cardStage = phase === 'hint' && S().events ? 'deck' : null;
         show('clues'); renderClues(); startTurnTimer();
     }
-    function cluesDone() { return G.allDone || G.turn >= G.order.length * G.laps; }
+    function drawEvent(again = false) {
+        if (G.cardStage !== (again ? 'open' : 'deck') || (again && G.rerolled)) return;
+        const deck = EVENTS.filter(e => (S().party || !e.party) && !G.recentEvents.includes(e.id));
+        G.event = rnd(deck);
+        G.recentEvents.push(G.event.id);
+        if (G.recentEvents.length > 8) G.recentEvents.shift();
+        G.rerolled = again; G.cardStage = 'open'; renderClues(); SFX.dig(); buzz(18);
+    }
+    function phaseName() {
+        if (G.mode === 'blind') return G.blindLap > S().blindRounds ? 'Zusatzrunde' : `Hinweisrunde ${G.blindLap} von ${S().blindRounds}`;
+        return ({ mask: '1 · Tarnung', hint: '2 · Verdacht', cross: '3 · Verhör' })[G.phase];
+    }
+    const gameHead = title => `<header class="gtop"><span class="gtitle">${esc(title)}</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>`;
+    function renderEvent(head) {
+        const ev = G.event, open = G.cardStage === 'open';
+        $('clues').innerHTML = head + `<div class="scroll deal">
+            <div class="deal-heading"><small>Wühlkarte · für alle</small><h2>${open ? 'Lest die Aufgabe laut vor' : 'Welche Regel gilt jetzt?'}</h2></div>
+            ${open ? `<article class="wcard front" aria-live="polite">
+                <small>${ev.party ? 'Party' : 'Wühlkarte'}</small><div class="seal">${ev.icon}</div>
+                <h2>${esc(ev.t)}</h2><p>${esc(ev.d)}</p>
+                <div class="example"><strong>Beispiel</strong>${esc(ev.example)}</div>
+            </article>` : `<button type="button" class="wcard back" data-act="draw-event" aria-label="Wühlkarte aufdecken">
+                <span>✦</span>${moleHead()}<b>Wühlkarte</b><span>✦</span></button>`}
+            <p class="deal-note">${open ? 'Diese Aufgabe gilt für jeden Zug dieser Hinweisrunde.' : 'Eine gemeinsame Aufgabe für die ganze Runde. Ihr dürft einmal neu ziehen.'}</p>
+        </div><div class="bottom btn-col">
+            ${!open ? '<button class="btn primary" data-act="draw-event">Wühlkarte ziehen</button>' :
+            `<button class="btn primary" data-act="accept-event">${ICON.check}Verstanden – los geht’s</button>
+            ${!G.rerolled ? `<button class="btn ghost small" data-act="reroll">${ICON.refresh}Einmal neu ziehen</button>` : ''}`}
+        </div>`;
+    }
+    function cluesDone() { return G.turn >= G.order.length; }
+    function nextPhaseUI() {
+        if (G.phase === 'mask') return `<h2>Euer erster Verdacht</h2><p class="sub">Alle tippen geheim. Niemand fliegt raus. Erst am Spielende zeigen wir die Verteilung.</p>
+            <button class="btn primary" data-act="first-poll">${ICON.vote}Verdacht abgeben</button>`;
+        if (G.phase === 'hint' && teamMode(G.mode)) return `<h2>Zeit fürs Verhör</h2><p class="sub">Jeder darf eine Person seiner Wahl befragen. Danach entscheidet ihr, wer rausfliegt.</p>
+            <button class="btn primary" data-act="start-cross">Weiter zum Verhör</button>`;
+        if (G.mode === 'blind' && G.blindLap < S().blindRounds) return `<h2>Eine Runde fehlt noch</h2><p class="sub">Alle geben einen weiteren Hinweis.</p>
+            <button class="btn primary" data-act="more-clues">Nächste Hinweisrunde</button>`;
+        return `<h2>Wer blufft?</h2><p class="sub">Tauscht euch aus. Verratet das Wort nicht, denn ein erwischter Maulwurf darf noch raten.</p>
+            <button class="btn primary" data-act="to-vote">${ICON.vote}Jetzt abstimmen</button>
+            <button class="btn ghost" data-act="more-clues">Noch eine Hinweisrunde</button>`;
+    }
+    function clueLimit() { return G.event?.id === 'fast' ? 5 : G.phase === 'cross' ? 0 : S().clueTimer; }
     function renderClues() {
-        const len = G.order.length, done = cluesDone(), ev = G.event;
-        const cur = done ? null : P(G.order[G.turn % len]);
-        const lapNow = Math.floor(G.turn / len) + 1;
-        const nextP = !done && G.turn + 1 < len * G.laps ? P(G.order[(G.turn + 1) % len]) : null;
-        const sec = ev && ev.timer ? ev.timer : S().clueTimer;
-        const timerHtml = sec && !done ? `<div class="ring" id="ring"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg><b id="ring-t">${sec}</b></div>` : '';
+        const done = cluesDone(), ev = G.event;
+        const head = gameHead(phaseName() + (G.mode !== 'blind' && G.round > 1 ? ' · Wahl ' + G.round : '') + ' · ' + G.order.length + ' im Spiel');
+        if (G.cardStage) { renderEvent(head); return; }
+        const cross = G.phase === 'cross', sketch = ev?.id === 'sketch', cur = done ? null : P(G.order[G.turn]);
+        const next = P(G.order[G.turn + 1]), sec = clueLimit();
+        const rule = ev || (G.phase === 'mask'
+            ? { icon: '🤫', t: 'Genau ein Wort', d: 'Wähle eine indirekte Assoziation. Keine Farben, Wortteile oder offensichtlichen Eigenschaften.' }
+            : cross ? { icon: '❓', t: 'Deine Frage', d: 'Wähle eine andere Person. Stelle eine eigene Frage oder nutze den Vorschlag. Antworte kurz und indirekt.' }
+            : { icon: '💬', t: 'Ein kurzer Hinweis', d: 'Gib ein neues Detail preis, ohne dein Wort zu nennen.' });
         let main;
-        if (done) {
-            main = `<div class="focus"><h2>Alle Hinweise sind gesagt</h2><p class="sub">Jetzt wird diskutiert: Wessen Hinweis passt nicht so recht?</p>
-                <button class="btn primary" data-act="to-vote">${ICON.vote}Zur Abstimmung</button>
-                <button class="btn ghost" data-act="more-clues">Noch eine Hinweisrunde</button></div>`;
-        } else if (ev && ev.all) {
-            main = `<div class="focus"><h2>Alle zugleich!</h2><p class="sub">Zählt laut bis drei, dann sagen alle gleichzeitig ihren Hinweis.</p><button class="btn primary" data-act="all-done">Erledigt</button></div>`;
-        } else {
-            main = `<div class="focus">${av(cur)}<h2>${esc(cur.name)}</h2><p class="sub">${G.turn === 0 ? 'fängt an' : 'ist dran'}${G.laps > 1 ? ` · Hinweisrunde ${lapNow} von ${G.laps}` : ''}</p>${timerHtml}
-                <button class="btn primary" data-act="clue-next">${nextP ? `Weiter zu ${esc(nextP.name)}` : 'Fertig'}</button></div>`;
-        }
-        const out = G.players.filter(p => !p.alive);
-        $('clues').innerHTML = `
-            <header class="gtop"><span class="gtitle">${G.mode === 'classic' ? `Runde ${G.round}` : 'Hinweisrunde'} · ${alive().length} im Spiel</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>
-            <div class="scroll">
-                ${ev ? `<div class="event"><span class="eic">${ev.icon}</span><div><small>Wühlkarte</small><b>${esc(ev.t)}</b><p>${esc(ev.d)}</p></div>${!G.rerolled && G.turn === 0 && !G.allDone ? `<button class="reroll" data-act="reroll" aria-label="Andere Wühlkarte ziehen">${ICON.refresh}</button>` : ''}</div>` : ''}
-                ${main}
-                <div class="queue">${G.order.map((id, i) => { const p = P(id), pos = G.turn % len; const st = done ? 'done' : ev && ev.all ? '' : i < pos ? 'done' : i === pos ? 'cur' : ''; return `<div class="qrow ${st}">${av(p)}<span class="qn">${esc(p.name)}</span>${st === 'done' ? `<span class="st">${ICON.check}</span>` : ''}</div>`; }).join('')}
-                ${out.map(p => `<div class="qrow out">${av(p)}<span class="qn">${esc(p.name)}</span><span class="rl" style="color:${ROLE[p.role].color}">${ROLE[p.role].name}</span></div>`).join('')}</div>
-                <div class="center"><button class="linkbtn" data-act="check-word">${ICON.eye}Wort vergessen?</button></div>
+        if (done) main = `<div class="focus">${nextPhaseUI()}</div>`;
+        else {
+            const timer = sec ? `<div class="ring" id="ring"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg><b id="ring-t">${sec}</b></div>` : '';
+            const action = cross ? 'hat das Wort' : sketch ? 'zeichnet' : 'ist dran';
+            main = `<div class="focus${sketch ? ' sketch' : ''}">${sketch ? '' : av(cur)}<h2>${esc(cur.name)}</h2><p class="sub">${action} · ${G.turn+1} von ${G.order.length}</p>
+                ${cross ? `<p class="prompt">„${esc(G.prompts[G.turn % G.prompts.length])}“</p>` : ''}${timer}
+                ${sketch ? `<div class="cv-wrap" id="mini-wrap"><canvas id="mini-cv" aria-label="Zeichne einen Strich"></canvas><span class="cv-tip">Ein Strich</span></div>
+                    <button class="btn ghost small" data-act="sketch-undo" disabled>${ICON.undo}Nochmal</button>` : ''}
+                <button class="btn primary" data-act="clue-next" ${sketch ? 'disabled' : ''}>${next ? `Weiter zu ${esc(next.name)}` : cross ? 'Verhör beenden' : 'Fertig'}</button>
+                ${cross ? '<button class="linkbtn" data-act="clue-next">Frage auslassen</button>' : ''}
             </div>`;
+        }
+        $('clues').innerHTML = head + `<div class="scroll">
+            ${done ? '' : `<div class="event"><span class="eic">${rule.icon}</span><div><small>${ev ? 'Wühlkarte · gilt für alle' : 'Für alle'}</small><b>${esc(rule.t)}</b><p>${esc(rule.d)}</p></div></div>`}
+            ${main}
+            <div class="queue">${G.order.map((id, i) => {
+                const p = P(id), st = i < G.turn ? 'done' : i === G.turn ? 'cur' : '';
+                return `<div class="qrow ${st}">${av(p)}<span class="qn">${esc(p.name)}</span>${st === 'done' ? `<span class="st">${ICON.check}</span>` : ''}</div>`;
+            }).join('')}
+            ${G.players.filter(p => !p.alive).map(p => `<div class="qrow out">${av(p)}<span class="qn">${esc(p.name)}</span><span class="rl" style="color:${ROLE[p.role].color}">${ROLE[p.role].name}</span></div>`).join('')}</div>
+            <div class="center"><button class="linkbtn" data-act="check-word">${ICON.eye}Wort vergessen?</button></div>
+        </div>`;
+        if (sketch && !done) {
+            G.sketch = { order: [cur.id], turn: 0, colors: { [cur.id]: DRAW_COLORS[G.turn % DRAW_COLORS.length] }, strokes: [], cur: null };
+            setupCanvas(G.sketch, true);
+        }
     }
     function startTurnTimer() {
         clearInterval(G.iv); G.iv = null;
-        const sec = G.event && G.event.timer ? G.event.timer : S().clueTimer;
-        if (!sec || cluesDone() || (G.event && G.event.all)) return;
+        const sec = clueLimit();
+        if (!sec || G.cardStage || cluesDone()) return;
         const end = performance.now() + sec * 1000;
         let warned = false;
         G.iv = setInterval(() => {
@@ -1240,11 +1608,11 @@
     // =======================================================
     // Abstimmung
     // =======================================================
-    function startVote(restrict = null) {
+    function startVote(restrict = null, poll = false) {
         clearTimers();
         const al = alive().map(p => p.id);
-        const secret = S().voteMode === 'secret';
-        G.vote = { secret, cands: restrict || al, voters: al.slice(), idx: 0, votes: {}, pick: null, stage: secret ? 'hand' : 'open', runoff: !!restrict };
+        const secret = poll || S().voteMode === 'secret';
+        G.vote = { secret, poll, cands: restrict || al, voters: al.slice(), idx: 0, votes: {}, pick: null, stage: secret ? 'hand' : 'open', runoff: !!restrict };
         show('vote'); renderVote();
     }
     function tally() {
@@ -1263,18 +1631,18 @@
     }
     function renderVoteInner() {
         const v = G.vote, el = $('vote');
-        const head = `<header class="gtop"><span class="gtitle">${v.runoff ? 'Stichwahl' : v.secret ? 'Geheime Abstimmung' : 'Offene Abstimmung'}</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>`;
+        const head = `<header class="gtop"><span class="gtitle">${v.poll ? 'Erster Verdacht · keine Wertung' : v.runoff ? 'Stichwahl' : v.secret ? 'Geheime Abstimmung' : 'Offene Abstimmung'}</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>`;
         const grid = (exclude, sel) => `<div class="vgrid">${v.cands.filter(id => id !== exclude).map(id => { const p = P(id); return `<button class="vcand" data-act="vpick" data-id="${id}" aria-pressed="${sel === id}">${av(p)}<b>${esc(p.name)}</b></button>`; }).join('')}</div>`;
         if (v.stage === 'hand') {
             const p = P(v.voters[v.idx]);
             el.innerHTML = `${head}<div class="pass"><div class="dots">${v.voters.map((x, i) => `<i class="${i < v.idx ? 'done' : i === v.idx ? 'cur' : ''}"></i>`).join('')}</div>
                 <div class="pass-info"><p class="lead">Gib das Handy an</p><div class="who">${av(p)}<b>${esc(p.name)}</b></div></div>
-                <div class="bubble">Die anderen schauen weg. ${esc(p.name)} tippt geheim auf den eigenen Verdacht.</div></div>
-                <div class="bottom"><button class="btn primary" data-act="vote-me">Ich bin ${esc(p.name)} – abstimmen</button></div>`;
+                <div class="bubble">Die anderen schauen weg. ${v.poll ? 'Nur ein erster Verdacht. Niemand scheidet aus.' : 'Jetzt zählt die Stimme für den Rauswurf.'}</div></div>
+                <div class="bottom"><button class="btn primary" data-act="vote-me">Ich bin ${esc(p.name)} – ${v.poll ? 'tippen' : 'abstimmen'}</button></div>`;
         } else if (v.stage === 'pick') {
             const p = P(v.voters[v.idx]);
             el.innerHTML = `${head}<div class="scroll"><div class="vhead"><h2>Wen verdächtigst du, ${esc(p.name)}?</h2><p>Deine Stimme bleibt geheim.</p></div>${grid(p.id, v.pick)}</div>
-                <div class="bottom"><button class="btn primary" data-act="vote-cast" ${v.pick ? '' : 'disabled'}>${ICON.check}Stimme abgeben</button></div>`;
+                <div class="bottom"><button class="btn primary" data-act="vote-cast" ${v.pick ? '' : 'disabled'}>${ICON.check}${v.poll ? 'Ersten Verdacht merken' : 'Stimme abgeben'}</button></div>`;
         } else if (v.stage === 'count') {
             el.innerHTML = `${head}<div class="elim"><span class="av" style="--pc:var(--lamp)">🗳️</span><h2>Alle haben abgestimmt</h2><p class="sus">Gebt das Handy in die Mitte.</p></div>
                 <div class="bottom"><button class="btn primary" data-act="vote-count">Stimmen auszählen</button></div>`;
@@ -1284,7 +1652,7 @@
             el.innerHTML = `${head}<div class="scroll"><div class="vhead"><h2>${tie ? 'Gleichstand!' : `Die meisten Stimmen: ${esc(P(t.top[0]).name)}`}</h2><p>${tie ? `${t.top.map(id => esc(P(id).name)).join(' und ')} haben gleich viele Stimmen.` : plural(t.max, 'Stimme', 'Stimmen') + ' von ' + sum}</p></div>
                 <div class="tally">${t.rows.map(([id, c]) => { const p = P(id); return `<div class="trow ${t.top.includes(id) && c > 0 ? 'top' : ''}">${av(p)}<div><div class="nm">${esc(p.name)}</div><div class="tbar"><i data-w="${Math.round(c / sum * 100)}"></i></div></div><em>${c}</em></div>`; }).join('')}</div></div>
                 <div class="bottom">${tie ? `<div class="btn-col"><button class="btn primary" data-act="runoff">Stichwahl zwischen ${t.top.length === 2 ? 'beiden' : 'allen ' + t.top.length}</button>
-                    <div class="btn-row"><button class="btn ghost small" data-act="tie-random">Zufall entscheidet</button>${G.mode === 'classic' ? '<button class="btn ghost small" data-act="tie-skip">Niemand fliegt</button>' : ''}</div></div>`
+                    <div class="btn-row"><button class="btn ghost small" data-act="tie-random">Zufall entscheidet</button>${teamMode(G.mode) ? '<button class="btn ghost small" data-act="tie-skip">Niemand fliegt</button>' : ''}</div></div>`
                     : `<button class="btn primary" data-act="elim" data-id="${t.top[0]}">${esc(P(t.top[0]).name)} fliegt raus – Rolle aufdecken</button>`}</div>`;
             requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.tbar i').forEach(i => { i.style.width = i.dataset.w + '%'; })));
         } else if (v.stage === 'open') {
@@ -1292,7 +1660,7 @@
                 <div class="bottom"><button class="btn primary" data-act="count3" id="c3btn">3 – 2 – 1 – zeigen!</button></div>`;
         } else if (v.stage === 'open-pick') {
             el.innerHTML = `${head}<div class="scroll"><div class="vhead"><h2>Wer hat die meisten Finger abbekommen?</h2><p>Tippt die Person an.</p></div>${grid(null, v.pick)}
-                <div class="btn-row" style="margin-top:12px"><button class="btn ghost small" data-act="open-again">Gleichstand – nochmal</button>${G.mode === 'classic' ? '<button class="btn ghost small" data-act="tie-skip">Niemand fliegt</button>' : ''}</div></div>
+                <div class="btn-row" style="margin-top:12px"><button class="btn ghost small" data-act="open-again">Gleichstand – nochmal</button>${teamMode(G.mode) ? '<button class="btn ghost small" data-act="tie-skip">Niemand fliegt</button>' : ''}</div></div>
                 <div class="bottom"><button class="btn primary" data-act="elim" data-id="${v.pick || ''}" ${v.pick ? '' : 'disabled'}>${v.pick ? `${esc(P(v.pick).name)} fliegt raus` : 'Person antippen'}</button></div>`;
         }
     }
@@ -1329,8 +1697,8 @@
         return null;
     }
     function outcome(p) {
-        if (G.mode === 'classic') {
-            if (p.role === 's') return { guess: 'word' };
+        if (teamMode(G.mode)) {
+            if ('ms'.includes(p.role)) return { guess: 'word' };
             if (p.role === 'e' && G.voteNo === 1) return { win: { team: 'e' } };
             const w = classicWin();
             return w ? { win: w } : { next: true };
@@ -1339,8 +1707,8 @@
         return { win: { team: 'm', how: 'wrong' } };
     }
     function roleLine(p) {
-        if (G.mode === 'classic') {
-            if (p.role === 'm') return alive().some(x => 'ms'.includes(x.role)) ? 'Erwischt! Aber es buddelt noch jemand\u00A0…' : 'Erwischt! Der letzte Maulwurf ist raus.';
+        if (teamMode(G.mode)) {
+            if (p.role === 'm') return 'Erwischt! Ein richtiger Tipp auf das Gärtnerwort bringt den Maulwürfen noch den Sieg.';
             if (p.role === 's') return 'Ohne Wort durchgemogelt – bis jetzt. Letzte Chance: Sie darf das Gärtner-Wort raten.';
             if (p.role === 'e') return G.voteNo === 1 ? 'Genau das wollte sie! Die Elster gewinnt allein.' : 'Zu spät für ihren Plan. Sie war ein Gärtner – daneben gegraben.';
             if (p.role === 'h') return 'Der Igel mit der Spürnase. Ein Gärtner – daneben gegraben.';
@@ -1365,8 +1733,18 @@
             else btn = `<button class="btn primary" data-act="next-round">${ICON.refresh}Nächste Hinweisrunde</button>`;
             el.innerHTML = `${head}<div class="elim">${av(p)}<h2>${esc(p.name)} war …</h2>
                 <div class="rolecard" style="--rc:${r.color}">${ROLE_SVG[p.role]}<b>${r.name}</b><p>${roleLine(p)}</p></div>
-                ${G.mode === 'classic' && o.next ? `<p class="stats-line">Noch im Spiel: ${alive().length} · davon verdächtig: ${left}</p>` : ''}
+                ${teamMode(G.mode) && o.next ? `<p class="stats-line">Noch im Spiel: ${alive().length} · davon verdächtig: ${left}</p>` : ''}
                 <div class="btn-col">${btn}</div></div>`;
+            return;
+        }
+        if (e.stage === 'guess' && alive().some(x => 'ms'.includes(x.role))) {
+            el.innerHTML = head + `<div class="scroll"><div class="focus">
+                ${av(p)}<h2>${esc(p.name)} rät</h2><p class="sub">Es ist noch jemand im Spiel, der das Wort nicht kennt. Gib deinen Tipp allein ein. Die Lösung bleibt bis zum Spielende geheim.</p>
+                <form data-form="private-guess">
+                    <label class="field"><span>Gärtnerwort · ein Versuch</span><input id="guess-input" class="secret-guess" type="text" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" required></label>
+                    <p class="sub">Achte auf die Schreibweise. Großschreibung, Leerzeichen und Bindestriche sind egal. Ü geht auch als ue.</p>
+                    <button class="btn primary" type="submit">Tipp prüfen</button>
+                </form></div></div>`;
             return;
         }
         if (e.stage === 'guess') {
@@ -1386,9 +1764,16 @@
             if (e.picked) { const b = el.querySelector('.pbtn.right'); if (b) b.scrollIntoView({ block: 'center' }); }
         }
     }
+    function guessKey(word) {
+        return norm(word).replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+    }
     function afterGuess(right) {
-        if (G.mode === 'classic') {
-            if (right) { G.pendingWin = { team: 's' }; finish(G.pendingWin); return; }
+        if (G.el.stage !== 'guess') return;
+        G.el.stage = 'answered';
+        $('elim').innerHTML = '';
+        if (teamMode(G.mode)) {
+            if (right) { finish(P(G.el.id).role === 's' ? { team: 's' } : { team: 'm', how: 'guess' }); return; }
             const w = classicWin();
             if (w) { finish(w); return; }
             toast('Daneben! Weiter geht’s.');
@@ -1401,6 +1786,7 @@
         finish({ team: 'g' });
     }
     function finish(win) {
+        if (G.win) return;
         clearTimers();
         G.win = win;
         const team = win.team;
@@ -1442,12 +1828,12 @@
             art = ROLE_SVG.g;
         } else if (team === 'm') {
             h = 'Durchgegraben!';
-            sub = w.how === 'guess' ? (mode === 'place' ? 'Der Maulwurf hat den Ort erraten.' : 'Erwischt – aber der Maulwurf hat das Wort erraten.') : w.how === 'wrong' ? `Falscher Verdacht. ${many ? 'Die Maulwürfe bleiben' : 'Der Maulwurf bleibt'} unentdeckt.` : `${many ? 'Die Maulwürfe sind' : 'Der Maulwurf ist'} jetzt in der Überzahl.`;
+            sub = w.how === 'guess' ? (mode === 'place' ? 'Der Maulwurf hat den Ort erraten.' : 'Erwischt – aber der Maulwurf hat das Wort erraten.') : w.how === 'wrong' ? `Falscher Verdacht. ${many ? 'Die Maulwürfe bleiben' : 'Der Maulwurf bleibt'} unentdeckt.` : `${many ? 'Die Maulwürfe sind' : 'Der Maulwurf ist'} mindestens so stark wie die Gärtner.`;
             art = moleSvg();
         } else if (team === 's') { h = 'Die Blindschleiche gewinnt!'; sub = 'Ganz ohne Wort durchgemogelt und richtig geraten.'; art = ROLE_SVG.s; }
         else { h = 'Die Elster gewinnt!'; sub = 'Sie wollte rausfliegen – und alle sind darauf reingefallen.'; art = ROLE_SVG.e; }
         const wb = (label, text) => `<div class="wbox"><small>${label}</small><b class="fitw" data-max="18">${text}</b></div>`;
-        const words = mode === 'classic' ? wb('Gärtner-Wort', esc(G.wordG)) + wb('Maulwurf-Wort', esc(G.wordM))
+        const words = teamMode(mode) ? wb('Gärtnerwort', esc(G.wordG)) + wb(mode === 'double' ? 'Tarnwörter' : 'Tarnwort', [...new Set(G.players.filter(p => p.role === 'm').map(p => esc(p.word)))].join('<br>'))
             : mode === 'place' ? wb('Der Ort', `${esc(G.place.icon)} ${esc(G.place.name)}`)
             : wb('Das Wort', esc(G.wordG)) + wb('Kategorie', esc(catName(G.cat)));
         const order = G.players.slice().sort((a, b) => (b.win - a.win) || ('ms'.includes(b.role) - 'ms'.includes(a.role)));
@@ -1456,8 +1842,9 @@
             <div class="scroll">
                 <div class="res-head">${art.replace('<svg', '<svg class="res-art"')}<h1>${h}</h1><p>${sub}</p></div>
                 <div class="words">${words}</div>
+                ${G.firstPoll ? `<div class="poll-result"><b>Erster Verdacht</b><p>${G.firstPoll.map(([id,n]) => esc(P(id).name) + ' (' + n + ')').join(' · ')}</p><small>Geheime Tipps nach der Tarnung, ohne Punkte.</small></div>` : ''}
                 ${mode === 'draw' && G.draw ? `<img class="art-img" alt="Euer gemeinsames Bild" src="${artwork(false)}"><div class="center"><button class="linkbtn" data-act="save-art">${ICON.download}Kunstwerk speichern</button></div>` : ''}
-                <div class="rlist">${order.map(p => { const r = ROLE[p.role]; const detail = mode === 'classic' ? (p.word ? esc(p.word) : 'kein Wort') : mode === 'place' && p.role !== 'm' && S().placeRoles ? esc(p.prole) : ''; return `<div class="rrow ${p.alive ? '' : 'out'}">${av(p)}<div class="nm"><b>${esc(p.name)}</b><small><span style="color:${r.color};font-weight:800">${r.name}</span>${detail ? ' · ' + detail : ''}${p.alive ? '' : ' · raus'}</small></div><span class="plus">${p.pts ? '+' + p.pts : ''}</span></div>`; }).join('')}</div>
+                <div class="rlist">${order.map(p => { const r = ROLE[p.role]; const detail = teamMode(mode) ? (p.word ? esc(p.word) : 'kein Wort') : mode === 'place' && p.role !== 'm' && S().placeRoles ? esc(p.prole) : ''; return `<div class="rrow ${p.alive ? '' : 'out'}">${av(p)}<div class="nm"><b>${esc(p.name)}</b><small><span style="color:${r.color};font-weight:800">${r.name}</span>${detail ? ' · ' + detail : ''}${p.alive ? '' : ' · raus'}</small></div><span class="plus">${p.pts ? '+' + p.pts : ''}</span></div>`; }).join('')}</div>
             </div>
             <div class="bottom"><div class="btn-col"><button class="btn primary" data-act="again">${ICON.refresh}Nochmal spielen</button><div class="btn-row"><button class="btn ghost small" data-act="scores">${ICON.trophy}Rangliste</button><button class="btn ghost small" data-act="to-menu">${ICON.home}Zum Menü</button></div></div></div>`;
         fitWords($('result'));
@@ -1466,30 +1853,43 @@
     // =======================================================
     // Ortstermin
     // =======================================================
+    // Ein geschlossener Kreis garantiert pro Person mindestens eine Frage und eine Antwort.
     function startAsk() {
         clearTimers();
-        const al = alive();
-        G.asker = rnd(al).id;
+        G.askOrder = shuffle(alive().map(p => p.id)); G.asked = 0;
+        G.questions = []; G.expired = false; nextQuestion();
         G.tTotal = S().placeTime * 1000;
         G.tEnd = performance.now() + G.tTotal;
         show('ask'); renderAsk();
         G.iv = setInterval(tickAsk, 250);
-        tickAsk();
+    }
+    function nextQuestion() {
+        if (!G.questions.length) {
+            G.questions = shuffle(PLACE_QUESTIONS.slice());
+            if (G.questions.at(-1) === G.question) G.questions.reverse();
+        }
+        G.question = G.questions.pop();
     }
     function renderAsk() {
-        const p = P(G.asker);
-        $('ask').innerHTML = `
-            <header class="gtop"><span class="gtitle">Ortstermin · ${alive().length} im Spiel</span><button class="ibtn" data-act="gmenu" aria-label="Menü">${ICON.dots}</button></header>
-            <div class="scroll">
-                <div class="bigtimer" id="bt"><svg viewBox="0 0 220 220"><circle class="bg" cx="110" cy="110" r="96"/><circle class="fg" id="bt-fg" cx="110" cy="110" r="96" stroke-dasharray="603.2" stroke-dashoffset="0"/></svg><b id="bt-t">${mmss(S().placeTime)}</b></div>
-                <div class="asker">${av(p)}<h2>${esc(p.name)} fragt zuerst</h2><p>Fragt reihum, wen ihr wollt. Direkt zurückfragen gilt nicht.</p></div>
-                <div class="btn-col">
-                    <button class="btn primary" data-act="ask-vote">${ICON.vote}Verdacht! Abstimmen</button>
-                    <button class="btn ghost" data-act="places">${ICON.pin}Alle möglichen Orte</button>
-                    <button class="btn danger" data-act="mole-reveal">${moleHead('ic')}Ich bin der Maulwurf – Ort raten</button>
-                </div>
-                <div class="center"><button class="linkbtn" data-act="check-word">${ICON.eye}Ort oder Rolle vergessen?</button></div>
-            </div>`;
+        const ids = G.askOrder, n = ids.length, from = P(ids[G.asked % n]), to = P(ids[(G.asked + 1) % n]);
+        const ready = G.asked >= n;
+        $('ask').innerHTML = gameHead('Ortstermin · Fragerunde ' + (Math.floor(G.asked / n) + 1)) + `<div class="scroll">
+            <div class="bigtimer" id="bt"><svg viewBox="0 0 220 220"><circle class="bg" cx="110" cy="110" r="96"/><circle class="fg" id="bt-fg" cx="110" cy="110" r="96" stroke-dasharray="603.2" stroke-dashoffset="0"/></svg><b id="bt-t"></b></div>
+            <div class="asker">
+                <small>Frage ${G.asked % n + 1} von ${n}</small><h2>${esc(from.name)} fragt ${esc(to.name)}</h2>
+                <div class="prompt">„${esc(G.question)}“</div>
+                <button class="mini" data-act="swap-question">Andere Frage</button>
+                <p>${S().placeRoles ? 'Antworte aus deiner Rolle.' : 'Antworte kurz und indirekt.'} Danach fragt ${esc(to.name)} weiter.</p>
+            </div>
+            <div class="btn-col">
+                <button class="btn primary" data-act="asked">${G.expired && G.asked + 1 >= n ? 'Beantwortet – abstimmen' : 'Beantwortet – weiter'}</button>
+                <button class="btn line" data-act="ask-vote" ${ready ? '' : 'disabled'}>${ICON.vote}${ready ? 'Verdacht! Abstimmen' : `Noch ${plural(n - G.asked, 'Frage', 'Fragen')} bis zur Wahl`}</button>
+                <button class="btn ghost" data-act="places">${ICON.pin}Alle möglichen Orte</button>
+                <button class="btn danger" data-act="mole-reveal">${moleHead('ic')}Ich bin der Maulwurf – Ort raten</button>
+            </div>
+            <div class="center"><button class="linkbtn" data-act="check-word">${ICON.eye}Ort oder Rolle vergessen?</button></div>
+        </div>`;
+        tickAsk();
     }
     function tickAsk() {
         const left = Math.max(0, G.tEnd - performance.now()), s = Math.ceil(left / 1000);
@@ -1499,18 +1899,23 @@
         t.textContent = mmss(s);
         bt.classList.toggle('hurry', s <= 30);
         if (s <= 10 && s > 0 && G.lastTick !== s) { G.lastTick = s; SFX.tick(); }
-        if (left <= 0) { clearInterval(G.iv); G.iv = null; buzz([200, 80, 200]); SFX.bad(); toast('Die Zeit ist um – jetzt wird abgestimmt!'); startVote(); }
+        if (left > 0 || G.expired) return;
+        clearTimers(); G.expired = true; buzz([200, 80, 200]); SFX.bad();
+        if (G.asked >= G.askOrder.length) {
+            closeAllSheets(); startVote();
+        } else {
+            toast('Zeit abgelaufen. Beendet noch die erste Fragerunde.'); renderAsk();
+        }
     }
+
 
     // =======================================================
     // Strichweise
     // =======================================================
     function startDraw() {
         clearTimers();
-        const ps = G.players.slice();
-        let start = Math.floor(Math.random() * ps.length);
-        for (let i = 0; i < ps.length && ps[start].role === 'm'; i++) start = (start + 1) % ps.length;
-        const order = ps.slice(start).concat(ps.slice(0, start));
+        // Start und Reihenfolge sind unabhängig von der Rolle.
+        const order = shuffle(G.players.slice());
         G.draw = { order: order.map(p => p.id), colors: {}, lap: 1, laps: S().strokes, turn: 0, strokes: [], cur: null, hand: true, done: false };
         order.forEach((p, i) => { G.draw.colors[p.id] = DRAW_COLORS[i % DRAW_COLORS.length]; });
         show('draw'); renderDraw();
@@ -1531,40 +1936,41 @@
                 : `<div class="btn-row"><button class="btn ghost" style="flex:0 0 auto;width:auto" data-act="draw-undo" ${d.cur ? '' : 'disabled'}>${ICON.undo}Nochmal</button><button class="btn primary" data-act="draw-next" ${d.cur && d.cur.done ? '' : 'disabled'}>${ICON.check}Weitergeben</button></div>`}</div>`;
         setupCanvas();
     }
-    function setupCanvas() {
-        const cv = $('cv'), wrap = $('cvw');
+    function setupCanvas(d = G.draw, mini = false) {
+        const cv = $(mini ? 'mini-cv' : 'cv'), wrap = $(mini ? 'mini-wrap' : 'cvw');
         if (!cv) return;
         const size = wrap.clientWidth, dpr = Math.min(3, window.devicePixelRatio || 1);
         cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
         const ctx = cv.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        redraw(ctx, size);
+        redraw(ctx, size, d);
         const pos = e => { const r = cv.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)]; };
         cv.onpointerdown = e => {
-            const d = G.draw;
-            if (d.done || d.hand || d.cur) return;
+            if (d.done || d.hand || d.cur || !e.isPrimary) return;
             e.preventDefault();
             const pid = d.order[d.turn];
             d.cur = { pid, color: d.colors[pid], pts: [pos(e)], done: false };
             d.strokes.push(d.cur);
             try { cv.setPointerCapture(e.pointerId); } catch (_) { /* egal */ }
             const tip = wrap.querySelector('.cv-tip'); if (tip) tip.remove();
-            redraw(ctx, size);
+            redraw(ctx, size, d);
         };
         cv.onpointermove = e => {
-            const c = G.draw.cur;
-            if (!c || c.done) return;
+            const c = d.cur;
+            if (!e.isPrimary || !c || c.done) return;
             const pt = pos(e), last = c.pts[c.pts.length - 1];
             if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) < .004) return;
             c.pts.push(pt);
             ctx.strokeStyle = c.color; ctx.lineWidth = size * .014; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
             ctx.beginPath(); ctx.moveTo(last[0] * size, last[1] * size); ctx.lineTo(pt[0] * size, pt[1] * size); ctx.stroke();
         };
-        const end = () => {
-            const c = G.draw && G.draw.cur;
-            if (!c || c.done) return;
+        const end = e => {
+            const c = d.cur;
+            if (!e.isPrimary || !c || c.done) return;
             c.done = true;
-            const b = document.querySelector('[data-act="draw-next"]'), u = document.querySelector('[data-act="draw-undo"]');
+            const root = $(mini ? 'clues' : 'draw');
+            const b = root.querySelector(mini ? '[data-act="clue-next"]' : '[data-act="draw-next"]');
+            const u = root.querySelector(mini ? '[data-act="sketch-undo"]' : '[data-act="draw-undo"]');
             if (b) b.disabled = false; if (u) u.disabled = false;
             SFX.tap();
         };
@@ -1577,9 +1983,9 @@
         for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i][0] * size, s.pts[i][1] * size);
         ctx.stroke();
     }
-    function redraw(ctx, size) {
+    function redraw(ctx, size, d) {
         ctx.fillStyle = '#F6EEDF'; ctx.fillRect(0, 0, size, size);
-        G.draw.strokes.forEach(s => strokePath(ctx, s, size));
+        d.strokes.forEach(s => strokePath(ctx, s, size));
     }
     function artwork(withTitle) {
         const W = 900, H = withTitle ? 1060 : 900, c = document.createElement('canvas');
@@ -1615,18 +2021,19 @@
         const body = ov.querySelector('#rules-body');
         const draw = t => {
             ov.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-            if (t === 'basics') body.innerHTML = `<p class="sheet-text">Maulwurf ist ein Bluff-Spiel für 3 bis 20 Leute mit einem einzigen Handy. Die meisten sind <b style="color:var(--green)">Gärtner</b> und haben dasselbe Wort. Der <b style="color:var(--mole)">Maulwurf</b> hat ein anderes oder gar keins.</p>
+            if (t === 'basics') body.innerHTML = `<p class="sheet-text">Maulwurf ist ein Bluff-Spiel für 3 bis 20 Leute mit einem einzigen Handy. Die meisten sind <b style="color:var(--green)">Gärtner</b> und haben dasselbe Wort. Ein <b style="color:var(--mole)">Maulwurf</b> hat ein anderes oder gar kein Wort. Haltet die Lösung auch während der Diskussion geheim.</p>
                 <h3>Ablauf</h3><div class="rules"><ol>
                     <li><b>Karte ziehen:</b> Das Handy geht reihum. Jeder hält seine Karte gedrückt und merkt sich, was darauf steht.</li>
-                    <li><b>Hinweise geben:</b> Reihum sagt jeder etwas zu seinem Wort. Nicht zu deutlich, sonst errät der Maulwurf das Wort. Nicht zu vage, sonst wirkst du verdächtig.</li>
-                    <li><b>Diskutieren:</b> Wessen Hinweis passt nicht? Wer hat herumgedruckst?</li>
-                    <li><b>Abstimmen:</b> Geheim mit dem Handy oder offen per Fingerzeig. Wer die meisten Stimmen hat, fliegt raus, und die App zeigt die Rolle.</li>
+                    <li><b>Klassisch und Doppelagent</b> beginnen mit einem Wort pro Person. Der erste geheime Verdacht zählt noch nicht. Es folgen Hinweise und ein Verhör.</li>
+                    <li><b>Wühlkarten</b> gelten gemeinsam für alle. Deckt die Karte auf, lest das Beispiel und bestätigt den Start. Ihr könnt einmal neu ziehen.</li>
+                    <li><b>Abstimmen</b> geht per Fingerzeig oder geheim mit dem Handy. Wer die meisten Stimmen hat, scheidet aus.</li>
+                    <li><b>Letzte Chance</b> für jeden enttarnten Maulwurf. Ein richtiger Tipp gewinnt die Partie für die Maulwürfe.</li>
                 </ol></div>
                 <h3>Punkte für die Rangliste</h3><div class="rules"><ul><li>Gärtner-Sieg: <b>+2</b> für jeden Gärtner</li><li>Maulwurf-Sieg: <b>+3</b> für jeden Maulwurf</li><li>Solo-Sieg von Blindschleiche oder Elster: <b>+4</b></li></ul></div>
                 <div class="tipbox">${ICON.bulb}<span>Ihr habt euer Wort vergessen? Über „Wort vergessen?“ oder das Menü oben rechts kann jeder seine Karte nochmal ansehen.</span></div>`;
             if (t === 'modes') body.innerHTML = Object.keys(MODES).map(modeBlock).join('');
             if (t === 'roles') body.innerHTML = Object.entries(ROLE).map(([k, r]) => `<div class="roleinfo" style="--rc:${r.color}">${ROLE_SVG[k]}<div><b>${r.name}</b><p>${r.info}</p></div></div>`).join('');
-            if (t === 'events') body.innerHTML = `<p class="sheet-text">In Klassisch und Blind zieht jede Hinweisrunde eine Wühlkarte mit einer Spezialregel. Einmal pro Runde dürft ihr neu ziehen.</p><div class="evgrid">${EVENTS.map(e => `<div class="evi"><b><span>${e.icon}</span>${esc(e.t.replace('{L}', '…'))}</b><p>${esc(e.d.replace('{L}', '…'))}</p></div>`).join('')}</div>`;
+            if (t === 'events') body.innerHTML = `<p class="sheet-text">In Klassisch und Doppelagent zieht ihr nach der geheimen Vorrunde, in Blind vor jeder Hinweisrunde. Zeigt die Karte allen. Einmal dürft ihr vor dem Start neu ziehen. Party ist ein freiwilliger Zusatz unter Extras.</p>${[false,true].map(party => `<h3>${party ? 'Party' : 'Standard'}</h3><div class="evgrid">${EVENTS.filter(e => e.party === party).map(e => `<div class="evi"><b><span>${e.icon}</span>${esc(e.t)}</b><p>${esc(e.d)}</p></div>`).join('')}</div>`).join('')}`;
             body.parentElement.scrollTop = 0;
         };
         ov.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) draw(b.dataset.tab); });
@@ -1659,7 +2066,7 @@
         const ov = openSheet({ title: 'Spielmenü', body: `
             <button class="list-btn" data-gm="resume">${ICON.play}Weiterspielen</button>
             <button class="list-btn" data-gm="rules">${ICON.book}Regeln: ${MODES[G.mode].name}</button>
-            ${G.revealIdx >= G.players.length ? `<button class="list-btn" data-gm="check">${ICON.eye}Karte nochmal ansehen</button>` : ''}
+            ${G.revealIdx >= G.players.length && !$('elim').classList.contains('on') && !G.win ? `<button class="list-btn" data-gm="check">${ICON.eye}Karte nochmal ansehen</button>` : ''}
             <button class="list-btn" data-gm="scores">${ICON.trophy}Rangliste</button>
             <button class="list-btn danger" data-gm="quit">${ICON.x}Spiel abbrechen</button>` });
         ov.addEventListener('click', e => {
@@ -1715,7 +2122,7 @@
     }
 
     // =======================================================
-    // Eigene Wortpaare
+    // Eigene Wortgruppen
     // =======================================================
     const cleanW = s => String(s == null ? '' : s).normalize('NFC').replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '').replace(/^\s*(?:[-•*·–]|\d+[.)])\s+/, '').replace(/^["„“']+|["“”']+$/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
     function parseWords(text) {
@@ -1727,7 +2134,7 @@
             const h = line.match(/^#+\s*(.+)$/) || line.match(/^\[(.+)\]$/);
             if (h) { cat = cleanW(h[1]); return; }
             const parts = line.split(/\s*(?:\/|;|\||\t|\s[–-]\s)\s*/).map(cleanW).filter(Boolean);
-            if (parts.length >= 2) { out.push({ a: parts[0], b: parts[1], c: cat }); return; }
+            if (parts.length >= 2) { out.push({ a: parts[0], b: parts[1], more: parts.slice(2), c: cat }); return; }
             line.split(',').map(cleanW).filter(Boolean).forEach(w => out.push({ a: w, b: '', c: cat }));
         });
         return out;
@@ -1736,19 +2143,20 @@
         const n = norm(name), { list } = catalog();
         return list.find(c => norm(c.name) === n) || list.find(c => c.id === n) || list.find(c => norm(c.name).split(/\s*&\s*/).includes(n)) || null;
     }
-    function existingKeys() { const set = new Set(); catalog().list.forEach(c => c.pairs.forEach(p => set.add(p.b ? pairKey(p) : norm(p.a)))); return set; }
     function prepWords(items, defCat) {
-        const known = existingKeys(), seen = new Set(), add = [], dups = [], newCats = new Map();
+        const known = new Set(catalog().list.flatMap(c => c.groups.map(groupKey))), seen = new Set(), add = [], dups = [], newCats = new Map();
         items.forEach(it => {
-            const key = it.b ? pairKey(it) : norm(it.a);
+            const words = wordsOf(it);
+            if (!words.length) return;
+            const key = groupKey({words});
             if (seen.has(key)) return;
             seen.add(key);
-            const label = it.b ? `${it.a} / ${it.b}` : it.a;
+            const label = words.join(' / ');
             if (known.has(key)) { dups.push(label); return; }
             let c = defCat, nc = null;
             if (it.c) { const ex = findCat(it.c); if (ex) c = ex.id; else { nc = it.c; c = null; } }
             if (nc && !newCats.has(norm(nc))) newCats.set(norm(nc), nc);
-            add.push({ a: it.a, b: it.b, c, nc, label });
+            add.push({ a: words[0], b: words[1] || '', more: words.slice(2), c, nc, label });
         });
         return { add, dups, newCats: [...newCats.values()] };
     }
@@ -1758,27 +2166,27 @@
         return c.id;
     }
     function commitWords(prep) {
-        const ids = {};
+        const ids = Object.create(null);
         prep.newCats.forEach(nm => { const id = 'u_' + uid(); store.customCats.push({ id, name: nm, icon: '⭐' }); ids[norm(nm)] = id; });
         const touched = new Set();
-        prep.add.forEach(a => { const c = a.c || (a.nc ? ids[norm(a.nc)] : ownCat()); store.custom.push({ a: a.a, b: a.b, c }); touched.add(c); });
+        prep.add.forEach(a => { const c = a.c || (a.nc ? ids[norm(a.nc)] : ownCat()); store.custom.push({ a: a.a, b: a.b, more: a.more, c }); touched.add(c); });
         touched.forEach(id => { if (!S().cats.includes(id)) S().cats.push(id); });
         save();
     }
     function openWords(tab = 'add') {
         const tabs = [['add', 'Hinzufügen'], ['own', 'Eigene'], ['builtin', 'Eingebaut']];
-        const ov = openSheet({ title: 'Wortpaare & Begriffe', cls: 'tall', tabs: `<div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>`, body: '<div id="wb"></div>', onClose: () => { if ($('setup').classList.contains('on')) renderSetup(); else if ($('home').classList.contains('on')) renderHome(); } });
+        const ov = openSheet({ title: 'Wortgruppen & Begriffe', cls: 'tall', tabs: `<div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>`, body: '<div id="wb"></div>', onClose: () => { if ($('setup').classList.contains('on')) renderSetup(); else if ($('home').classList.contains('on')) renderHome(); } });
         const body = ov.querySelector('#wb');
         let cur = tab, prep = null;
         const draw = () => {
             ov.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === cur)));
             const { list } = catalog();
             if (cur === 'add') {
-                body.innerHTML = `<div class="qa"><textarea id="wt" placeholder="Ein Paar pro Zeile:&#10;Glühwein / Punsch&#10;Oma Gerda / Tante Inge&#10;&#10;Einzelwörter für Blind und Strichweise mit Komma:&#10;Kaffeeautomat, Dienstwagen&#10;&#10;# Firma  (legt die Kategorie fest)" spellcheck="false"></textarea></div>
+                body.innerHTML = `<div class="qa"><textarea id="wt" placeholder="Eine Gruppe pro Zeile:&#10;Mango / Papaya / Ananas&#10;Oma Gerda / Tante Inge&#10;&#10;Einzelwörter für Blind und Strichweise mit Komma:&#10;Kaffeeautomat, Dienstwagen&#10;&#10;# Firma  (legt die Kategorie fest)" spellcheck="false"></textarea></div>
                     <label class="field"><span>Kategorie, wenn im Text keine steht</span><select class="select" id="wc"><option value="">⭐ Eigene Begriffe</option>${list.map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('')}</select></label>
                     <div class="preview" id="wp">Noch nichts eingegeben.</div>
                     <div class="btn-col" style="margin-top:10px"><button class="btn primary" id="wgo" disabled>${ICON.plus}Hinzufügen</button></div>
-                    <p class="tiny" style="text-align:left">Trenner für Paare: „/“, „;“ oder „ - “. Neue Kategorien legst du mit „# Name“ an. Gute Paare sind ähnlich, aber nicht gleich – so wie Glühwein und Punsch.</p>`;
+                    <p class="tiny" style="text-align:left">Trenne Wörter einer Gruppe mit „/“. Für Klassisch reichen zwei, für Doppelagent brauchst du mindestens drei. Einzelwörter für Blind und Strichweise trennst du mit Kommas. Neue Kategorie mit „# Name“ beginnen.</p>`;
                 const ta = body.querySelector('#wt'), sel = body.querySelector('#wc'), pv = body.querySelector('#wp'), go = body.querySelector('#wgo');
                 const refresh = () => {
                     const items = parseWords(ta.value);
@@ -1786,7 +2194,7 @@
                     const pairs = prep.add.filter(a => a.b).length, singles = prep.add.length - pairs;
                     go.disabled = !prep.add.length;
                     if (!ta.value.trim()) { pv.textContent = 'Noch nichts eingegeben.'; return; }
-                    pv.innerHTML = `<b>${plural(pairs, 'neues Paar', 'neue Paare')}</b>${singles ? `, ${plural(singles, 'Einzelwort', 'Einzelwörter')}` : ''}${prep.dups.length ? `, ${prep.dups.length} schon vorhanden` : ''}${prep.newCats.length ? `, neue Kategorie: ${prep.newCats.map(esc).join(', ')}` : ''}<div class="pv">${prep.add.slice(0, 12).map(a => `<span>${esc(a.label)}</span>`).join('')}${prep.dups.slice(0, 6).map(t => `<span class="dup">${esc(t)}</span>`).join('')}</div>`;
+                    pv.innerHTML = `<b>${plural(pairs, 'neue Gruppe', 'neue Gruppen')}</b>${singles ? `, ${plural(singles, 'Einzelwort', 'Einzelwörter')}` : ''}${prep.dups.length ? `, ${prep.dups.length} schon vorhanden` : ''}${prep.newCats.length ? `, neue Kategorie: ${prep.newCats.map(esc).join(', ')}` : ''}<div class="pv">${prep.add.slice(0, 12).map(a => `<span>${esc(a.label)}</span>`).join('')}${prep.dups.slice(0, 6).map(t => `<span class="dup">${esc(t)}</span>`).join('')}</div>`;
                 };
                 ta.addEventListener('input', refresh); sel.addEventListener('change', refresh);
                 go.addEventListener('click', () => {
@@ -1799,14 +2207,14 @@
                 setTimeout(() => { try { ta.focus(); } catch (e) { /* egal */ } }, 280);
             } else if (cur === 'own') {
                 const by = catalog().by;
-                body.innerHTML = (store.custom.length ? `<div class="wlist">${store.custom.map((u, i) => `<div class="li"><div><b>${esc(u.a)}${u.b ? ' / ' + esc(u.b) : ''}</b><small>${esc((by[u.c] || {}).name || 'Eigene Begriffe')}${u.b ? '' : ' · Einzelwort'}</small></div><button class="icon-btn danger" data-del="${i}" aria-label="Löschen">${ICON.trash}</button></div>`).join('')}</div>`
+                body.innerHTML = (store.custom.length ? `<div class="wlist">${store.custom.map((u, i) => `<div class="li"><div><b>${esc(wordsOf(u).join(' / '))}</b><small>${esc((by[u.c] || {}).name || 'Eigene Begriffe')}${u.b ? '' : ' · Einzelwort'}</small></div><button class="icon-btn danger" data-del="${i}" aria-label="Löschen">${ICON.trash}</button></div>`).join('')}</div>`
                     : '<p class="sheet-text">Noch keine eigenen Begriffe. Insider aus eurer Runde machen das Spiel am lustigsten.</p><div class="btn-col"><button class="btn primary" data-tab="add">' + ICON.plus + 'Begriffe hinzufügen</button></div>')
                     + `<h3>Sichern & Teilen</h3>
                     <button class="acard" data-bk="export">${ICON.download}<span><b>Als Datei sichern</b><small>${plural(store.custom.length, 'Eintrag', 'Einträge')}, etwa zum Weitergeben.</small></span></button>
                     <button class="acard" data-bk="copy">${ICON.list}<span><b>Als Text kopieren</b><small>Zum Einfügen per Messenger. Beim anderen unter „Hinzufügen“ einfügen.</small></span></button>
-                    <button class="acard" data-bk="import">${ICON.upload}<span><b>Datei laden</b><small>Maulwurf-Sicherung oder eine Textdatei mit Paaren.</small></span></button>`;
+                    <button class="acard" data-bk="import">${ICON.upload}<span><b>Datei laden</b><small>Maulwurf-Sicherung oder eine Textdatei mit Wortgruppen.</small></span></button>`;
             } else if (cur === 'builtin') {
-                body.innerHTML = `<p class="sheet-text">${totalPairs()} Paare in ${list.length} Kategorien. Gold umrandet: deine eigenen.</p>${list.map(c => `<details class="catacc"><summary><span style="font-size:20px">${esc(c.icon)}</span>${esc(c.name)}<em>${c.pairs.length}</em></summary><div class="pairs">${c.pairs.map(p => `<span class="${p.own ? 'own' : ''}">${esc(p.a)}${p.b ? ' / ' + esc(p.b) : ''}</span>`).join('')}</div></details>`).join('')}`;
+                body.innerHTML = `<p class="sheet-text">${totalGroups()} Wortgruppen in ${list.length} Kategorien. Zwei oder drei Wörter werden pro Partie neu kombiniert. Eigene Einträge sind gold umrandet.</p>${list.map(c => `<details class="catacc"><summary><span style="font-size:20px">${esc(c.icon)}</span>${esc(c.name)}<em>${c.groups.length}</em></summary><div class="pairs">${c.groups.map(g => `<span class="${g.own ? 'own' : ''}">${esc(g.words.join(' / '))}</span>`).join('')}</div></details>`).join('')}`;
             }
         };
         ov.addEventListener('click', e => {
@@ -1818,14 +2226,14 @@
             if (!b) return;
             if (b.dataset.bk === 'export') {
                 if (!store.custom.length) { toast('Noch keine eigenen Begriffe.'); return; }
-                const by = catalog().by, data = { app: 'maulwurf', v: 1, words: store.custom.map(u => ({ a: u.a, b: u.b, c: (by[u.c] || {}).name || 'Eigene Begriffe' })) };
+                const by = catalog().by, data = { app: 'maulwurf', v: 1, words: store.custom.map(u => ({ a: u.a, b: u.b, more: u.more || [], c: (by[u.c] || {}).name || 'Eigene Begriffe' })) };
                 const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
                 a.href = url; a.download = 'Maulwurf-Begriffe.json'; document.body.appendChild(a); a.click(); a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 2000);
             } else if (b.dataset.bk === 'copy') {
                 if (!store.custom.length) { toast('Noch keine eigenen Begriffe.'); return; }
-                const by = catalog().by, groups = {};
-                store.custom.forEach(u => { const n = (by[u.c] || {}).name || 'Eigene Begriffe'; (groups[n] = groups[n] || []).push(u.b ? `${u.a} / ${u.b}` : u.a); });
+                const by = catalog().by, groups = Object.create(null);
+                store.custom.forEach(u => { const n = (by[u.c] || {}).name || 'Eigene Begriffe'; (groups[n] = groups[n] || []).push(wordsOf(u).join(' / ')); });
                 const text = Object.entries(groups).map(([n, l]) => `# ${n}\n${l.join('\n')}`).join('\n\n');
                 if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('Als Text kopiert.'), () => toast('Kopieren hat nicht geklappt.'));
                 else toast('Kopieren wird hier nicht unterstützt.');
@@ -1838,7 +2246,7 @@
                     const r = new FileReader();
                     r.onload = () => {
                         let items = null;
-                        try { const j = JSON.parse(String(r.result)); if (j && j.app === 'maulwurf' && Array.isArray(j.words)) items = j.words.map(w => ({ a: cleanW(w.a), b: cleanW(w.b), c: w.c })); } catch (er) { items = null; }
+                        try { const j = JSON.parse(String(r.result)); if (j && j.app === 'maulwurf' && Array.isArray(j.words)) items = j.words.map(w => ({ a: cleanW(w.a), b: cleanW(w.b), more: Array.isArray(w.more) ? w.more.map(cleanW).filter(Boolean) : [], c: cleanW(w.c) })); } catch (er) { items = null; }
                         if (!items) items = parseWords(String(r.result));
                         const pr = prepWords(items, null);
                         commitWords(pr);
@@ -1857,6 +2265,15 @@
     // Ereignisse
     // =======================================================
     document.addEventListener('submit', e => {
+        if (e.target.closest('[data-form="private-guess"]')) {
+            e.preventDefault();
+            if (G?.el?.stage !== 'guess') return;
+            const value = $('guess-input').value;
+            if (!value.trim()) return;
+            const answer = guessKey(value), target = guessKey(G.wordG);
+            afterGuess(target ? answer === target : norm(value) === norm(G.wordG));
+            return;
+        }
         const f = e.target.closest('[data-form="add-player"]');
         if (!f) return;
         e.preventDefault();
@@ -1894,10 +2311,22 @@
             case 'start': startGame(); break;
             case 'gmenu': openGameMenu(); break;
             case 'pass-next': { const p = G.players[G.revealIdx]; if (!p || !p.seen) return; G.revealIdx++; SFX.tap(); if (G.revealIdx >= G.players.length) beginPlay(); else renderPass(); break; }
-            case 'clue-next': G.turn++; SFX.tap(); renderClues(); startTurnTimer(); break;
-            case 'all-done': G.allDone = true; renderClues(); break;
-            case 'more-clues': G.laps++; G.allDone = false; if (G.event && G.event.all) G.event = null; renderClues(); startTurnTimer(); break;
-            case 'reroll': G.event = drawEvent(); G.rerolled = true; applyOrder(); G.turn = 0; renderClues(); startTurnTimer(); SFX.dig(); break;
+            case 'clue-next':
+                if (G.cardStage || cluesDone() || (G.event?.id === 'sketch' && !G.sketch?.cur?.done)) return;
+                G.turn++; G.sketch = null; SFX.tap(); renderClues(); startTurnTimer(); break;
+            case 'sketch-undo':
+                if (G.sketch?.cur?.done) { G.sketch.cur = null; G.sketch.strokes = []; renderClues(); }
+                break;
+            case 'draw-event': drawEvent(); break;
+            case 'reroll': drawEvent(true); break;
+            case 'accept-event':
+                if (G.cardStage !== 'open') return;
+                G.cardStage = null; renderClues(); startTurnTimer(); break;
+            case 'first-poll': if (G.phase === 'mask' && cluesDone()) startVote(null, true); break;
+            case 'start-cross': if (G.phase === 'hint' && cluesDone()) startPhase('cross'); break;
+            case 'more-clues':
+                if (G.mode === 'blind') G.blindLap++;
+                startPhase('hint'); break;
             case 'check-word': openCheckWord(); break;
             case 'to-vote': startVote(); break;
             case 'vote-me': G.vote.stage = 'pick'; G.vote.pick = null; renderVote(); break;
@@ -1906,8 +2335,12 @@
                 const v = G.vote, voter = v.voters[v.idx];
                 if (!v.pick) return;
                 v.votes[voter] = v.pick;
-                if ('ms'.includes(P(v.pick).role)) G.sniff[voter] = (G.sniff[voter] || 0) + 1;
+                if (!v.poll && 'ms'.includes(P(v.pick).role)) G.sniff[voter] = (G.sniff[voter] || 0) + 1;
                 v.idx++; v.pick = null; SFX.vote(); buzz(25);
+                if (v.poll && v.idx === v.voters.length) {
+                    G.firstPoll = tally().rows.filter(([, count]) => count > 0);
+                    G.vote = null; startPhase('hint'); break;
+                }
                 v.stage = v.idx >= v.voters.length ? 'count' : 'hand';
                 renderVote();
                 break;
@@ -1920,9 +2353,9 @@
             case 'open-again': G.vote.stage = 'open'; G.vote.pick = null; renderVote(); break;
             case 'elim': if (a.dataset.id) eliminate(a.dataset.id); break;
             case 'guess-start': G.el.stage = P(G.el.id).role === 'm' && G.mode === 'place' ? 'place' : 'guess'; renderElim(); break;
-            case 'guess-reveal': G.el.revealed = true; renderElim(); SFX.dig(); break;
-            case 'guess-ok': afterGuess(true); break;
-            case 'guess-no': afterGuess(false); break;
+            case 'guess-reveal': if (alive().some(p => 'ms'.includes(p.role))) return; G.el.revealed = true; renderElim(); SFX.dig(); break;
+            case 'guess-ok': if (G.el.revealed) afterGuess(true); break;
+            case 'guess-no': if (G.el.revealed) afterGuess(false); break;
             case 'place-pick': {
                 if (G.el.picked) return;
                 G.el.picked = a.dataset.name;
@@ -1939,7 +2372,13 @@
                 break;
             }
             case 'next-round': startRound(); break;
-            case 'ask-vote': clearTimers(); startVote(); break;
+            case 'swap-question': nextQuestion(); renderAsk(); break;
+            case 'asked':
+                G.asked++;
+                if (G.expired && G.asked >= G.askOrder.length) startVote();
+                else { nextQuestion(); renderAsk(); }
+                break;
+            case 'ask-vote': if (G.asked >= G.askOrder.length) startVote(); break;
             case 'mole-reveal': confirmDialog({ title: 'Nur für den Maulwurf', text: 'Willst du dich aufdecken und den Ort raten? Du hast genau einen Versuch. Liegst du falsch, gewinnen die Gärtner.', ok: 'Ja, ich decke mich auf', okCls: 'primary', onOk: () => { clearTimers(); const m = G.players.find(p => p.role === 'm'); G.el = { id: m.id, stage: 'place', self: true, picked: null }; show('elim'); renderElim(); } }); break;
             case 'draw-me': G.draw.hand = false; renderDraw(); break;
             case 'draw-undo': { const d = G.draw; if (d.cur) { d.strokes.pop(); d.cur = null; renderDraw(); } break; }
@@ -1961,7 +2400,7 @@
         if (e.key === 'Escape' && overlays.length && overlays[overlays.length - 1].kind === 'sheet') closeLayer(overlays[overlays.length - 1]);
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) releaseHold(); else if (G) lockWake(); });
-    window.addEventListener('resize', () => { if (G && G.draw && $('draw').classList.contains('on')) setupCanvas(); fitWords(); });
+    window.addEventListener('resize', () => { if (G && G.draw && $('draw').classList.contains('on')) setupCanvas(); if (G?.sketch && $('clues').classList.contains('on')) setupCanvas(G.sketch, true); fitWords(); });
 
     // =======================================================
     // Start
