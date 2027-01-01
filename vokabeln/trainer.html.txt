@@ -1122,11 +1122,66 @@ const RELATED_RAW = [["low-hanging fruit", "quick win"], ["outage", "downtime"],
   ["to clarify", "to flag sth"], ["heads-up", "to flag sth"], ["to forward", "to cc sb"], ["to push back on sth", "to raise a concern"],
   ["to be on the same page", "fair enough"], ["to step up", "accountable"], ["to move the needle", "game changer"],
   ["I see your point, but …", "fair enough"], ["I see your point, but …", "to raise a concern"]];
-/* Ablenker für Lückentexte, wo die Wortart allein nicht reicht */
-const DISTRACT_RAW = {
-  "by (Friday)": ["until", "since", "till"],
-  "for (three years)": ["since", "during", "ago"]
-};
+/* Nur für Lückentexte: konkrete Alternativen und bei mehrdeutigen Beispielen ein kurzer Kontext.
+   Schlüssel ist die tatsächliche Lückenfüllung im mitgelieferten Wortschatz. */
+const CLOZE_SETS = new Map([
+  ["by", ["until", "since", "till"]],
+  ["for", ["since", "during", "ago"]],
+  ["eventually", ["initially", "immediately", "previously", "beforehand"], "They turned down our offer several times before changing their minds."],
+  ["actually", ["currently", "formerly", "previously"], "Everyone predicted a cost overrun. The final figures proved them wrong."],
+  ["currently", ["previously", "subsequently", "eventually"], "The rollout is halfway through."],
+  ["sensible", ["sensitive", "sensory", "sensational"], "Both sides can live with it and the costs are reasonable."],
+  ["sensitive", ["sensible", "sensory", "sentimental"]],
+  ["chair", ["attend", "reschedule", "convene", "cancel"], "All members have confirmed the date. We still need someone to lead the discussion."],
+  ["Please find attached", ["Please see below for", "Please send us", "Please disregard", "Please hold off on"], "I've included the file with this email for your review."],
+  ["I see your point", ["I missed your point", "I take your side unconditionally", "I have no reservations"], "Acknowledge the argument before raising an objection."],
+  ["scope creep", ["scope baseline", "scope statement", "scope freeze", "scope definition"]],
+  ["delegate", ["centralise", "retain", "reclaim", "withhold"], "Give your team ownership of the result."],
+  ["outage", ["cutover", "rollout", "upgrade", "backlog"], "The entire service went offline unexpectedly. No changes were in progress."],
+  ["data breach", ["data subject", "privacy notice", "consent form", "retention period"]],
+  ["CapEx", ["EBIT", "COGS", "ROI", "EBITDA"]],
+  ["RFP", ["SLA", "NDA", "PO", "SOW"], "We're inviting bids and asking each supplier to propose a solution."],
+  ["data-driven", ["cost-driven", "intuition-based", "opinion-based", "deadline-driven"], "We now use measured results instead of gut feeling."],
+  ["low-hanging fruit", ["last straw", "tip of the iceberg", "bottom line", "other side of the coin"], "We want quick results with minimal effort."],
+  ["works council", ["works agreement", "staff policy", "collective agreement", "labour code"]],
+  ["SLA", ["RFP", "NDA", "KPI", "RACI"]],
+  ["failover", ["latency", "throughput", "redundancy", "availability"], "When the primary site went down, traffic switched automatically."],
+  ["deploy", ["revert", "commit", "compile", "merge"], "We have a weekly release window for putting tested code into service."],
+  ["ticket", ["queue", "backlog", "severity", "workflow"]],
+  ["malware", ["firmware", "freeware", "middleware", "shareware"], "Opening it installed a keylogger without permission."],
+  ["roadmap", ["inventory", "forecast", "headcount", "turnover"], "We've mapped our strategic initiatives to the next four quarters."],
+  ["phase out", ["roll out", "scale up", "bring in", "set up"], "We're retiring the service in stages."],
+  ["vacancies", ["applicants", "referrals", "recruits", "trainees"], "These positions are still unfilled."],
+  ["leads", ["quotes", "orders", "renewals", "contracts"], "We collected contact details from interested visitors, but no one requested a price or signed anything."],
+  ["budget", ["revenue", "turnover", "profit", "margin"], "Management reduced the amount we may spend next year."],
+  ["outsourced", ["insourced", "automated", "centralised", "restructured"], "A third-party provider took over the entire operation."],
+  ["audit", ["waiver", "finding", "remedy", "control"], "Independent assessors will check our compliance."],
+  ["large language model", ["relational database", "rule-based engine", "decision tree", "search index"], "It generates new sentences by predicting tokens from context."],
+  ["assess", ["assume", "infer", "overstate", "understate"], "Please quantify both the risks and the benefits."],
+  ["robust", ["fragile", "tentative", "rigid", "provisional"], "It must keep working reliably even under extreme pressure."],
+  ["Nevertheless", ["Consequently", "Similarly", "Furthermore", "Therefore"]],
+  ["set up", ["put off", "call off", "bring forward", "wrap up"], "Nothing has been arranged yet."],
+  ["How was your weekend?", ["How was your flight?", "How was your interview?", "How was your first day?"], "It's Monday. You want to ask a colleague about her days off on Saturday and Sunday."],
+  ["constructive", ["defensive", "dismissive", "vague", "superficial"], "Your specific suggestions helped me improve the report."],
+  ["sprint", ["backlog", "stand-up", "milestone", "epic"], "Our team works in fixed two-week iterations."],
+  ["Who's calling, please?", ["Who are you calling?", "Who put you through?", "Who should I put you through to?"], "You need the caller's name before opening a ticket."],
+  ["I hope this email finds you well.", ["I look forward to hearing from you.", "Thank you for your prompt reply.", "Please accept my apologies for the delay."], "Start a first email with a polite wish for the recipient's wellbeing."],
+  ["business trip", ["boarding pass", "travel allowance", "return ticket", "travel claim"]],
+  ["get the ball rolling", ["call it a day", "move the goalposts", "throw in the towel", "draw a line under it"], "We need to get started."],
+  ["increased", ["decreased", "exceeded", "outpaced", "declined"], "We received 1,000 tickets last month and 1,120 this month."],
+  ["decreased", ["increased", "doubled", "stabilised", "fluctuated"], "Users now wait half as long for a reply."],
+  ["soared", ["plummeted", "stagnated", "dipped", "stabilised"], "Our monthly bill jumped from €4,000 in June to €19,000 in December."],
+  ["plummeted", ["surged", "soared", "stabilised", "recovered"], "The rating fell from 95 to 32 overnight."],
+  ["surged", ["dwindled", "stagnated", "dipped", "declined"], "Orders tripled overnight."],
+  ["dipped", ["rose", "grew", "increased", "recovered"], "July sales were 1,000 units, August sales 980."],
+  ["declining", ["growing", "rising", "recovering", "expanding"], "Each year we sell fewer devices."],
+  ["dropped", ["increased", "rose", "climbed", "jumped"]],
+  ["doubled", ["halved", "tripled", "quadrupled"], "We went from 1,250 active accounts to 2,500."],
+  ["halved", ["doubled", "tripled", "quadrupled"], "We reduced the backlog from 240 to 120."],
+  ["make a decision", ["do a decision", "draw a decision", "set a decision"]],
+  ["making progress", ["doing progress", "taking progress", "setting progress"]],
+  ["draw a conclusion", ["pull a conclusion", "take a conclusion", "make up a conclusion"]]
+].map(([gap, opts, context]) => [gap, { opts, context }]));
 
 /* Grammatik-Lessons: kompakt, Business-Beispiele, typische Fehler deutscher Sprecher, 8 Übungsfragen.
    quiz: [Satz mit ___, [Optionen], Index richtig, kurze Begründung] */
@@ -1406,9 +1461,8 @@ const ICON = {
   trash: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
   phrase: I('<path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-6.5L8 20v-4H5a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 12h5"/>')
 };
-const SYN = {}, RELATED = new Map(), DISTRACT = {};
+const SYN = {}, RELATED = new Map();
 for (const [en, list] of Object.entries(SYN_RAW)) SYN[slug(en)] = list;
-for (const [en, list] of Object.entries(DISTRACT_RAW)) DISTRACT[slug(en)] = list;
 for (const [a, b] of RELATED_RAW) for (const [x, y] of [[slug(a), slug(b)], [slug(b), slug(a)]]) {
   if (!RELATED.has(x)) RELATED.set(x, new Set()); RELATED.get(x).add(y);
 }
@@ -2142,7 +2196,7 @@ function extrasHtml(w) {
   return `${w.col && w.col.length ? `<ul class="colloc" lang="en">${w.col.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${w.note ? `<p class="note">${ICON.info}<span>${esc(w.note)}</span></p>` : ''}
     ${n.own ? `<div class="mine" lang="en"><small>Dein Satz</small>${esc(n.own)}</div>` : ''}
-    ${n.mn ? `<div class="mine"><small>Eselsbrücke</small>${esc(n.mn)}</div>` : ''}`;
+    ${n.mn ? `<div class="mine"><small>Eselsbrücke/Übersetzung</small>${esc(n.mn)}</div>` : ''}`;
 }
 function viewSession() {
   const ss = UI.session, cur = current(); if (!cur) return '';
@@ -2526,7 +2580,7 @@ function sheetWord(id) {
     ${w.syn && w.syn.length ? `<p class="note">${ICON.syn}<span>Ähnlich: <span class="en" lang="en">${esc(w.syn.join(', '))}</span></span></p>` : ''}
     <div class="form-row" style="margin-top:22px"><div class="h-row"><label for="own" style="margin:0">Dein Satz</label>${tipBtn('Ein eigener Satz aus deinem Alltag verankert das Wort besser als jedes Beispiel.', 'Warum ein eigener Satz?')}</div>
       <textarea class="field en" id="own" lang="en" placeholder="Ein Satz aus deinem Alltag mit „${esc(speakable(w.en))}“">${esc(n.own || '')}</textarea></div>
-    <div class="form-row"><label for="mn">Eselsbrücke</label><input class="field" id="mn" placeholder="optional" value="${esc(n.mn || '')}"></div>
+    <div class="form-row"><label for="mn">Eselsbrücke/Übersetzung</label><input class="field" id="mn" placeholder="optional" value="${esc(n.mn || '')}"></div>
     <div class="mem">
       <div><b>Verstehen</b><span>${S.settings.recv ? memText(r, today, false, w) : 'Ausgeschaltet'}</span></div>
       <div><b>Anwenden</b><span>${S.settings.prod ? memText(p, today, true, w) : 'Ausgeschaltet'}</span></div>
@@ -2841,24 +2895,63 @@ function matchCase(opt, ans) {
   if (/[A-Z]{2}|[a-z][A-Z]|^I[\s'’]|\s[A-Z]/.test(opt)) return opt; // Abkürzungen, CapEx, I'd …, Titel wie Managing Director
   return /^[A-Z]/.test(ans) ? opt.charAt(0).toUpperCase() + opt.slice(1) : opt.charAt(0).toLowerCase() + opt.slice(1);
 }
-function clozeDistractors(w, ans, k) {
-  const out = [], seen = new Set([norm(ans)]);
-  const push = (x) => { const n = norm(x); if (n && !seen.has(n) && out.length < k) { seen.add(n); out.push(matchCase(x, ans)); } };
-  (DISTRACT[w.id] || []).forEach(push);
-  const words = (x) => x.trim().split(/\s+/).length, abbr = (x) => /[A-Z]{2}|[a-z][A-Z]/.test(x), whole = (x) => /[.?!]$/.test(x);
-  // Punkte: gleiche Wortart, gleiches Thema, gleiche Länge, Satz nur zu Satz, Abkürzung nur zu Abkürzung → plausible Ablenker
-  const score = (o, c) => (o.pos === w.pos ? 4 : 0) + (o.deck === w.deck ? 2 : 0)
-    + (Math.min(words(c), 3) === Math.min(words(ans), 3) ? 2 : 0) + (whole(c) === whole(ans) ? 1 : -2) + (abbr(c) === abbr(ans) ? 1 : -4);
-  shuffle(WORDS.filter((o) => o.id !== w.id && !akin(o, w) && clozeOf(o))).map((o) => { const c = clozeOf(o); return [c, score(o, c)]; })
-    .sort((a2, b2) => b2[1] - a2[1]).forEach((x) => push(x[0]));
+// Die jüngste Wiederholung in einer der beiden Richtungen zählt für den ganzen Begriff.
+function clozePool() {
+  const today = dayIndex(), older = [], yesterday = [], fresh = [], recent = [];
+  for (const w of practicePool(clozeOf)) {
+    const last = Math.max(...['r', 'p'].map((t) => S.cards[key(w.id, t)]?.last ?? -Infinity));
+    if (last === -Infinity) fresh.push(w);
+    else if (last >= today) recent.push(w);
+    else if (last === today - 1) yesterday.push(w);
+    else older.push(w);
+  }
+  // Auch am ersten Lerntag spielbar. Heutige Begriffe nur bei sehr kleinen aktiven Themen.
+  return older.concat(yesterday, fresh, recent);
+}
+// Die Form in der Lücke kann vom Wörterbucheintrag abweichen (z. B. "ran out of", "vacancies").
+function clozeForm(w, c) {
+  const base = w.en.toLowerCase().replace(/^to /, '').split(' ')[0], first = c.toLowerCase().split(' ')[0];
+  if (w.pos === 'v' || w.pos === 'phr v' || /^to /i.test(w.en)) {
+    if (first === base) return 'base';
+    if (/ing$/.test(first)) return 'ing';
+    return /s$/.test(first) ? 'third' : 'past';
+  }
+  if (w.pos === 'n' || w.pos === 'n pl') {
+    return w.pos === 'n pl' || (/s$/i.test(c) && !w.en.toLowerCase().startsWith(c.toLowerCase())) ? 'plural' : 'singular';
+  }
+  return w.pos;
+}
+function clozeDistractors(w, ans, k, fixed = []) {
+  const out = [], seen = new Set([spellKey(ans), ...(w.syn || []).map(spellKey)]);
+  const push = (x) => { const n = spellKey(x); if (n && !seen.has(n)) { seen.add(n); out.push(matchCase(x, ans)); } };
+  for (const x of shuffle(fixed.slice())) { push(x); if (out.length === k) return out; }
+  const count = (x) => x.trim().split(/\s+/).length, abbr = (x) => /[A-Z]{2}|[a-z][A-Z]/.test(x);
+  const ending = (x) => x.match(/[.?!]$/)?.[0], vowel = (x) => /^[aeiou]/i.test(x);
+  const form = clozeForm(w, ans), words = count(ans), article = /\ban?\s+\{/i.test(w.ex);
+  const ranked = [];
+  for (const o of WORDS) {
+    if (o.id === w.id || akin(o, w)) continue;
+    const c = clozeOf(o);
+    if (!c || ending(c) !== ending(ans)) continue;
+    // Grammatik vor Thema. Ähnliche Länge und vertraute Begriffe erschweren das Ausschließen.
+    const score = (clozeForm(o, c) === form ? 24 : 0) + (o.pos === w.pos ? 8 : 0)
+      + (abbr(c) === abbr(ans) ? 12 : 0) + (o.deck === w.deck ? 6 : 0)
+      + (article && vowel(c) !== vowel(ans) ? -12 : 0)
+      + (S.cards[key(o.id, 'r')] || S.cards[key(o.id, 'p')] ? 3 : 0)
+      - Math.min(3, Math.abs(count(c) - words)) * 4 - Math.min(6, Math.abs(c.length - ans.length) / 2);
+    ranked.push({ c, score });
+  }
+  shuffle(ranked).sort((a, b) => b.score - a.score);
+  for (const { c } of ranked) { push(c); if (out.length === k) break; }
   return out;
 }
 function buildCloze(n) {
   const items = [];
-  for (const w of practicePool((x) => clozeOf(x))) {
+  for (const w of clozePool()) {
     if (items.length >= n) break;
-    const ans = clozeOf(w), d = clozeDistractors(w, ans, 3);
-    if (d.length === 3) items.push({ kind: 'cloze', w, ans, cue: !!w.user, opts: shuffle([ans, ...d]) });
+    const ans = clozeOf(w), set = w.user ? null : CLOZE_SETS.get(ans);
+    const d = clozeDistractors(w, ans, 3, set?.opts);
+    if (d.length === 3) items.push({ kind: 'cloze', w, ans, context: set?.context, cue: !!w.user, opts: shuffle([ans, ...d]) });
   }
   return items;
 }
@@ -2927,7 +3020,7 @@ function answerOpt(i) {
   r.answered = true; r.picked = i;
   if (right) r.ok++; else if (it.w) r.miss.push(it.w.id);
   render();
-  if (right) r.timer = setTimeout(() => { if (UI.run === r && r.answered) nextItem(); }, 800);
+  if (right && it.kind !== 'cloze') r.timer = setTimeout(() => { if (UI.run === r && r.answered) nextItem(); }, 800);
 }
 function pickPair(side, id) {
   const r = UI.run, it = r.items[r.i];
@@ -3007,8 +3100,8 @@ function viewRun() {
     let prompt;
     if (it.kind === 'cloze') {
       const m = it.w.ex.match(/^(.*)\{([^}]+)\}(.*)$/);
-      const mid = r.answered ? `<span class="gap filled">${esc(it.ans)}</span>` : `<span class="gap" style="min-width:min(100%,${Math.max(5, it.ans.length)}ch)">&nbsp;</span>`;
-      prompt = `<p class="ex-prompt" lang="en">${esc(m[1])}${mid}${esc(m[3])}</p>${it.cue ? `<p class="days cue">gesucht: ${esc(it.w.de)}</p>` : ''}`;
+      const mid = r.answered ? `<span class="gap filled">${esc(it.ans)}</span>` : '<span class="gap" style="min-width:8ch">&nbsp;</span>';
+      prompt = `<p class="ex-prompt" lang="en">${it.context ? esc(it.context) + ' ' : ''}${esc(m[1])}${mid}${esc(m[3])}</p>${it.cue ? `<p class="days cue">gesucht: ${esc(it.w.de)}</p>` : ''}`;
     } else if (it.kind === 'syn') {
       prompt = `<p class="ex-prompt big" lang="en">${esc(it.w.en)}</p><p class="days" style="margin-top:6px">Was bedeutet dasselbe?</p>`;
     } else {
@@ -3030,7 +3123,7 @@ function viewRun() {
       }
     }
   }
-  const showNext = r.answered && it.kind !== 'pairs' && it.opts[r.picked] !== it.ans;
+  const showNext = r.answered && it.kind !== 'pairs' && (it.kind === 'cloze' || it.opts[r.picked] !== it.ans);
   return `<div class="session">
     <article class="ex-card"><div class="meta"><span>${esc(label)}</span><span class="spacer"></span>${it.kind === 'pairs' ? '<span class="pill">Paare finden</span>' : ''}</div>${body}${feedback}</article>
     <div class="actions">${showNext ? '<button class="btn block big" data-act="run-next">Weiter</button>' : ''}
