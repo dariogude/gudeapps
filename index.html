@@ -65,6 +65,8 @@ button:disabled{opacity:.55;cursor:default}
   background-image:linear-gradient(155deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.05) 40%,rgba(255,255,255,0) 62%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.18);
   container-type:inline-size;transition:transform .09s ease,filter .12s ease;-webkit-user-select:none;user-select:none}
+.tile[data-app="calculator"]{color:#000;background:#fff}
+.tile[data-app="calculator"] .nm{font-size:clamp(11px,11cqi,19px)}
 .tile.baustelle{--c:#F6A950;color:#412D06}
 .tile.baustelle:is(:hover,:active){transform:none;filter:none}
 .tile:active{transform:scale(.965)}
@@ -197,6 +199,7 @@ let sb = null, session = null, isAdmin = false, hasAdmin = true, apps = [], offl
 /* ---------- Symbole je App (24er Raster, Linien). Unbekannte Apps zeigen das Emoji aus der Datenbank. ---------- */
 const ICONS = {
   baustelle:'<rect x="2" y="7" width="20" height="7" rx="1"/><path d="M5 7V4m14 3V4M5 14v6m14-6v6M3 20h4m10 0h4M3 13l4-6m2 7 5-7m2 7 5-7"/>',
+  calculator:'<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.4"/>',
   wwm:'<path d="M7.5 3.5h9L22 12l-5.5 8.5h-9L2 12z"/><path stroke-width="1.6" d="M15.5 8.1C14.9 7.55 14.1 7.25 13.2 7.25C10.8 7.25 9.5 9.3 9.5 12S10.8 16.75 13.2 16.75C14.1 16.75 14.9 16.45 15.5 15.9M7.8 10.65h6.5M7.8 13.35h5.7"/>',
   kochbuch:'<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-5Z"/><path d="M2.5 12.5H4M20 12.5h1.5"/><path d="M8.5 4.2c.8.7.8 1.6 0 2.3M12 3.5c.8.7.8 1.6 0 2.3M15.5 4.2c.8.7.8 1.6 0 2.3"/>',
   vokabeln:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9h4m-4 4h3m7-4h4m-4 4h3"/>',
@@ -252,12 +255,17 @@ $('#loginForm').addEventListener('submit', async e => {
 });
 
 function renderBoard(anim){
-  const list = apps.slice();
+  const calculator = apps.find(a => a.id === 'calculator');
+  const list = apps.filter(a => a !== calculator);
   const pos = list.findIndex(a => a.id === 'wwm');
   // Platz 7 reservieren, solange der Hub dafür Platz hat. Keine zusätzliche Freigabe.
   if (pos >= 0 && pos <= 6 && list.length < MAX_APPS) {
     const slots = Array(Math.min(6 - pos, MAX_APPS - list.length - 1)).fill(null);
     list.splice(pos, 0, ...slots, { placeholder:true });
+  }
+  if (calculator) {
+    while (list.length < 8) list.push(null);
+    list.splice(8, 0, calculator);
   }
   list.splice(MAX_APPS);
   let html = list.map((a, i) => {

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Calculator · GUDE Apps</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#101111;background:#fff;font:16px system-ui,sans-serif}
+nav{border-bottom:1px solid #e6e8e8;padding-top:env(safe-area-inset-top)}
+nav div,main{max-width:680px;margin:auto;padding:0 6vw;padding-inline:min(6vw,32px)}
+nav div,a{display:flex;align-items:center}
+nav div{justify-content:space-between;height:54px}
+a{color:inherit;text-decoration:none;gap:12px}
+nav a{font-size:14px;font-weight:650;min-height:44px}
+svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1{font-size:clamp(36px,9vw,54px);letter-spacing:-.055em;margin:8vh 0 4px}
+p,small{color:#566062;margin:0;line-height:1.45}
+section{margin-top:42px;border-top:1px solid #dfe4e4}
+section a{padding:20px 0;border-bottom:1px solid #dfe4e4;gap:16px}
+section a:is(:hover,:active){background:#f6f8f8}
+section svg:first-child{width:54px;padding:13px;border-radius:50%;background:#101111;color:white}
+section svg:last-child{margin-left:auto;width:19px}
+strong{font-size:19px;letter-spacing:-.03em}
+small{display:block;margin-top:3px}
+#status{margin-top:32px}
+body.play{display:flex;flex-direction:column;height:100dvh}
+iframe{flex:1;min-height:0;width:100%;border:0}
+</style>
+<nav><div>
+<a href="../" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>GUDE Apps</span></a>
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.4"/></svg>
+</div></nav>
+<main>
+<p role="status" id="status">Freigabe wird geprüft …</p>
+<div id="menu" hidden>
+<h1>Calculator</h1>
+<p>Rechner und Hilfstools für den Alltag</p>
+<section aria-label="Rechner">
+<a href="#spritrechner" data-file="spritrechner.html.txt">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h14M4 21V5q0-2 2-2h6q2 0 2 2v16M4 10h10m0 3h1q2 0 2 2v2a2 2 0 0 0 4 0V8l-4-4m1 1v3q0 2 3 2"/></svg>
+<span><strong>Spritrechner</strong><small>Fahrtkosten gesamt und pro Person</small></span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+</a>
+</section>
+</div>
+</main>
+<script src="../shared/config.js"></script>
+<script src="../shared/supabase-2.118.0.js"></script>
+<script>
+const menu=document.querySelector('#menu'), notice=document.querySelector('#status'),
+ main=document.querySelector('main'), back=document.querySelector('#back');
+let client, revision=0, owner;
+function reset(message){
+ revision++;
+ document.querySelector('iframe')?.remove();
+ document.body.classList.remove('play');
+ main.hidden=false;
+ menu.hidden=true;
+ notice.hidden=false;
+ notice.textContent=message;
+ back.href='../';
+ back.querySelector('span').textContent='GUDE Apps';
+}
+async function render(){
+ reset('Freigabe wird geprüft …');
+ const rev=revision;
+ try{
+  const {data:{session}}=await client.auth.getSession();
+  if(rev!==revision)return;
+  if(!session)return reset('Bitte melde dich bei GUDE Apps an.');
+  owner=session.user.id;
+  const {data,error}=await client.rpc('has_app',{p_app:'calculator'});
+  if(rev!==revision)return;
+  if(error)throw error;
+  if(!data)return reset('Für Calculator fehlt dir die Freigabe.');
+  const tool=[...menu.querySelectorAll('a[data-file]')].find(a=>a.hash===location.hash);
+  if(!tool){notice.hidden=true;menu.hidden=false;return}
+  back.href='./';
+  back.querySelector('span').textContent='Calculator';
+  notice.textContent='Rechner wird geladen …';
+  const response=await fetch(tool.dataset.file);
+  if(!response.ok)throw Error();
+  const html=await response.text();
+  if(rev!==revision)return;
+  const frame=document.createElement('iframe');
+  frame.title=tool.querySelector('strong').textContent;
+  frame.name=owner;
+  frame.srcdoc=html;
+  main.hidden=true;
+  document.body.classList.add('play');
+  document.body.append(frame);
+ }catch{if(rev===revision)notice.textContent='Laden fehlgeschlagen. Prüfe deine Verbindung und lade die Seite neu.'}
+}
+back.onclick=e=>{
+ if(location.hash && back.getAttribute('href')==='./' && !e.ctrlKey && !e.metaKey){
+  e.preventDefault();history.replaceState(null,'','./');render();
+ }
+};
+try{
+ client=supabase.createClient(GUDE_APPS.supabaseUrl,GUDE_APPS.supabaseKey);
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'||(owner&&session&&session.user.id!==owner))reset('Bitte melde dich erneut an.');
+ });
+ addEventListener('hashchange',render);
+ addEventListener('pageshow',e=>{if(e.persisted)render()});
+ render();
+}catch{reset('Anmeldung derzeit nicht verfügbar.')}
+</script>
+</html>
