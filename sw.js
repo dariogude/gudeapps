@@ -4,7 +4,7 @@
    - Supabase und alle fremden Adressen: nie abfangen
    Neue App: Ordner in PRECACHE ergänzen und CACHE hochzählen (dann sofort offline verfügbar). */
 importScripts('./shared/push-core-v1.js');
-const CACHE = 'gude-apps-v24';
+const CACHE = 'gude-apps-v25';
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest',
   './shared/push-core-v1.js', './shared/notifications-v1.js', './shared/notifications-v1.css',
