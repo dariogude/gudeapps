@@ -92,7 +92,7 @@
     content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;
     background:var(--amber);box-shadow:0 0 0 3px rgba(255,180,46,.22);
   }
-  .cc-art{height:36px;display:flex;align-items:center;justify-content:center;margin-bottom:3px;}
+  .cc-art{background:#fff;border-radius:6px;overflow:hidden;height:40px;display:flex;align-items:center;justify-content:center;margin-bottom:3px;}
   .cc-art svg{width:100%;max-width:100px;height:auto;}
   .cc-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .cc-meta{font-size:10px;color:var(--muted);font-weight:500;margin-top:1px;
@@ -205,7 +205,7 @@
     padding:3px 6px;box-shadow:0 4px 14px rgba(0,0,0,.25);
   }
   .disp-car.on{display:flex;}
-  .disp-car svg{width:100%;height:auto;}
+  .disp-car svg{width:100%;height:100%;}
   .disp-label{
     font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
     color:var(--amber-dim);margin:0 0 7px;position:relative;
@@ -269,36 +269,14 @@
   .sheet-title{font-size:19px;font-weight:700;margin:0 0 16px;}
 
   .preview{
-    background:linear-gradient(160deg,#F4F6F3,#E8ECE8);border:1px solid var(--line);
+    background:#fff;border:1px solid var(--line);
     border-radius:14px;height:108px;display:flex;align-items:center;justify-content:center;
     margin-bottom:18px;padding:10px;
   }
-  .preview svg{width:62%;max-width:190px;height:auto;filter:drop-shadow(0 6px 10px rgba(20,24,29,.12));}
+  .preview svg{width:100%;max-width:195px;height:100%;}
 
   .ed-label{font-size:12.5px;font-weight:600;color:var(--ink);margin:0 0 7px;letter-spacing:.01em;}
   .ed-block{margin-bottom:16px;}
-
-  .type-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
-  .type-row::-webkit-scrollbar{height:0;}
-  .type-chip{
-    flex:none;width:80px;border:1.5px solid var(--line);background:#fff;border-radius:12px;
-    padding:8px 6px 7px;cursor:pointer;text-align:center;transition:all .12s ease;
-  }
-  .type-chip:active{transform:scale(.96);}
-  .type-chip.sel{border-color:var(--petrol);border-width:2px;padding:7px 5px 6px;background:var(--petrol-soft);}
-  .type-chip .tc-art{height:30px;display:flex;align-items:center;justify-content:center;}
-  .type-chip .tc-art svg{width:100%;max-width:66px;height:auto;}
-  .type-chip .tc-label{font-size:11px;font-weight:600;color:var(--ink);margin-top:3px;}
-
-  .swatches{display:flex;flex-wrap:wrap;gap:9px;}
-  .sw-dot{
-    width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid rgba(20,24,29,.12);
-    transition:transform .12s ease;position:relative;
-  }
-  .sw-dot:active{transform:scale(.9);}
-  .sw-dot.sel{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--petrol);}
-  .sw-dot.sel::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);}
-  .sw-dot.light.sel::after{color:#14181D;text-shadow:none;}
 
   .editor-actions{display:flex;align-items:center;gap:10px;margin-top:20px;}
   .btn{font-family:inherit;font-weight:600;border-radius:12px;cursor:pointer;transition:all .12s ease;border:1.5px solid transparent;}
@@ -434,17 +412,12 @@
 
     <div class="ed-block">
       <p class="ed-label">Name</p>
-      <div class="input-shell"><input id="edName" type="text" placeholder="z. B. Kombi" autocomplete="off" style="text-align:left;font-family:inherit;font-weight:600;"></div>
+      <div class="input-shell"><input id="edName" type="text" placeholder="Sonstiges" autocomplete="off" style="text-align:left;font-family:inherit;font-weight:600;"></div>
     </div>
 
     <div class="ed-block">
       <p class="ed-label">Fahrzeugtyp</p>
-      <div class="type-row" id="edTypes"></div>
-    </div>
-
-    <div class="ed-block">
-      <p class="ed-label">Farbe</p>
-      <div class="swatches" id="edColors"></div>
+      <div id="edTypes"></div>
     </div>
 
     <div class="grid2" style="margin-bottom:0;">
@@ -480,79 +453,46 @@
   const KEY_V = "spritrechner.vehicles.v2." + window.name;
   const KEY_A = "spritrechner.active.v2." + window.name;
 
-  const TYPES = [
-    ["klein","Kleinwagen"],["kombi","Kombi"],["limousine","Limousine"],
-    ["suv","SUV"],["transporter","Transporter"],["anderes","Anderes"]
-  ];
-  const COLORS = [
-    ["#E9EAE7","Weiß",true],["#C7CBD0","Silber",true],["#6B7280","Grau",false],
-    ["#1C1F24","Schwarz",false],["#C23B34","Rot",false],["#2B6CA3","Blau",false],
-    ["#1E3A5F","Dunkelblau",false],["#1DB9A6","Türkis",false],["#2F7D4F","Grün",false],
-    ["#234F37","Tannengrün",false],["#E8B53A","Gelb",true],["#D2712B","Orange",false],["#8A6D4B","Braun",false]
-  ];
-
+  const importTypes=["klein","kombi","limousine","suv","transporter","anderes","octavia","polo"];
   const eur = new Intl.NumberFormat("de-DE", { style:"currency", currency:"EUR" });
   const f1  = new Intl.NumberFormat("de-DE", { maximumFractionDigits:1 });
   const f2  = new Intl.NumberFormat("de-DE", { minimumFractionDigits:2, maximumFractionDigits:2 });
 
   const el = id => document.getElementById(id);
 
-  /* ---------- Car graphic (realistic side view) ---------- */
-  let GID=0;
-  function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;const f=a=>Math.max(0,Math.min(255,Math.round(a+amt*255)));return"#"+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1);}
-  const CARG={
-    klein:{noseX:16,tailX:170,fcx:54,rcx:146,R:16,wy:60,arch:17.5,rocker:64},
-    kombi:{noseX:14,tailX:196,fcx:54,rcx:158,R:16,wy:60,arch:17.5,rocker:64},
-    limousine:{noseX:16,tailX:188,fcx:56,rcx:152,R:16,wy:60,arch:17.5,rocker:64},
-    suv:{noseX:16,tailX:190,fcx:56,rcx:152,R:18,wy:59,arch:19,rocker:63},
-    transporter:{noseX:14,tailX:196,fcx:54,rcx:158,R:16,wy:60,arch:17.5,rocker:64},
-    anderes:{noseX:16,tailX:188,fcx:56,rcx:150,R:16,wy:60,arch:17.5,rocker:64}
-  };
-  const CARP={
-    klein:"M16,64 L16,52 Q16,46 22,45 L31,43 Q34,42 37,39 L47,28 Q50,24 57,24 L116,24 Q124,24 129,30 L151,44 Q160,51 168,53 L170,57 L170,64",
-    kombi:"M14,64 L14,52 Q14,46 20,45 L29,43 Q32,42 34,39 L44,27 Q47,23 54,23 L184,23 Q191,23 192,29 L193,46 Q194,49 196,50 L196,64",
-    limousine:"M16,64 L16,53 Q16,47 22,46 L31,44 Q34,43 36,40 L48,31 Q51,27 59,27 L118,27 Q128,27 133,32 L149,41 L182,42 Q188,43 188,48 L188,64",
-    suv:"M16,63 L16,46 Q16,41 22,40 L30,39 Q33,38 35,35 L45,24 Q48,20 56,20 L150,20 Q172,20 178,27 L188,41 Q192,44 194,45 L194,63",
-    transporter:"M14,64 L14,48 Q14,42 17,40 L22,38 Q25,21 42,20 L188,20 Q195,20 195,26 L195,64",
-    anderes:"M16,64 L16,52 Q16,46 22,45 L33,43 Q52,24 80,24 L116,24 Q128,25 140,34 L168,44 Q176,46 186,47 Q188,47 188,54 L188,64"
-  };
-  const CARW={
-    klein:["M51,38 L58,28 Q59,27 61,27 L82,27 L82,38 Z","M85,38 L85,27 L113,27 L113,38 Z","M116,38 L116,27 L125,27 Q128,28 128,31 L130,38 Z"],
-    kombi:["M49,38 L56,28 Q57,27 59,27 L82,27 L82,38 Z","M85,38 L85,27 L107,27 L107,38 Z","M110,38 L110,27 L139,27 L139,38 Z","M142,38 L142,27 L176,27 Q182,27 183,31 L184,38 Z"],
-    limousine:["M51,39 L58,29 Q59,28 61,28 L84,28 L84,39 Z","M87,39 L87,28 L116,28 Q128,28 132,32 L134,39 Z"],
-    suv:["M49,34 L56,25 Q57,24 59,24 L83,24 L83,34 Z","M86,34 L86,24 L116,24 L116,34 Z","M119,34 L119,24 L146,24 Q168,24 172,28 L174,34 Z"],
-    transporter:["M27,37 L32,24 Q33,23 35,23 L50,23 L50,37 Z"],
-    anderes:["M54,38 Q70,28 86,28 L114,28 Q124,29 130,36 L134,38 Z"]
-  };
-  function carWheel(cx,wy,R){
-    return `<circle cx="${cx}" cy="${wy}" r="${R}" fill="#15181C"/>
-    <circle cx="${cx}" cy="${wy}" r="${(R*0.9).toFixed(1)}" fill="none" stroke="#2B2F35" stroke-width="1.3"/>
-    <circle cx="${cx}" cy="${wy}" r="${(R*0.5).toFixed(1)}" fill="#CBD0D6"/>
-    <circle cx="${cx}" cy="${wy}" r="${(R*0.5).toFixed(1)}" fill="none" stroke="#9AA0A6" stroke-width="1"/>
-    ${[0,72,144,216,288].map(a=>{const rad=a*Math.PI/180,x1=cx+Math.cos(rad)*R*0.15,y1=wy+Math.sin(rad)*R*0.15,x2=cx+Math.cos(rad)*R*0.44,y2=wy+Math.sin(rad)*R*0.44;return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#8B9097" stroke-width="2"/>`;}).join("")}
-    <circle cx="${cx}" cy="${wy}" r="${(R*0.14).toFixed(1)}" fill="#70767C"/>`;
+  // Modellgrafiken nur für die zwei Vorlagen. Alte Typen bleiben importierbar.
+  function model(v){
+    if(v.type==="kombi" && /octavia|[sš]koda/i.test(v.name))return "octavia";
+    if(v.type==="klein" && /\bpolo\b/i.test(v.name))return "polo";
+    return ["polo","octavia"].includes(v.type)?v.type:"anderes";
   }
-  function carSVG(type,color){
-    const g=CARG[type]||CARG.anderes, prof=CARP[type]||CARP.anderes, win=CARW[type]||CARW.anderes;
-    const gid="c"+(GID++);
-    const top=shade(color,0.13),mid=color,bot=shade(color,-0.15),edge=shade(color,-0.24);
-    const bottom=` L ${g.rcx+g.arch},${g.rocker} A ${g.arch},${g.arch} 0 0 0 ${g.rcx-g.arch},${g.rocker} L ${g.fcx+g.arch},${g.rocker} A ${g.arch},${g.arch} 0 0 0 ${g.fcx-g.arch},${g.rocker} L ${g.noseX},${g.rocker} Z`;
-    const glass=win.map(p=>`<path d="${p}" fill="url(#${gid}g)" stroke="${shade(color,-0.18)}" stroke-width="0.7"/>`).join("");
-    const hy=g.rocker-17;
-    const lights=`<rect x="${g.noseX+1}" y="${hy}" width="5.5" height="4.5" rx="2" fill="#FFF4D2"/><rect x="${g.tailX-6}" y="${hy}" width="5" height="4.5" rx="1.5" fill="#D9413B"/>`;
-    const sheen=`<path d="M ${g.noseX+4},${g.rocker-19} Q 105,${g.rocker-23} ${g.tailX-4},${g.rocker-18}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.3" stroke-linecap="round"/>`;
-    const handle=`<rect x="98" y="${g.rocker-14}" width="9" height="2.4" rx="1.2" fill="rgba(20,24,29,.32)"/>`;
-    return `<svg viewBox="0 0 210 84" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="${gid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${bot}"/></linearGradient>
-        <linearGradient id="${gid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B3C3CA"/><stop offset="1" stop-color="#586871"/></linearGradient>
-      </defs>
-      <ellipse cx="105" cy="79" rx="90" ry="4.3" fill="rgba(20,24,29,.13)"/>
-      <path d="${prof}${bottom}" fill="url(#${gid}b)" stroke="${edge}" stroke-width="1" stroke-linejoin="round"/>
-      ${lights}${glass}${sheen}${handle}
-      ${carWheel(g.fcx,g.wy,g.R)}${carWheel(g.rcx,g.wy,g.R)}</svg>`;
+  const typeName=t=>t==="polo"?"VW Polo":t==="octavia"?"Škoda Octavia Combi":"Sonstiges";
+
+  // Einheitliche weiße Bildfläche. Die Originaldateien bleiben unverändert.
+  let imageId=0;
+  function carImage(type){
+    const polo=type==="polo", skoda=type==="octavia";
+    const view=polo?"176 204 1094 482":skoda?"185 241 1550 683":"192 196 1152 508";
+    const id="polo-mask-"+imageId++;
+    const clip=polo?`<defs><clipPath id="${id}">
+      <path d="M197 542 Q198 529 214 526 L214 518 Q217 487 230 478
+        Q261 446 461 412 L475 412 Q482 397 491 407 L660 308
+        Q697 286 853 287 Q955 287 1083 297 L1094 288 L1147 215
+        L1149 216 L1097 290 L1095 298 Q1155 303 1159 308
+        Q1215 378 1226 411 Q1233 422 1231 497
+        Q1258 497 1247 543 L1235 557 1229 575 Q1243 603 1217 605
+        L1180 605 L1178 611 C1170 651 1140 675 1099 675
+        C1057 675 1032 655 1017 621 L490 623 469 623
+        C458 657 425 675 388 675 Q325 677 309 620 L291 620
+        L218 617 220 605 Q196 565 197 542Z"/>
+    </clipPath></defs>`:"";
+    const file=skoda?"octavia":polo?"polo":"sonstiges";
+    const effect=polo?'clip-path="url(#'+id+')"':skoda?'':'transform="translate(1536 0) scale(-1 1)"';
+    return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="${view}">
+      <rect width="1920" height="1080" fill="#fff"/>${clip}
+      <image href="./${file}.webp" width="${skoda?1920:1536}" height="${skoda?1080:polo?864:922}" ${effect}/>
+    </svg>`;
   }
-  const typeName = t => (TYPES.find(x=>x[0]===t)||["","Auto"])[1];
 
   /* ---------- State ---------- */
   let vehicles = [];
@@ -576,8 +516,8 @@
     }catch(e){/* ignore */}
     if(!loaded){
       vehicles = [
-        {id:uid(), name:"Škoda Octavia Combi", type:"kombi", color:"#234F37", verbrauch:"5,2", fuel:"diesel"},
-        {id:uid(), name:"VW Polo",             type:"klein", color:"#1DB9A6", verbrauch:"6,0", fuel:"benzin"}
+        {id:uid(), name:"Škoda Octavia Combi", type:"octavia", color:"#234F37", verbrauch:"5,2", fuel:"diesel"},
+        {id:uid(), name:"VW Polo",             type:"polo", color:"#009F98", verbrauch:"6,0", fuel:"benzin"}
       ];
       activeId = vehicles[0].id;
       save();
@@ -605,7 +545,7 @@
     vehicles.forEach(v=>{
       const c=document.createElement("div");
       c.className="car-card"+(v.id===activeId?" active":"");
-      c.innerHTML = `<div class="cc-art">${carSVG(v.type,v.color)}</div>
+      c.innerHTML = `<div class="cc-art">${carImage(model(v))}</div>
         <div class="cc-name">${escapeHtml(v.name||typeName(v.type))}</div>
         <div class="cc-meta">${v.verbrauch||"–"}&nbsp;L<span class="dot">•</span>${v.fuel==="diesel"?"Diesel":"Benzin"}</div>`;
       c.addEventListener("click",()=>selectVehicle(v.id));
@@ -635,47 +575,28 @@
   }
   function updateDispCar(){
     const d=el("dispCar"); const v=vehicles.find(x=>x.id===activeId);
-    if(v){ d.innerHTML=carSVG(v.type,v.color); d.classList.add("on"); }
+    if(v){ d.innerHTML=carImage(model(v)); d.classList.add("on"); }
     else{ d.classList.remove("on"); d.innerHTML=""; }
   }
 
   /* ---------- Editor ---------- */
-  let edId=null, edType="klein", edColor="#C23B34";
-  function renderEditorPickers(){
-    const tr=el("edTypes"); tr.innerHTML="";
-    TYPES.forEach(t=>{
-      const chip=document.createElement("div");
-      chip.className="type-chip"+(t[0]===edType?" sel":"");
-      chip.innerHTML=`<div class="tc-art">${carSVG(t[0],edColor)}</div><div class="tc-label">${t[1]}</div>`;
-      chip.addEventListener("click",()=>{edType=t[0];renderEditorPickers();updatePreview();});
-      tr.appendChild(chip);
-    });
-    const cr=el("edColors"); cr.innerHTML="";
-    COLORS.forEach(c=>{
-      const dot=document.createElement("div");
-      dot.className="sw-dot"+(c[2]?" light":"")+(c[0]===edColor?" sel":"");
-      dot.style.background=c[0]; dot.title=c[1];
-      dot.addEventListener("click",()=>{edColor=c[0];renderEditorPickers();updatePreview();});
-      cr.appendChild(dot);
-    });
-  }
-  function updatePreview(){ el("edPreview").innerHTML=carSVG(edType,edColor); }
-
+  let edId=null, edType="anderes", edColor="#6B7280";
   function openEditor(id){
     edId=id;
     if(id){
       const v=vehicles.find(x=>x.id===id);
       el("edTitle").textContent="Auto bearbeiten";
-      el("edName").value=v.name||""; edType=v.type; edColor=v.color;
+      el("edName").value=v.name||""; edType=model(v); edColor=v.color;
       el("edVerbrauch").value=v.verbrauch||""; setEdFuel(v.fuel||"benzin");
       el("edDelete").style.display="flex";
     }else{
       el("edTitle").textContent="Neues Auto";
-      el("edName").value=""; edType="klein"; edColor="#C23B34";
+      el("edName").value=""; edType="anderes"; edColor="#6B7280";
       el("edVerbrauch").value=""; setEdFuel("benzin");
       el("edDelete").style.display="none";
     }
-    renderEditorPickers(); updatePreview();
+    el("edTypes").textContent=typeName(edType);
+    el("edPreview").innerHTML=carImage(edType);
     el("overlay").classList.add("on");
     document.body.style.overflow="hidden";
   }
@@ -729,7 +650,7 @@
         const obj=JSON.parse(r.result);
         const arr=Array.isArray(obj)?obj:obj.vehicles;
         if(!Array.isArray(arr)) throw 0;
-        const clean=arr.filter(v=>v && TYPES.some(([type])=>type===v.type)
+        const clean=arr.filter(v=>v && importTypes.includes(v.type)
           && /^#[0-9a-f]{6}$/i.test(v.color||"#6B7280")
           && /^\d+([.,]\d+)?$/.test(String(v.verbrauch||"7,0"))).map(v=>({
           id:v.id||uid(), name:String(v.name||typeName(v.type)), type:v.type,
