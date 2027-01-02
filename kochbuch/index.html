@@ -1127,6 +1127,84 @@
   .info-note { font-family: Georgia, serif; }
   .info-placeholder { color: var(--muted); opacity: 0.4; font-size: 16px; }
 
+  #app:has(#view-plan.active), #view-plan .plan-footer,
+  body:has(#view-plan.active) .tab-bar { max-width: 1000px; }
+  .plan-table { table-layout: fixed; }
+  .plan-table .col-day { width: 12%; }
+  .plan-table .col-food { width: 31%; }
+  .plan-table .col-info { width: 23%; }
+  .plan-table .col-person { width: 17%; }
+  .info-cell, .activity-cell { overflow-wrap: anywhere; }
+  .activity-cell { position: relative; }
+  .activity-cell button {
+    display: block; width: 100%; padding: 12px 8px; border: 0;
+    font: 13px/1.4 Georgia, serif; text-align: left; color: var(--ink);
+    background: transparent; cursor: pointer; overflow-wrap: anywhere;
+  }
+  .activity-cell button::after { content: ''; position: absolute; inset: 0; }
+  .activity-cell:active { background: var(--line-soft); }
+  .initial { display: none; }
+  @media (max-width: 659px) {
+    .plan-scroll { padding-inline: 5px; }
+    .plan-table th { padding: 7px 3px; }
+    .plan-table .col-day { width: 46px; }
+    .plan-table .col-person { width: clamp(40px,11vw,52px); text-align: center; }
+    .plan-table .col-food { width: 37%; }
+    .plan-table .col-info { width: auto; }
+    .plan-table .food-cell, .plan-table .info-cell { padding-inline: 4px !important; }
+    .food-entry { gap: 3px; font-size: 12px; }
+    .activity-cell button { padding: 12px 0; text-align: center; font-size: 19px; }
+    .activity-label, .col-person .full-name { display: none; }
+    .initial { display: inline-block; font: bold italic 22px/1.2 Georgia,serif;
+      text-shadow: 1px 1px 0 white; letter-spacing: 0; }
+    .anna { color: #aa285e; }
+    .dario { color: #132f56; }
+  }
+  @media (min-width: 660px) {
+    #view-plan .topbar { padding-block: max(14px,env(safe-area-inset-top)) 14px; }
+    #view-plan .day-cell { padding-block: 8px !important; }
+    #view-plan .plan-scroll { padding-bottom: 125px; }
+    .plan-table th { padding-block: 9px; }
+    .plan-table .food-cell, .plan-table .info-cell { padding: 10px 8px !important; }
+    .plan-table .info-cell, .food-entry { font-size: 13px; }
+    #view-plan .plan-footer .danger-outline { flex: .6; }
+  }
+  #activity-dialog {
+    margin: auto; width: min(440px,95vw); max-height: 92dvh; padding: 18px;
+    background: var(--surface); color: var(--ink); border: none; border-radius: 16px;
+    box-shadow: 0 16px 54px #21170d33; overscroll-behavior: contain;
+  }
+  #activity-dialog::backdrop { background: #1a141057; }
+  body:has(#activity-dialog[open]) { overflow: hidden; }
+  #activity-dialog h3 { font: bold 18px/1.4 Georgia,serif; }
+  #activity-date { font-size: 13px; color: var(--ink-soft); margin: 4px 0 16px; }
+  #activity-dialog button {
+    font: 15px Georgia,serif; cursor: pointer; color: var(--ink);
+    background: transparent; border: 1px solid var(--line); border-radius: 9px;
+    min-height: 43px; padding: 7px 10px; width: 100%;
+  }
+  #activity-dialog .close-activity { float: right; width: 32px; min-height: 32px;
+    border-radius: 50%; background: var(--line-soft); border: 0; }
+  #activity-options { display: grid; gap: 6px; }
+  #activity-options button { text-align: left; }
+  #activity-options button[aria-pressed=true] {
+    border-color: var(--ink); background: var(--line-soft); box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  #activity-options button[aria-pressed=true]::after { content: '✓'; float: right; }
+  #activity-custom { margin-top: 8px; font-size: 16px; }
+  .activity-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 15px 0 9px; }
+  #activity-dialog .activity-actions button { font-size: 14px; font-weight: bold; border-color: var(--error); padding: 9px 3px; }
+  #activity-dialog #activity-both { background: var(--ink); color: white; border-color: var(--ink); }
+  .activity-actions small { display: block; opacity: .8; font-weight: normal; margin-top: 3px; }
+  #activity-dialog .cancel-activity, #activity-options .remove-activity { color: var(--error); }
+  #activity-dialog button:disabled { opacity: .45; cursor: default; }
+  #activity-error { color: var(--error); font-size: 14px; }
+  @media(max-width: 400px) {
+    #activity-dialog { padding: 13px; }
+    #activity-dialog h3 { font-size: 16px; }
+    #activity-dialog .activity-actions button { font-size: 13px; }
+  }
+
   /* ════ PLAN FOOTER ════ */
   .plan-footer {
     position: fixed;
@@ -1650,6 +1728,8 @@
             <th class="col-day">Tag</th>
             <th class="col-food">Essen</th>
             <th class="col-info">Info</th>
+            <th class="col-person" aria-label="Anna"><span class="full-name">Anna</span><span class="initial anna">A</span></th>
+            <th class="col-person" aria-label="Dario"><span class="full-name">Dario</span><span class="initial dario">D</span></th>
           </tr>
         </thead>
         <tbody id="plan-tbody"></tbody>
@@ -1743,13 +1823,27 @@
 <div class="modal-backdrop" id="clearweek-modal">
   <div class="modal">
     <h3>Woche leeren?</h3>
-    <p>Alle Einträge dieser Woche werden entfernt. Deine Rezepte im Kochbuch bleiben erhalten.</p>
+    <p>Alle Gerichte, Notizen und Aktivitäten dieser Woche (Mo–So) werden entfernt. Deine Rezepte im Kochbuch bleiben erhalten.</p>
     <div class="modal-actions">
       <button class="modal-btn cancel" onclick="closeClearWeek()">Abbrechen</button>
       <button class="modal-btn confirm" onclick="doClearWeek()">Leeren</button>
     </div>
   </div>
 </div>
+
+<dialog id="activity-dialog" aria-labelledby="activity-title" aria-describedby="activity-date">
+  <button class="close-activity" aria-label="Schließen" onclick="closeActivity()">✕</button>
+  <h3 id="activity-title"></h3>
+  <p id="activity-date"></p>
+  <div id="activity-options"></div>
+  <input id="activity-custom" class="field-input" aria-label="Eigene Aktivität" placeholder="Eigene Aktivität, z. B. Tennis 🎾" maxlength="80" hidden>
+  <div class="activity-actions">
+    <button id="activity-both" onclick="saveActivity(true)"></button>
+    <button id="activity-single" onclick="saveActivity(false)"></button>
+  </div>
+  <p role="alert" id="activity-error"></p>
+  <button class="cancel-activity" onclick="closeActivity()">Abbrechen</button>
+</dialog>
 
 <!-- Day note editor modal -->
 <div class="modal-backdrop" id="note-modal">
@@ -3279,7 +3373,7 @@ function gridDays() {
   const monday = currentMonday();
   const firstSunday = addDays(monday, -1); // day before Monday
   const days = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 8; i++) {
     const date = addDays(firstSunday, i);
     days.push(date);
   }
@@ -3317,6 +3411,106 @@ setInterval(()=>{if(kitchenEnabled)refreshKitchenReminders();},60000);
 document.addEventListener('visibilitychange',refreshKitchenReminders);
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshKitchenReminders();});
 
+const people = ['Anna', 'Dario'];
+const sports = new Map([
+  ['Tanzen','💃'], ['Fitness','🏋️'], ['Wandern','🥾'],
+  ['Schwimmen','🏊'], ['Laufen','🏃'], ['Radfahren','🚴']
+]);
+function activityIcon(label, person) {
+  if (label === 'Tanzen' && person === 'Dario') return '🕺';
+  return sports.get(label) || label.match(/\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/u)?.[0] || '🖊️';
+}
+function activityCell(day, key, person, holiday) {
+  const value = day?.activities?.[person] || '';
+  const label = value || holiday || '';
+  const icon = value ? activityIcon(value, person) : holiday ? '📅' : '';
+  const text = label.replace(icon, '').trim();
+  const caption = escapeHtml(person + ', ' + key + ' – ' + (label || 'Aktivität wählen'));
+  return `<td class="activity-cell"><button aria-label="${caption}" title="${caption}"
+    onclick="openActivity('${key}','${person}')">${label ?
+      `<span class="activity-label ${value ? '' : 'info-holiday'}">${escapeHtml(text)} </span>${!value ? '<span class="initial">📅</span>' : escapeHtml(icon)}`
+      : '<span class="info-placeholder">+</span>'}</button></td>`;
+}
+
+const activityDialog = document.getElementById('activity-dialog');
+const customInput = document.getElementById('activity-custom');
+let activityDraft;
+function closeActivity() {
+  if (!activityDraft?.saving) activityDialog.close();
+}
+activityDialog.oncancel = event => { if (activityDraft?.saving) event.preventDefault(); };
+activityDialog.onclose = () => { if (!activityDialog.open) { activityDraft = null; customInput.value = ''; } };
+function openActivity(key, person) {
+  const date = new Date(key + 'T00:00:00');
+  const current = State.plan[key]?.activities?.[person] || '';
+  const custom = current && !sports.has(current);
+  activityDraft = { key, person, choice: custom ? 'custom' : current };
+  document.getElementById('activity-title').textContent = 'Aktivität für ' + person + ' wählen';
+  document.getElementById('activity-date').textContent = WEEKDAY_FULL[date.getDay()] + ', ' + fmtShort(date);
+  document.getElementById('activity-error').textContent = '';
+  customInput.value = custom ? current : '';
+  const options = document.getElementById('activity-options');
+  options.replaceChildren();
+  for (const [choice, icon] of [...sports, ['custom','🖊️'], ...(current ? [['remove','−']] : [])]) {
+    const button = document.createElement('button');
+    button.value = choice;
+    button.textContent = choice === 'Tanzen' ? '🕺  Tanzen 💃' :
+      icon + '  ' + (choice === 'custom' ? 'Sonstige …' : choice === 'remove' ? 'Aktivität entfernen' : choice);
+    if (choice === 'remove') button.className = 'remove-activity';
+    button.onclick = () => {
+      activityDraft.choice = choice;
+      refreshActivity();
+      if (choice === 'custom') customInput.focus();
+    };
+    options.append(button);
+  }
+  refreshActivity();
+  activityDialog.showModal();
+  activityDialog.scrollTop = 0;
+}
+function refreshActivity() {
+  const { person, choice, saving } = activityDraft;
+  for (const button of activityDialog.querySelectorAll('button')) {
+    button.disabled = !!saving;
+    if (button.value) button.setAttribute('aria-pressed', String(button.value === choice));
+  }
+  customInput.hidden = choice !== 'custom';
+  customInput.disabled = !!saving;
+  const remove = choice === 'remove';
+  const both = document.getElementById('activity-both');
+  const single = document.getElementById('activity-single');
+  both.innerHTML = (remove ? 'Bei beiden entfernen' : 'Für beide setzen') + '<small>Anna &amp; Dario</small>';
+  single.innerHTML = (remove ? 'Nur bei ' + person + ' entfernen' : 'Nur für ' + person + ' setzen') + '<small>Nur diese Spalte</small>';
+  both.disabled = single.disabled = !!saving || !choice || (choice === 'custom' && !customInput.value.trim());
+}
+customInput.oninput = refreshActivity;
+async function saveActivity(both) {
+  const {key, person, choice, saving} = activityDraft;
+  const value = choice === 'custom' ? customInput.value.trim() : choice;
+  if (saving || !value) return;
+  const previous = State.plan[key];
+  const activities = {...previous?.activities};
+  for (const who of both ? people : [person]) {
+    if (choice === 'remove') delete activities[who];
+    else activities[who] = value;
+  }
+  activityDraft.saving = true;
+  refreshActivity();
+  State.plan[key] = {dateKey:key, entries:[], note:'', ...previous, activities};
+  try {
+    await persistDay(key);
+  } catch {
+    if (previous) State.plan[key] = previous;
+    else delete State.plan[key];
+    activityDraft.saving = false;
+    refreshActivity();
+    document.getElementById('activity-error').textContent = 'Speichern fehlgeschlagen. Bitte erneut versuchen.';
+    return;
+  }
+  activityDialog.close();
+  renderPlan();
+}
+
 function renderPlan() {
   refreshKitchenReminders();
   const monday = currentMonday();
@@ -3334,7 +3528,7 @@ function renderPlan() {
     const dayData = State.plan[key];
     const holiday = holidayName(date);
 
-    // Day cell class: the trailing So+Mo (idx 7,8) get muted "next week" styling,
+    // Day cell class: the trailing So (idx 7) gets muted "next week" styling,
     // but still keep weekday color subtle. Use real color for the main 7.
     const isNextWeek = idx >= 7;
     const dayClass = isNextWeek ? 'd-next' : DAY_CLASS[dow];
@@ -3383,6 +3577,7 @@ function renderPlan() {
         </td>
         <td class="food-cell" onclick="openDaySheet('${key}')">${foodHtml}</td>
         <td class="info-cell" onclick="editDayNote('${key}')">${infoHtml}</td>
+        ${people.map(person => activityCell(dayData, key, person, holiday)).join('')}
       </tr>`;
   }).join('');
 
@@ -3550,14 +3745,14 @@ async function onDragEnd(e) {
   Drag.sourceKey = null;
 }
 
-/* Swap the full plan contents (entries + note) of two dates, with autosave. */
+/* Swap the full plan contents (entries + note + activities) of two dates, with autosave. */
 async function swapDays(keyA, keyB) {
   const a = State.plan[keyA];
   const b = State.plan[keyB];
 
   // Build swapped copies keyed correctly. A day may not exist (empty).
-  const newA = b ? { dateKey: keyA, entries: (b.entries || []).map(x => ({ ...x })), note: b.note || '' } : null;
-  const newB = a ? { dateKey: keyB, entries: (a.entries || []).map(x => ({ ...x })), note: a.note || '' } : null;
+  const newA = b ? { ...b, dateKey: keyA, entries: (b.entries || []).map(x => ({ ...x })), note: b.note || '' } : null;
+  const newB = a ? { ...a, dateKey: keyB, entries: (a.entries || []).map(x => ({ ...x })), note: a.note || '' } : null;
 
   // Apply to state
   if (newA) State.plan[keyA] = newA; else delete State.plan[keyA];
@@ -3956,7 +4151,7 @@ async function saveNoteModal() {
 async function persistDay(key) {
   const dd = State.plan[key];
   if (!dd) return;
-  const empty = (!dd.entries || dd.entries.length === 0) && (!dd.note || dd.note === '');
+  const empty = (!dd.entries || dd.entries.length === 0) && !dd.note && !people.some(p => dd.activities?.[p]);
   if (empty) {
     delete State.plan[key];
     await DB.deletePlan(key);
@@ -4002,18 +4197,22 @@ function detailBack() {
 
 /* ── Copy to next week / clear ── */
 async function copyToNextWeek() {
-  const days = gridDays().slice(0, 7); // the main 7 days (So..Sa)
+  const days = gridDays().slice(1, 8); // Mo–So
   let copied = 0;
   for (const date of days) {
     const srcKey = dateKey(date);
     const src = State.plan[srcKey];
-    if (!src || ((!src.entries || src.entries.length === 0) && !src.note)) continue;
+    if (!src) continue;
+    const hasMealsOrNote = src.entries?.length || src.note;
+    if (!hasMealsOrNote && !people.some(p => src.activities?.[p])) continue;
     const destDate = addDays(date, 7);
     const destKey = dateKey(destDate);
+    const dest = State.plan[destKey];
     State.plan[destKey] = {
       dateKey: destKey,
-      entries: (src.entries || []).map(e => ({ ...e })),
-      note: src.note || ''
+      entries: hasMealsOrNote ? (src.entries || []).map(e => ({ ...e })) : (dest?.entries || []),
+      note: (hasMealsOrNote ? src.note : dest?.note) || '',
+      activities: {...dest?.activities, ...src.activities}
     };
     await DB.putPlan(State.plan[destKey]);
     copied++;
@@ -4033,7 +4232,7 @@ function closeClearWeek() {
 }
 async function doClearWeek() {
   closeClearWeek();
-  const days = gridDays();
+  const days = gridDays().slice(1, 8);
   let cleared = 0;
   for (const date of days) {
     const key = dateKey(date);
@@ -4207,8 +4406,13 @@ function sanitizePlanDay(day) {
     return { type: 'freetext', text: String(e.text) };
   }) : [];
   const note = typeof day.note === 'string' ? day.note : '';
-  if (entries.length === 0 && note === '') return null;
-  return { dateKey: day.dateKey, entries, note };
+  const activities = {};
+  for (const person of people) {
+    const value = day.activities?.[person];
+    if (typeof value === 'string' && value.trim()) activities[person] = value.trim().slice(0,80);
+  }
+  if (!entries.length && !note && !Object.keys(activities).length) return null;
+  return { dateKey: day.dateKey, entries, note, activities };
 }
 
 /* Validate + coerce an imported recipe object.
@@ -4449,6 +4653,7 @@ const Nav = {
 
   /* Is any overlay (modal/sheet) currently open? Close the top-most one. */
   _closeTopOverlay() {
+    if (activityDialog.open) { closeActivity(); return true; }
     const overlays = [
       { id: 'note-modal', close: () => closeNoteModal() },
       { id: 'day-sheet', close: () => closeDaySheet() },
