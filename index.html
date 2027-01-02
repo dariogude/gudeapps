@@ -187,7 +187,7 @@ button:disabled{opacity:.55;cursor:default}
 <script src="shared/notifications-v1.js"></script>
 <script>
 'use strict';
-const HUB_VERSION = '1.2.0';
+const HUB_VERSION = '1.3.0';
 const MAX_APPS = 9;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -284,28 +284,31 @@ function renderNote(){
   n.hidden = true;
 }
 async function loadApps(){
+  const owner=session?.user?.id, key=cacheKey();
+  if(!owner)return;
   try {
-    const [list, adm, any] = await Promise.all([
-      sb.from('platform_apps').select('id,name,description,url,icon,color,sort').eq('active', true).order('sort'),
-      sb.rpc('is_platform_admin'),
-      sb.rpc('platform_has_admin')
-    ]);
-    if (list.error) throw list.error;
-    apps = list.data || []; isAdmin = !adm.error && !!adm.data; hasAdmin = any.error ? true : !!any.data; offline = false;
-    try { localStorage.setItem(cacheKey(), JSON.stringify({ apps, isAdmin })); } catch {}
+    const {data,error}=await sb.rpc('gude_hub_v2');
+    if(session?.user?.id!==owner)return;
+    if(error)throw error;
+    if(data?.owner!==owner || !Array.isArray(data.apps) || typeof data.admin!=='boolean' || typeof data.has_admin!=='boolean')throw Error('Ungültige App-Übersicht');
+    apps=data.apps; isAdmin=data.admin; hasAdmin=data.has_admin; offline=false;
+    try { localStorage.setItem(key, JSON.stringify({ apps, isAdmin })); } catch {}
   } catch(e){
-    let c = null; try { c = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch {}
+    if(session?.user?.id!==owner)return;
+    let c = null; try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
     if (!c) throw e;
     apps = c.apps || []; isAdmin = !!c.isAdmin; hasAdmin = true; offline = true;
   }
 }
 async function showHome(anim){
+  const owner=session?.user?.id; if(!owner)return;
+  apps=[]; isAdmin=false; hasAdmin=true; offline=false;
   show('home');
   $('#date').textContent = dateText();
   $('#acctBtn').textContent = initial(session?.user?.email);
   // Sofort den letzten Stand zeigen, dann frisch laden
   try { const c = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); if (c){ apps = c.apps || []; isAdmin = !!c.isAdmin; renderBoard(false); } } catch {}
-  try { await loadApps(); }
+  try { await loadApps(); if(session?.user?.id!==owner)return; }
   catch(e){ const n = $('#note'); n.className = 'note err'; n.hidden = false; n.textContent = errText(e); renderBoard(false); return; }
   renderBoard(anim); renderNote(); reminders?.start();
 }

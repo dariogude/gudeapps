@@ -4,7 +4,7 @@
    - Supabase und alle fremden Adressen: nie abfangen
    Neue App: Ordner in PRECACHE ergänzen und CACHE hochzählen (dann sofort offline verfügbar). */
 importScripts('./shared/push-core-v1.js');
-const CACHE = 'gude-apps-v21';
+const CACHE = 'gude-apps-v22';
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest',
   './shared/push-core-v1.js', './shared/notifications-v1.js', './shared/notifications-v1.css',
@@ -36,7 +36,7 @@ self.addEventListener('fetch', e => {
   const scope = new URL(self.registration.scope).pathname;
   if (!url.pathname.startsWith(scope)) return;                                 // andere Repos (z. B. /Kochbuch/) nicht anfassen
   const p = url.pathname;
-  const networkFirst = req.mode === 'navigate' || p.endsWith('/') || p.endsWith('.html') || p.endsWith('.webmanifest') || p.endsWith('/config.js') || p.endsWith('.html.txt') || p.endsWith('/aufbau.json');
+  const networkFirst = req.mode === 'navigate' || p.endsWith('/') || p.endsWith('.html') || p.endsWith('.webmanifest') || p.endsWith('/config.js') || p.endsWith('/progress-sync-v1.js') || p.endsWith('.html.txt') || p.endsWith('/aufbau.json');
   if (networkFirst){
     e.respondWith(fetch(req).then(res => keep(req, res))
       .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./'))));
