@@ -38,11 +38,12 @@ window.createProgressSync = function ({client, uid, app, key, active, status, re
   // If a snapshot loses stored data, keep both versions until the user chooses.
   function needsChoice(old,next){
     if(Object.keys(old).some(k=>!own(next,k)))return true;
-    const indexed=['cards','notes','days','lessonsDone','formsDone','satzbauDone','hoerDone'];
+    const indexed=['cards','notes','days','netzDone','lessonsDone','formsDone','satzbauDone','hoerDone'];
     if(indexed.some(k=>object(old[k])&&(!object(next[k])||Object.keys(old[k]).some(id=>!own(next[k],id)||next[k][id]==null&&old[k][id]!=null))))return true;
     // Both trainers keep the latest 5,000 reviews when opening a saved session.
     if(Array.isArray(old.log)&&(!Array.isArray(next.log)||next.log.length<Math.min(5000,old.log.length)))return true;
     if(['lessonLog','formLog','satzbauLog','hoeren','hoerLog'].some(k=>Array.isArray(old[k])&&old[k].length&&(!Array.isArray(next[k])||!next[k].length)))return true;
+    if(['netze','netzLog'].some(k=>Array.isArray(old[k])&&old[k].length&&(!Array.isArray(next[k])||!next[k].length)))return true;
     return material.some(k=>{
       if(!Array.isArray(old[k])||!old[k].length)return false;
       if(!Array.isArray(next[k])||next[k].length<old[k].length)return true;
