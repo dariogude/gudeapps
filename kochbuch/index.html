@@ -1155,7 +1155,7 @@
     .food-entry { gap: 3px; font-size: 12px; }
     .activity-cell button { padding: 12px 0; text-align: center; font-size: 19px; }
     .activity-label, .col-person .full-name { display: none; }
-    .initial { display: inline-block; font: bold italic 22px/1.2 Georgia,serif;
+    .initial { display: inline-block; font: bold italic 19px/1.2 Georgia,serif;
       text-shadow: 1px 1px 0 white; letter-spacing: 0; }
     .anna { color: #aa285e; }
     .dario { color: #132f56; }
@@ -3413,12 +3413,15 @@ window.addEventListener('pageshow',e=>{if(e.persisted)refreshKitchenReminders();
 
 const people = ['Anna', 'Dario'];
 const sports = new Map([
-  ['Tanzen','💃'], ['Fitness','🏋️'], ['Wandern','🥾'],
-  ['Schwimmen','🏊'], ['Laufen','🏃'], ['Radfahren','🚴']
+  ['Tanzen',    { Anna: '💃🏼', Dario: '🕺🏻' }],
+  ['Fitness',   { Anna: '🏋🏼‍♀️', Dario: '🏋🏻‍♂️' }],
+  ['Wandern',   { Anna: '🚶🏼‍♀️', Dario: '🚶🏻‍♂️' }],
+  ['Schwimmen', { Anna: '🏊🏼‍♀️', Dario: '🏊🏻‍♂️' }],
+  ['Laufen',    { Anna: '🏃🏼‍♀️', Dario: '🏃🏻‍♂️' }],
+  ['Radfahren', { Anna: '🚵🏼‍♀️', Dario: '🚵🏻‍♂️' }]
 ]);
 function activityIcon(label, person) {
-  if (label === 'Tanzen' && person === 'Dario') return '🕺';
-  return sports.get(label) || label.match(/\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/u)?.[0] || '🖊️';
+  return sports.get(label)?.[person] || label.match(/\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/u)?.[0] || '🖊️';
 }
 function activityCell(day, key, person, holiday) {
   const value = day?.activities?.[person] || '';
@@ -3451,11 +3454,11 @@ function openActivity(key, person) {
   customInput.value = custom ? current : '';
   const options = document.getElementById('activity-options');
   options.replaceChildren();
-  for (const [choice, icon] of [...sports, ['custom','🖊️'], ...(current ? [['remove','−']] : [])]) {
+  for (const choice of [...sports.keys(), 'custom', ...(current ? ['remove'] : [])]) {
+    const icon = choice === 'remove' ? '−' : activityIcon(choice, person);
     const button = document.createElement('button');
     button.value = choice;
-    button.textContent = choice === 'Tanzen' ? '🕺  Tanzen 💃' :
-      icon + '  ' + (choice === 'custom' ? 'Sonstige …' : choice === 'remove' ? 'Aktivität entfernen' : choice);
+    button.textContent = icon + '  ' + (choice === 'custom' ? 'Sonstige …' : choice === 'remove' ? 'Aktivität entfernen' : choice);
     if (choice === 'remove') button.className = 'remove-activity';
     button.onclick = () => {
       activityDraft.choice = choice;
