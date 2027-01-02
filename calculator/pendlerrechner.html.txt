@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#F0F2F4">
+<meta name="format-detection" content="telephone=no">
+<title>Pendlerrechner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23CF1130'/%3E%3Crect x='6' y='11' width='20' height='9' rx='3' fill='%23fff'/%3E%3Crect x='9' y='13' width='14' height='3' rx='1' fill='%232E3338'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light only;
+  --rot:#CF1130; --rot-hell:#EC8E9A; --rot-tint:#FBE9EC;
+  --ink:#2A2F33; --anthrazit:#2E3338;
+  --grau-600:#5C656D; --grau-500:#717A83; --grau-400:#A9B0B7; --grau-300:#C6CBD1; --grau-200:#E1E5E9; --grau-100:#F0F2F4;
+  /* Datenfarben: Rot = Bahn, Anthrazit = Auto. Der Mix ist immer die Kombination aus beiden. */
+  --bahn:var(--rot); --bahn-2:var(--rot-hell);
+  --auto:var(--anthrazit); --auto-2:var(--grau-500); --auto-3:var(--grau-400);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--grau-100);color:var(--ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1,h2,h3,.hero-title{text-wrap:balance}
+.hint p,.cap,.sub,.note{text-wrap:pretty}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--rot);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+
+.page{max-width:520px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+
+/* Kopf */
+.topbar{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px;letter-spacing:.09em}
+.brand-badge{background:var(--anthrazit);color:#fff;padding:5px 9px 5px 10px;border-radius:7px}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--grau-600);font-weight:600;font-size:15px}
+.linkbtn svg{width:16px;height:16px}
+.titlebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;margin-top:10px}
+h1{font-size:clamp(24px,7.1vw,30px);line-height:1.1;font-weight:800;letter-spacing:-.03em}
+.seg{display:flex;padding:4px;border-radius:13px;background:var(--grau-200);flex:none}
+.seg button{min-height:38px;padding:0 12px;border-radius:9px;font-weight:600;font-size:15px;color:var(--grau-600)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(42,47,51,.2)}
+.intro{margin-top:8px;font-size:14px;color:var(--grau-600)}
+.textbtn{min-height:32px;color:var(--rot);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Karten */
+.layout{margin-top:12px}
+.card{background:#fff;border:1px solid var(--grau-200);border-radius:22px;margin-top:14px}
+.layout>.card:first-child{margin-top:0}
+h2{font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+h3{font-size:17px;line-height:1.3;font-weight:700}
+.result{overflow:hidden;container-type:inline-size}
+
+/* Ergebnis: Kopf */
+.hero{background:var(--rot);color:#fff;padding:20px 20px 0}
+.hero-title{font-size:17px;font-weight:600;line-height:1.3}
+.hero-number{font-size:46px;font-size:clamp(40px,14.5cqw,58px);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:6px 0 8px;white-space:nowrap}
+.hero-number.long{font-size:38px;font-size:clamp(34px,11.6cqw,48px)}
+.hero-number.xlong{font-size:32px;font-size:clamp(28px,9.6cqw,40px)}
+.hero-sub{font-size:14.5px;line-height:1.45;font-weight:500;color:#FFECEE;min-height:21px}
+.scene{display:block;width:calc(100% + 40px);height:auto;aspect-ratio:400/106;margin:10px -20px 0}
+.ready .veh{transition:transform .8s cubic-bezier(.16,.8,.24,1),opacity .25s linear}
+.veh.off{transform:translateX(-430px);opacity:0}
+
+/* Ergebnis: Kostenzeilen */
+.rows{padding:18px 20px 2px}
+.row{margin-bottom:18px}
+.row-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.row-name{font-size:17px;font-weight:700;white-space:nowrap}
+.pill{position:relative;top:-2px;font-size:12px;font-weight:600;line-height:1;padding:4px 8px;border-radius:999px;background:var(--grau-100);color:var(--grau-600);white-space:nowrap}
+.pill.best{background:var(--anthrazit);color:#fff}
+.row-amount{margin-left:auto;font-size:21px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;gap:2px;height:12px;margin-top:8px;border-radius:0 4px 4px 0;overflow:hidden;min-width:3px;transition:width .25s ease}
+.bar i{display:block;flex:1 1 0;min-width:2px}
+.bar.thin{height:8px;margin-top:6px}
+.s-ticket{background:var(--bahn)} .s-feeder{background:var(--bahn-2)}
+.s-fuel{background:var(--auto)} .s-wear{background:var(--auto-2)} .s-park{background:var(--auto-3)}
+.legend{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:8px;font-size:13.5px;color:var(--grau-600)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.hint{margin:0 20px;padding:14px 16px;border-radius:14px;background:var(--rot-tint);color:var(--ink);font-size:15.5px;line-height:1.4;font-weight:500}
+.hint p+p{margin-top:6px}
+
+/* Ergebnis: Zeit */
+.time{padding:18px 20px 4px}
+.time .sub{font-size:14px;color:var(--grau-600);margin-top:2px}
+.trow{margin-top:12px}
+.trow .row-name{font-size:15px;font-weight:600}
+.trow .row-amount{font-size:15px;font-weight:700;letter-spacing:0}
+.trow .legend{margin-top:6px}
+
+/* Aufklapper */
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+.acc>summary{display:flex;align-items:center;gap:10px;min-height:56px;font-size:17px;font-weight:700}
+.acc-title{flex:1;padding:8px 0}
+.acc>summary .sum{display:block;font-size:13.5px;line-height:1.35;font-weight:500;color:var(--grau-600)}
+.acc[open]>summary .sum{display:none}
+.pm{position:relative;width:16px;height:16px;flex:none}
+.pm::before,.pm::after{content:"";position:absolute;left:1px;right:1px;top:6.75px;height:2.5px;border-radius:2px;background:var(--rot)}
+.pm::after{transform:rotate(90deg);transition:transform .2s ease}
+.acc[open]>summary .pm::after{transform:rotate(0deg)}
+.how{border-top:1px solid var(--grau-200);margin-top:14px;padding:0 20px}
+.how-body{padding:0 0 18px;font-size:14px;line-height:1.45;color:var(--grau-600)}
+.how-body dt{font-weight:700;color:var(--ink);margin-top:10px}
+.how-body dt:first-child{margin-top:0}
+.how-body p{margin-top:12px}
+
+/* Grafiken */
+.charts{padding:20px 20px 6px}
+.fig{margin-top:16px;padding-bottom:14px}
+.fig+.fig{border-top:1px solid var(--grau-200);padding-top:16px;margin-top:0}
+.fig .sub{font-size:13.5px;line-height:1.4;color:var(--grau-600);margin-top:2px}
+.fig .cap{font-size:14.5px;line-height:1.4;margin-top:10px}
+.fig .chart-note{margin-top:6px}
+.chart{position:relative;margin-top:10px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.chart svg:focus{outline:none}
+.chart svg:focus-visible{outline:2px solid var(--rot);outline-offset:4px;border-radius:8px}
+.chart .grid{stroke:var(--grau-200);stroke-width:1}
+.chart .base{stroke:var(--grau-300);stroke-width:1}
+.chart text{font-family:var(--font)}
+.chart .tick{font-size:11.5px;fill:var(--grau-600);font-variant-numeric:tabular-nums}
+.chart .tick-on{fill:var(--ink);font-weight:700}
+.chart .axis-title{font-size:11.5px;fill:var(--grau-600)}
+.chart .lbl{font-size:12px;font-weight:700;fill:var(--ink)}
+.chart .lbl-s{font-size:11.5px;font-weight:500;fill:var(--ink)}
+.chart .halo{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.chart .halo-sel{paint-order:stroke;stroke:var(--grau-100);stroke-width:3.5px;stroke-linejoin:round}
+.chart .l-auto{fill:none;stroke:var(--auto);stroke-width:2;stroke-linecap:round}
+.chart .l-bahn{fill:none;stroke:var(--bahn);stroke-width:2;stroke-linecap:round}
+.chart .wash-bahn{fill:var(--bahn);opacity:.1}
+.chart .wash-auto{fill:var(--auto);opacity:.08}
+.chart .ref{stroke:var(--grau-600);stroke-width:1.5;stroke-dasharray:6 4}
+.chart .gapbar{stroke-width:6;stroke-linecap:round;opacity:.3}
+.chart .g-bahn{stroke:var(--bahn)} .chart .g-auto{stroke:var(--auto)}
+.chart .dot{stroke:#fff;stroke-width:2}
+.chart .d-auto,.chart .f-auto{fill:var(--auto)}
+.chart .d-bahn,.chart .f-bahn{fill:var(--bahn)}
+.chart .ring{fill:#fff;stroke:var(--ink);stroke-width:2}
+.chart .crossline{stroke:var(--grau-400);stroke-width:1}
+.chart .selband{fill:var(--grau-100)}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .hit:focus{outline:none}
+.chart .hit:focus-visible{stroke:var(--rot);stroke-width:2}
+.chart .empty{padding:26px 8px;text-align:center;font-size:14.5px;color:var(--grau-600)}
+.tip{position:absolute;z-index:3;left:0;top:0;pointer-events:none;background:#fff;color:var(--ink);border:1px solid var(--grau-200);border-radius:10px;box-shadow:0 6px 18px rgba(42,47,51,.16);padding:8px 10px;font-size:12.5px;line-height:1.4;white-space:nowrap;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .12s linear}
+.tip.on{opacity:1}
+.tip .t{color:var(--grau-600);margin-bottom:2px}
+.tip .r{display:flex;align-items:center;gap:7px}
+.tip .r i{width:12px;height:3px;border-radius:2px;flex:none}
+.tip .r b{font-variant-numeric:tabular-nums}
+.tip .r span{color:var(--grau-600)}
+.k-auto{background:var(--auto)} .k-bahn{background:var(--bahn)}
+.capline{display:flex;align-items:flex-start;gap:9px}
+.capline+.capline{margin-top:4px}
+.capline i{flex:none;margin-top:5px}
+.key-ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink)}
+.key-gap{width:6px;height:12px;border-radius:3px;margin-left:2px;margin-right:2px}
+.key-gap.kb{background:rgba(207,17,48,.32)} .key-gap.ka{background:rgba(46,51,56,.32)}
+.key-none{width:10px;height:10px}
+.tablewrap{margin-top:6px}
+.tablewrap>summary{display:inline-flex;align-items:center;min-height:36px;font-size:13.5px;font-weight:600;color:var(--grau-600);text-decoration:underline;text-underline-offset:3px}
+.tablescroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:2px}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--grau-600);padding:2px 4px 4px}
+th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--grau-200);white-space:nowrap}
+th{font-weight:600;color:var(--grau-600)}
+th:first-child,td:first-child{text-align:left}
+tr.on td{font-weight:700}
+
+/* Eingaben */
+.inputs{padding:20px 18px 8px;scroll-margin-top:72px}
+.inputs h2{margin-bottom:6px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px}
+.field label{font-size:16px;line-height:1.3}
+.field input{flex:none;width:96px;height:48px;padding:0 13px;border:1px solid var(--grau-200);border-radius:12px;background:var(--grau-100);color:var(--ink);font:700 18px/1 var(--font);font-variant-numeric:tabular-nums;text-align:right}
+.field input:focus{outline:2px solid var(--rot);outline-offset:1px;background:#fff}
+.field input.bad{border-color:var(--rot);border-style:dashed}
+.note{font-size:13.5px;line-height:1.4;color:var(--grau-600);margin:0 0 8px}
+.slider{padding:8px 0 6px}
+.slider-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.slider-head label{font-size:16px}
+.slider-head output{font-size:15px;font-weight:700;color:var(--rot);white-space:nowrap}
+.range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin:2px 0 0;padding:0;background:transparent;cursor:pointer;
+  --r:0;--fill:var(--rot);--rest:var(--grau-200);--stop:calc(13px + var(--r) * (100% - 26px))}
+.range:focus{outline:none}
+.range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--fill) 0,var(--fill) var(--stop),var(--rest) var(--stop),var(--rest) 100%)}
+.range::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--fill) 0,var(--fill) var(--stop),var(--rest) var(--stop),var(--rest) 100%)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--rot);border:3px solid #fff;box-shadow:0 0 0 1px rgba(42,47,51,.16),0 2px 5px rgba(42,47,51,.3)}
+.range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--rot);border:3px solid #fff;box-shadow:0 0 0 1px rgba(42,47,51,.16),0 2px 5px rgba(42,47,51,.3)}
+.range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(207,17,48,.3),0 2px 5px rgba(42,47,51,.3)}
+.range:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px rgba(207,17,48,.3),0 2px 5px rgba(42,47,51,.3)}
+.range.split{--rest:var(--anthrazit)}
+.range.split::-webkit-slider-thumb{background:#fff;border:3px solid var(--anthrazit);box-shadow:0 2px 5px rgba(42,47,51,.3)}
+.range.split::-moz-range-thumb{background:#fff;border:3px solid var(--anthrazit);box-shadow:0 2px 5px rgba(42,47,51,.3)}
+.range:disabled{opacity:.4;cursor:default}
+.ticks{display:flex;justify-content:space-between;padding:0 13px;font-size:12.5px;color:var(--grau-600);font-variant-numeric:tabular-nums}
+.ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.day{height:30px;border-radius:8px;display:grid;place-items:center;color:#fff}
+.day svg{width:16px;height:16px;fill:currentColor}
+.day.bahn{background:var(--bahn)} .day.auto{background:var(--auto)} .day.frei{border:1.5px dashed var(--grau-300)}
+.weeknote{margin:8px 0 2px}
+.group{border-top:1px solid var(--grau-200);margin-top:8px}
+.group-body{padding-bottom:6px}
+.check{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;cursor:pointer;font-size:16px}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.check .box{width:28px;height:28px;border-radius:8px;border:2px solid var(--grau-500);background:#fff;display:grid;place-items:center;flex:none}
+.check .box svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.check input:checked+.box{background:var(--rot);border-color:var(--rot)}
+.check input:checked+.box svg{opacity:1}
+.check input:focus-visible+.box{outline:2px solid var(--rot);outline-offset:2px}
+
+/* Mitlaufende Kurzübersicht */
+.stickybar{position:fixed;left:0;right:0;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--grau-200);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;transform:translateY(-110%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s}
+.stickybar.on{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
+.stickybar-in{max-width:488px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cell small{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--grau-600);white-space:nowrap}
+.cell b{display:block;font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{width:8px;height:8px;border-radius:2.5px;flex:none}
+.sw-bahn{background:var(--bahn)} .sw-auto{background:var(--auto)}
+.sw-mix{background:linear-gradient(90deg,var(--bahn) 50%,var(--auto) 50%)}
+
+.foot{margin-top:18px;padding:0 8px;text-align:center;font-size:13px;line-height:1.5;color:var(--grau-600)}
+.foot p+p{margin-top:4px}
+
+/* Breite Displays: Ergebnis und Grafiken links, Eingaben rechts */
+@media (min-width:660px){
+  .page{max-width:1000px;padding-top:20px;padding-bottom:48px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .layout>.card{margin-top:0}
+  .layout>.result{grid-column:1;grid-row:1}
+  .layout>.charts{grid-column:1;grid-row:2}
+  .layout>.inputs{grid-column:2;grid-row:1 / span 2}
+  .stickybar-in{max-width:968px}
+  .intro .jump{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media (forced-colors:active){
+  .bar i,.day,.legend i,.sw{border:1px solid CanvasText}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-bahn" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M4.5 1.5h7A2.5 2.5 0 0 1 14 4v6.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 10.5V4a2.5 2.5 0 0 1 2.5-2.5ZM4 4.5v3h8v-3H4Zm1.25 6.75a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm5.5 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM4.6 13.6h1.9L5.6 15H3.7l.9-1.4Zm4.9 0h1.9l.9 1.4h-1.9l-.9-1.4Z"/>
+    </symbol>
+    <symbol id="i-auto" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M4.2 3h7.6c.63 0 1.2.4 1.41 1l.93 2.67c.52.25.86.78.86 1.36V12a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-.5H4v.5a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V8.03c0-.58.34-1.11.86-1.36L2.79 4c.21-.6.78-1 1.41-1Zm.25 1.5-.7 2h8.5l-.7-2h-7.1Zm-.7 5.4a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Zm8.5 0a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="stickybar" id="stickybar" aria-hidden="true"><div class="stickybar-in" id="stickyIn"></div></div>
+
+<noscript><p style="margin:16px;padding:14px 16px;border-radius:14px;background:#FBE9EC;color:#2A2F33;font:500 15px/1.4 system-ui,sans-serif">Der Pendlerrechner braucht JavaScript. Bitte aktiviere es im Browser.</p></noscript>
+
+<div class="page">
+  <header class="topbar">
+    <div class="brand"><span class="brand-badge">GUDE</span><span>RECHNER</span></div>
+    <button type="button" class="linkbtn" id="resetBtn">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 9.2A5 5 0 1 0 4.5 4.4L2.6 6.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 2.9v3.5H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Zurücksetzen
+    </button>
+  </header>
+
+  <div class="titlebar">
+    <h1>Pendlerrechner</h1>
+    <div class="seg" role="group" aria-label="Zeitraum">
+      <button type="button" data-period="monat" aria-pressed="true">Monat</button>
+      <button type="button" data-period="jahr" aria-pressed="false">Jahr</button>
+    </div>
+  </div>
+  <p class="intro"><span id="introText">Beispielwerte.</span> <span class="jump"><button type="button" class="textbtn" id="jumpBtn">Eigene Werte eintragen</button></span></p>
+
+  <main class="layout">
+
+    <!-- Ergebnis -->
+    <section class="card result" aria-label="Ergebnis">
+      <div class="hero" id="hero">
+        <div aria-live="polite" aria-atomic="true">
+          <div class="hero-title" id="heroTitle"></div>
+          <div class="hero-number" id="heroNumber"></div>
+        </div>
+        <div class="hero-sub" id="heroSub"></div>
+        <svg class="scene" viewBox="0 18 400 106" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+          <circle cx="318" cy="38" r="17" fill="#fff" opacity=".2"/>
+          <path d="M0 76C40 52 92 46 142 62c28 9 50 12 74 5 36-20 86-38 136-24 20 6 36 14 48 21v60H0Z" fill="#B40F29"/>
+          <path d="M0 90c52-14 122-16 192-6 60 8 130-6 208-12v52H0Z" fill="#990D23"/>
+          <rect x="0" y="94.5" width="400" height="8" fill="#7C0A1C"/>
+          <rect x="0" y="95.5" width="400" height="1.5" fill="#fff" opacity=".55"/>
+          <g id="train" class="veh">
+            <rect x="34" y="88" width="136" height="3.6" rx="1.5" fill="#2E3338"/>
+            <rect x="188" y="88" width="160" height="3.6" rx="1.5" fill="#2E3338"/>
+            <g fill="#2E3338"><circle cx="48" cy="92.6" r="3.2"/><circle cx="60" cy="92.6" r="3.2"/><circle cx="144" cy="92.6" r="3.2"/><circle cx="156" cy="92.6" r="3.2"/><circle cx="202" cy="92.6" r="3.2"/><circle cx="214" cy="92.6" r="3.2"/><circle cx="318" cy="92.6" r="3.2"/><circle cx="330" cy="92.6" r="3.2"/></g>
+            <rect x="175" y="78" width="8" height="6" fill="#2E3338"/>
+            <rect x="28" y="64" width="148" height="24" rx="5" fill="#fff"/>
+            <path d="M182 69a5 5 0 0 1 5-5h131c20 0 34 8 44 19 2 2.5.5 5-3 5H187a5 5 0 0 1-5-5Z" fill="#fff"/>
+            <g fill="#2E3338">
+              <rect x="36" y="69" width="14" height="8" rx="1.5"/><rect x="54" y="69" width="14" height="8" rx="1.5"/><rect x="72" y="69" width="14" height="8" rx="1.5"/><rect x="90" y="69" width="14" height="8" rx="1.5"/><rect x="108" y="69" width="14" height="8" rx="1.5"/><rect x="126" y="69" width="14" height="8" rx="1.5"/>
+              <rect x="206" y="69" width="14" height="8" rx="1.5"/><rect x="224" y="69" width="14" height="8" rx="1.5"/><rect x="242" y="69" width="14" height="8" rx="1.5"/><rect x="260" y="69" width="14" height="8" rx="1.5"/><rect x="278" y="69" width="14" height="8" rx="1.5"/><rect x="296" y="69" width="14" height="8" rx="1.5"/>
+              <path d="M316 68.5h5c13 0 22 5 29 12.5h-31a3 3 0 0 1-3-3Z"/>
+            </g>
+            <rect x="28" y="80.5" width="148" height="2.6" fill="#CF1130"/>
+            <rect x="182" y="80.5" width="172" height="2.6" fill="#CF1130"/>
+            <rect x="146" y="67.5" width="10" height="19" rx="1.5" fill="#CF1130"/>
+            <rect x="160" y="69" width="10" height="8" rx="1.5" fill="#2E3338"/>
+            <rect x="190" y="67.5" width="10" height="19" rx="1.5" fill="#CF1130"/>
+          </g>
+          <rect x="0" y="102.5" width="400" height="21.5" fill="#2E3338"/>
+          <path d="M0 113.5h400" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="12 10"/>
+          <g id="car" class="veh">
+            <path d="M60 111.5c0-3.4 2.6-5 7.6-5.6l6-5.6c1.5-1.4 3.4-2 5.8-2H94c2.8 0 5 .9 7 2.8l5.2 4.9c4.6.4 7.8 1.8 7.8 5v2.6a2 2 0 0 1-2 2H62a2 2 0 0 1-2-2Z" fill="#fff"/>
+            <path d="M75.5 105.6l4.3-4.1c.6-.5 1.3-.8 2.2-.8h5v4.9Zm13.7 0v-4.9h4.6c1.6 0 2.9.5 4 1.6l3.5 3.3Z" fill="#2E3338"/>
+            <circle cx="72.5" cy="115.6" r="4.4" fill="#15181B"/><circle cx="72.5" cy="115.6" r="1.7" fill="#C6CBD1"/>
+            <circle cx="101.5" cy="115.6" r="4.4" fill="#15181B"/><circle cx="101.5" cy="115.6" r="1.7" fill="#C6CBD1"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="rows" id="rows"></div>
+      <div class="hint" id="hint"></div>
+
+      <div class="time">
+        <h3 id="timeTitle">Fahrzeit</h3>
+        <p class="sub" id="timeSub"></p>
+        <div id="timeRows"></div>
+      </div>
+
+      <details class="acc how">
+        <summary><span class="acc-title">So wird gerechnet</span><i class="pm" aria-hidden="true"></i></summary>
+        <div class="how-body" id="howBody"></div>
+      </details>
+    </section>
+
+    <!-- Grafiken -->
+    <section class="card charts" aria-labelledby="h-grafiken">
+      <h2 id="h-grafiken">Die Zahlen im Bild</h2>
+
+      <figure class="fig">
+        <h3>Ab wann lohnt sich die Bahn?</h3>
+        <p class="sub" id="subBE"></p>
+        <div class="chart" id="chartBE"><div class="plot"></div><div class="tip" role="status"></div></div>
+        <div class="cap" id="capBE"></div>
+        <details class="tablewrap"><summary>Werte als Tabelle</summary><div class="tablescroll" id="tableBE"></div></details>
+      </figure>
+
+      <figure class="fig">
+        <h3>Was kostet welche Aufteilung?</h3>
+        <p class="sub" id="subMix"></p>
+        <div class="chart" id="chartMix"><div class="plot"></div><div class="tip" role="status"></div></div>
+        <p class="sub chart-note" id="keysMix"></p>
+        <p class="cap" id="capMix"></p>
+        <details class="tablewrap" id="tableMixWrap"><summary>Werte als Tabelle</summary><div class="tablescroll" id="tableMix"></div></details>
+      </figure>
+    </section>
+
+    <!-- Eingaben -->
+    <section class="card inputs" id="eingaben" aria-labelledby="h-eingaben">
+      <h2 id="h-eingaben">Dein Arbeitsweg</h2>
+
+      <div class="field">
+        <label for="f-km">Einfache Strecke in km</label>
+        <input id="f-km" data-key="km" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done">
+      </div>
+
+      <div class="slider">
+        <div class="slider-head"><label for="f-days">Bürotage pro Woche</label><output id="o-days" for="f-days"></output></div>
+        <input id="f-days" class="range" type="range" min="0" max="7" step="1">
+        <div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+      </div>
+
+      <div class="slider">
+        <div class="slider-head"><label for="f-split">Davon mit der Bahn</label><output id="o-split" for="f-split"></output></div>
+        <input id="f-split" class="range split" type="range" min="0" max="3" step="1" aria-describedby="weekNote">
+        <div class="ticks" id="splitTicks" aria-hidden="true"></div>
+        <div class="week" id="week" aria-hidden="true"></div>
+        <p class="note weeknote" id="weekNote"></p>
+      </div>
+
+      <div class="field">
+        <label for="f-weeks">Arbeitswochen im Jahr</label>
+        <input id="f-weeks" data-key="weeks" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done">
+      </div>
+
+      <details class="acc group" open>
+        <summary><span class="acc-title">Auto<span class="sum" id="sumAuto"></span></span><i class="pm" aria-hidden="true"></i></summary>
+        <div class="group-body">
+          <div class="field"><label for="f-verbrauch">Verbrauch in l/100 km</label><input id="f-verbrauch" data-key="verbrauch" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></div>
+          <div class="field"><label for="f-preis">Spritpreis in €/l</label><input id="f-preis" data-key="preis" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></div>
+          <div class="field"><label for="f-verschleiss">Verschleiß in Cent/km</label><input id="f-verschleiss" data-key="verschleiss" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="n-verschleiss"></div>
+          <p class="note" id="n-verschleiss">Schätzwert für Reifen, Wartung und kilometerbedingten Wertverlust. Für reine Spritkosten auf 0 setzen.</p>
+          <div class="field"><label for="f-parken">Parken in €/Tag</label><input id="f-parken" data-key="parken" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></div>
+        </div>
+      </details>
+
+      <details class="acc group" open>
+        <summary><span class="acc-title">Deutschlandticket<span class="sum" id="sumTicket"></span></span><i class="pm" aria-hidden="true"></i></summary>
+        <div class="group-body">
+          <div class="field"><label for="f-ticket">Eigenanteil in €/Monat</label><input id="f-ticket" data-key="ticket" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="n-ticket"></div>
+          <p class="note" id="n-ticket">Bei einem Jobticket deinen Preis nach Zuschuss eintragen.</p>
+          <label class="check"><span>Ticket habe ich sowieso</span><input type="checkbox" id="f-sowieso"><span class="box"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 8.4l3 3 6.6-6.8"/></svg></span></label>
+          <div class="field"><label for="f-zubringer">Weg zum Bahnhof in €/Tag</label><input id="f-zubringer" data-key="zubringer" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></div>
+        </div>
+      </details>
+
+      <details class="acc group">
+        <summary><span class="acc-title">Fahrzeit von Tür zu Tür<span class="sum" id="sumZeit"></span></span><i class="pm" aria-hidden="true"></i></summary>
+        <div class="group-body">
+          <div class="field"><label for="f-minAuto">Auto in min je Strecke</label><input id="f-minAuto" data-key="minAuto" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"></div>
+          <div class="field"><label for="f-minBahn">Bahn in min je Strecke</label><input id="f-minBahn" data-key="minBahn" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"></div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Beispielwerte, Stand Januar 2027: Deutschlandticket 66,80&nbsp;€, Super E10 rund 2,05&nbsp;€/l im Bundesschnitt (ADAC, 1.&nbsp;Januar 2027).</p>
+    <p>Alle Berechnungen laufen auf deinem Gerät. Die Seite lädt nichts nach und sendet nichts. Deine Eingaben merkt sich höchstens dieser Browser.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Helfer ---------- */
+  const doc = document;
+  const $ = id => doc.getElementById(id);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const LOC = 'de-DE';
+  const nfEur = new Intl.NumberFormat(LOC, { style: 'currency', currency: 'EUR' });
+  const nf0 = new Intl.NumberFormat(LOC, { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat(LOC, { maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const eur = v => nfEur.format(Math.abs(v) < 0.005 ? 0 : v);
+  const num = (v, lo, hi) => v.toLocaleString(LOC, { minimumFractionDigits: lo, maximumFractionDigits: hi });
+  const fx = n => Math.round(n * 10) / 10;
+  const isOne = v => Math.abs(v - 1) < 0.05;
+  function dur(min) {
+    min = Math.round(min);
+    const h = Math.floor(min / 60), r = min % 60;
+    if (h && r) return nf0.format(h) + ' h ' + r + ' min';
+    if (h) return nf0.format(h) + ' h';
+    return r + ' min';
+  }
+  const daysText = d => isOne(d) ? '1 Bürotag' : nf1.format(d) + ' Bürotage';
+
+  /* ---------- Zustand ---------- */
+  const DEFAULTS = Object.freeze({
+    period: 'monat', km: 32, days: 3, share: 2 / 3, weeks: 46,
+    verbrauch: 6.5, preis: 2.05, verschleiss: 8, parken: 0,
+    ticket: 66.8, sowieso: false, zubringer: 0,
+    minAuto: 35, minBahn: 50
+  });
+  const FIELDS = {
+    km:          { min: 0, max: 1000, dMin: 0, dMax: 1 },
+    weeks:       { min: 0, max: 53,   dMin: 0, dMax: 1 },
+    verbrauch:   { min: 0, max: 60,   dMin: 0, dMax: 2 },
+    preis:       { min: 0, max: 20,   dMin: 2, dMax: 3, money: true },
+    verschleiss: { min: 0, max: 300,  dMin: 0, dMax: 2 },
+    parken:      { min: 0, max: 500,  dMin: 2, dMax: 2, money: true },
+    ticket:      { min: 0, max: 5000, dMin: 2, dMax: 2, money: true },
+    zubringer:   { min: 0, max: 500,  dMin: 2, dMax: 2, money: true },
+    minAuto:     { min: 0, max: 600,  dMin: 0, dMax: 0 },
+    minBahn:     { min: 0, max: 600,  dMin: 0, dMax: 0 }
+  };
+  const STORE_KEY = 'pendlerrechner.v1.' + window.name;
+
+  function sanitize(s) {
+    s.days = clamp(Math.round(s.days), 0, 7);
+    s.share = clamp(s.share, 0, 1);
+    for (const k in FIELDS) s[k] = clamp(s[k], FIELDS[k].min, FIELDS[k].max);
+    if (s.period !== 'jahr') s.period = 'monat';
+    return s;
+  }
+  function load() {
+    const s = Object.assign({}, DEFAULTS);
+    try {
+      const raw = window.localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const o = JSON.parse(raw);
+        for (const k of Object.keys(DEFAULTS)) {
+          if (!o || !(k in o)) continue;
+          if (typeof DEFAULTS[k] === 'number') { if (typeof o[k] === 'number' && isFinite(o[k])) s[k] = o[k]; }
+          else if (typeof DEFAULTS[k] === 'boolean') s[k] = !!o[k];
+          else if (typeof o[k] === 'string') s[k] = o[k];
+        }
+      }
+    } catch (e) { /* kein Speicher verfügbar: mit Beispielwerten weiter */ }
+    return sanitize(s);
+  }
+  function save() {
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ohne Speicher weiter */ }
+  }
+  function isDefault() {
+    return Object.keys(DEFAULTS).every(k => k === 'period' ||
+      (typeof DEFAULTS[k] === 'number' ? Math.abs(DEFAULTS[k] - state[k]) < 1e-9 : DEFAULTS[k] === state[k]));
+  }
+  let state = load();
+
+  /* ---------- Rechenmodell ---------- */
+  function model(s) {
+    const f = s.period === 'jahr' ? s.weeks : s.weeks / 12;              // Wochen im Zeitraum
+    const ticketP = s.sowieso ? 0 : s.ticket * (s.period === 'jahr' ? 12 : 1);
+    const fuelDay = 2 * s.km * s.verbrauch / 100 * s.preis;
+    const wearDay = 2 * s.km * s.verschleiss / 100;
+    const parkDay = s.parken;
+    const carDay = fuelDay + wearDay + parkDay;                          // ein Tag mit dem Auto
+    const feedDay = s.zubringer;                                         // ein Tag Weg zum Bahnhof
+    const train = Math.round(s.share * s.days), car = s.days - train;    // Tage pro Woche
+    const parts = (tw, cw) => {
+      const t = tw * f, c = cw * f;
+      const p = { ticket: t > 0 ? ticketP : 0, feeder: t * feedDay, fuel: c * fuelDay, wear: c * wearDay, park: c * parkDay };
+      p.bahn = p.ticket + p.feeder;
+      p.auto = p.fuel + p.wear + p.park;
+      p.total = p.bahn + p.auto;
+      p.minBahn = t * 2 * s.minBahn;
+      p.minAuto = c * 2 * s.minAuto;
+      p.minutes = p.minBahn + p.minAuto;
+      p.km = c * 2 * s.km;
+      return p;
+    };
+    const gap = carDay - feedDay;                                        // Vorteil eines Bahntags
+    const beDays = gap > 1e-9 ? ticketP / gap : null;                    // Bürotage im Zeitraum bis Gleichstand
+    const beWeek = (beDays !== null && f > 0) ? beDays / f : null;
+    return {
+      f, ticketP, fuelDay, wearDay, parkDay, carDay, feedDay, gap, beDays, beWeek,
+      train, car, days: s.days, D: s.days * f, parts,
+      auto: parts(0, s.days), bahn: parts(s.days, 0), mix: parts(train, car),
+      isMix: train > 0 && car > 0 && f > 0
+    };
+  }
+
+  /* ---------- Ergebnis ---------- */
+  const CLS = { ticket: 's-ticket', feeder: 's-feeder', fuel: 's-fuel', wear: 's-wear', park: 's-park' };
+  const LABEL = { ticket: 'Ticket', feeder: 'Zubringer', fuel: 'Sprit', wear: 'Verschleiß', park: 'Parken' };
+  const perIn = () => state.period === 'jahr' ? 'im Jahr' : 'im Monat';
+  const perWord = () => state.period === 'jahr' ? 'Jahr' : 'Monat';
+
+  function renderHero(m) {
+    const per = perIn();
+    let title, value; const subs = [];
+    if (m.D <= 0) {
+      title = 'Kein Arbeitsweg, keine Kosten'; value = 0;
+      subs.push('0 Bürotage ' + per);
+    } else if (m.isMix) {
+      title = 'Dein Mix kostet ' + per; value = m.mix.total;
+      subs.push(m.train + ' × Bahn + ' + m.car + ' × Auto pro Woche');
+      subs.push(daysText(m.D) + ' · ' + nf0.format(m.mix.km) + ' km mit dem Auto');
+    } else {
+      const diff = m.auto.total - m.bahn.total, pureBahn = m.car === 0;
+      if (Math.abs(diff) < 0.005) { title = 'Auto und Bahn kosten gleich viel'; value = 0; }
+      else if (diff > 0) { title = pureBahn ? 'Mit der Bahn sparst du ' + per : 'Mit der Bahn würdest du ' + per + ' sparen'; value = diff; }
+      else { title = pureBahn ? 'Mit dem Auto würdest du ' + per + ' sparen' : 'Mit dem Auto sparst du ' + per; value = -diff; }
+      subs.push(daysText(m.D) + ' · ' + nf0.format(m.auto.km) + (pureBahn ? ' km Pendelstrecke' : ' km mit dem Auto'));
+    }
+    $('heroTitle').textContent = title;
+    const big = $('heroNumber'), bigText = eur(value);
+    big.textContent = bigText;
+    big.classList.toggle('long', bigText.length >= 11 && bigText.length < 13);
+    big.classList.toggle('xlong', bigText.length >= 13);
+    const sub = $('heroSub'); sub.textContent = '';
+    subs.forEach(t => { const d = doc.createElement('div'); d.textContent = t; sub.appendChild(d); });
+    $('train').classList.toggle('off', !(m.D > 0 && m.train > 0));
+    $('car').classList.toggle('off', !(m.D > 0 && m.car > 0));
+  }
+
+  function segs(p, keys) {
+    return keys.filter(k => p[k] > 0.005).map(k => '<i class="' + CLS[k] + '" style="flex-grow:' + p[k].toFixed(4) + '"></i>').join('');
+  }
+  function renderRows(m) {
+    const all = ['ticket', 'feeder', 'fuel', 'wear', 'park'];
+    const list = [
+      { name: 'Nur Auto', p: m.auto, keys: ['fuel', 'wear', 'park'], leg: ['fuel', 'wear', 'park'], label: LABEL },
+      { name: 'Nur Bahn', p: m.bahn, keys: ['ticket', 'feeder'], leg: ['ticket', 'feeder'], label: Object.assign({}, LABEL, { ticket: 'Deutschlandticket' }) }
+    ];
+    if (m.isMix) {
+      const nz = all.filter(k => m.mix[k] > 0.005);
+      list.push({ name: 'Dein Mix', p: m.mix, keys: all, leg: nz.length ? nz : ['ticket'], label: LABEL });
+    }
+    const totals = list.map(r => r.p.total);
+    const max = Math.max.apply(null, totals.concat([0.01]));
+    const min = Math.min.apply(null, totals);
+    const nBest = totals.filter(t => Math.abs(t - min) < 0.005).length;
+    $('rows').innerHTML = list.map(r => {
+      let pill = '';
+      if (m.D > 0) {
+        if (Math.abs(r.p.total - min) < 0.005) { if (nBest === 1) pill = '<span class="pill best">am günstigsten</span>'; }
+        else pill = '<span class="pill">+' + eur(r.p.total - min) + '</span>';
+      }
+      const pct = r.p.total > 0.005 ? Math.max(1.2, r.p.total / max * 100) : 0;
+      return '<div class="row"><div class="row-head"><span class="row-name">' + r.name + '</span>' + pill +
+        '<span class="row-amount">' + eur(r.p.total) + '</span></div>' +
+        (pct ? '<div class="bar" aria-hidden="true" style="width:' + pct.toFixed(2) + '%">' + segs(r.p, r.keys) + '</div>' : '') +
+        '<div class="legend">' + r.leg.map(k => '<span><i class="' + CLS[k] + '"></i>' + eur(r.p[k]) + ' ' + r.label[k] + '</span>').join('') + '</div></div>';
+    }).join('');
+  }
+
+  function breakEvenSentence(m) {
+    const per = perIn();
+    if (m.ticketP <= 0.005) {
+      if (m.gap > 0.005) return state.sowieso
+        ? 'Weil du das Ticket ohnehin hast, ist die Bahn ab dem ersten Bürotag günstiger als das Auto.'
+        : 'Ohne Ticketkosten ist die Bahn ab dem ersten Bürotag günstiger als das Auto.';
+      if (m.gap < -0.005) return 'Der Weg zum Bahnhof kostet mehr als ein Tag mit dem Auto. Damit bleibt das Auto günstiger.';
+      return 'Ein Tag mit der Bahn kostet genauso viel wie ein Tag mit dem Auto.';
+    }
+    if (m.beDays === null) return 'Mit diesen Werten bleibt das Auto immer günstiger: Ein Tag mit dem Auto kostet nicht mehr als der Weg zum Bahnhof.';
+    const n = Math.floor(m.beDays + 1e-9) + 1;
+    if (n > 7 * m.f + 1e-9) return 'Mit diesen Werten bleibt das Auto günstiger. Die Bahn würde sich erst ab ' + nf0.format(n) + ' Bürotagen ' + per + ' lohnen.';
+    return 'Ab ' + (n === 1 ? 'einem Bürotag' : nf0.format(n) + ' Bürotagen') + ' ' + per + ' ist die Bahn günstiger als das Auto.';
+  }
+  function renderHint(m) {
+    const cmp = d => Math.abs(d) < 0.005 ? 'genauso viel wie' : (d > 0 ? eur(d) + ' mehr als' : eur(-d) + ' weniger als');
+    const lines = [];
+    if (m.D <= 0) lines.push('Ohne Bürotage fällt kein Arbeitsweg an. Stell ein, wie oft du pendelst.');
+    else {
+      if (m.isMix) lines.push('Dein Mix kostet ' + cmp(m.mix.total - m.bahn.total) + ' nur Bahn und ' + cmp(m.mix.total - m.auto.total) + ' nur Auto.');
+      lines.push(breakEvenSentence(m));
+    }
+    const hint = $('hint'); hint.textContent = '';
+    lines.forEach(t => { const p = doc.createElement('p'); p.textContent = t; hint.appendChild(p); });
+  }
+
+  function renderTime(m) {
+    const tA = m.auto.minutes, tB = m.bahn.minutes, tM = m.mix.minutes;
+    let title;
+    if (m.D <= 0) title = 'Keine Fahrzeit';
+    else if (m.isMix) title = dur(tM) + ' unterwegs mit deinem Mix';
+    else {
+      const d = tB - tA;
+      title = Math.abs(d) < 0.5 ? 'Auto und Bahn brauchen gleich lang' : (d > 0 ? dur(d) + ' weniger mit dem Auto' : dur(-d) + ' weniger mit der Bahn');
+    }
+    $('timeTitle').textContent = title;
+    $('timeSub').textContent = 'Fahrzeit pro ' + perWord() + ', von Tür zu Tür';
+    const max = Math.max(tA, tB, tM, 0.01);
+    const row = (name, total, parts, legend) => {
+      const pct = total > 0.5 ? Math.max(1.2, total / max * 100) : 0;
+      return '<div class="trow"><div class="row-head"><span class="row-name">' + name + '</span><span class="row-amount">' + dur(total) + '</span></div>' +
+        (pct ? '<div class="bar thin" aria-hidden="true" style="width:' + pct.toFixed(2) + '%">' +
+          parts.filter(x => x[1] > 0.5).map(x => '<i class="' + x[0] + '" style="flex-grow:' + x[1].toFixed(2) + '"></i>').join('') + '</div>' : '') +
+        (legend || '') + '</div>';
+    };
+    let html = row('Nur Auto', tA, [['s-fuel', tA]]) + row('Nur Bahn', tB, [['s-ticket', tB]]);
+    if (m.isMix) html += row('Dein Mix', tM, [['s-ticket', m.mix.minBahn], ['s-fuel', m.mix.minAuto]],
+      '<div class="legend"><span><i class="s-ticket"></i>' + dur(m.mix.minBahn) + ' Bahn</span><span><i class="s-fuel"></i>' + dur(m.mix.minAuto) + ' Auto</span></div>');
+    $('timeRows').innerHTML = html;
+  }
+
+  function renderHow(m) {
+    const s = state, per = perIn();
+    const be = m.beDays === null
+      ? 'Ein Tag mit dem Auto kostet nicht mehr als der Weg zum Bahnhof. Einen Gleichstand gibt es deshalb nicht.'
+      : 'Ticket ÷ (Autotag − Weg zum Bahnhof) = ' + nf1.format(m.beDays) + ' Bürotage ' + per;
+    const rows = [
+      ['Bürotage ' + per, s.days + ' pro Woche × ' + num(s.weeks, 0, 1) + ' Arbeitswochen' + (s.period === 'jahr' ? '' : ' ÷ 12') + ' = ' + nf1.format(m.D)],
+      ['Ein Tag mit dem Auto', '2 × ' + num(s.km, 0, 1) + ' km × (' + num(s.verbrauch, 0, 2) + ' l ÷ 100 × ' + eur(s.preis) + ' + ' + num(s.verschleiss, 0, 2) + ' ct) + ' + eur(s.parken) + ' Parken = ' + eur(m.carDay)],
+      ['Nur Auto', 'Bürotage × Autotag = ' + eur(m.auto.total)],
+      ['Nur Bahn', 'Ticket + Bürotage × Weg zum Bahnhof = ' + eur(m.bahn.total)],
+      ['Mix', 'Ticket + Bahntage × Weg zum Bahnhof + Autotage × Autotag = ' + eur(m.mix.total)],
+      ['Gleichstand', be],
+      ['Fahrzeit', 'Tage × 2 × Minuten je Strecke']
+    ];
+    $('howBody').innerHTML = '<dl>' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>' +
+      '<p>Sobald du mindestens einen Tag pro Woche Bahn fährst, zählt das Ticket für jeden Monat. Hast du es ohnehin, zählt es mit 0&nbsp;€.</p>' +
+      '<p>Nicht eingerechnet sind die Fixkosten des Autos wie Versicherung, Steuer und altersbedingter Wertverlust. Sie fallen auch an, wenn das Auto steht. Steuerliche Effekte wie die Entfernungspauschale bleiben ebenfalls außen vor.</p>';
+  }
+
+  function renderSticky(m) {
+    const cell = (sw, label, value) => '<div class="cell"><small>' + (sw ? '<i class="sw ' + sw + '"></i>' : '') + label + '</small><b>' + value + '</b></div>';
+    const per = perIn();
+    $('stickyIn').innerHTML = m.isMix
+      ? cell('sw-mix', 'Mix ' + per, eur(m.mix.total)) + cell('sw-bahn', 'Nur Bahn', eur(m.bahn.total)) + cell('sw-auto', 'Nur Auto', eur(m.auto.total))
+      : cell('sw-bahn', 'Bahn ' + per, eur(m.bahn.total)) + cell('sw-auto', 'Auto', eur(m.auto.total)) + cell('', 'Unterschied', eur(Math.abs(m.auto.total - m.bahn.total)));
+  }
+
+  /* ---------- Eingaben ---------- */
+  function fieldText(key) {
+    const f = FIELDS[key], p = Math.pow(10, f.dMax), v = Math.round(state[key] * p) / p;
+    const lo = (f.money && Number.isInteger(v)) ? 0 : f.dMin;
+    return v.toLocaleString(LOC, { minimumFractionDigits: lo, maximumFractionDigits: f.dMax, useGrouping: false });
+  }
+  function parseNum(text) {
+    let t = String(text).replace(/[\s€%]/g, '');
+    if (t === '') return NaN;
+    if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    return /^\d*\.?\d+$|^\d+\.$/.test(t) ? Number(t) : NaN;
+  }
+  function renderControls(m) {
+    const days = $('f-days'), split = $('f-split');
+    days.value = state.days;
+    days.style.setProperty('--r', state.days / 7);
+    $('o-days').textContent = state.days + ' von 7';
+    split.max = Math.max(1, state.days);
+    split.value = m.train;
+    split.disabled = state.days === 0;
+    split.style.setProperty('--r', state.days > 0 ? m.train / state.days : 0);
+    $('o-split').textContent = state.days > 0 ? m.train + ' von ' + state.days : '–';
+    let ticks = '';
+    for (let i = 0; i <= Math.max(1, state.days); i++) ticks += '<span>' + (state.days > 0 ? i : '') + '</span>';
+    $('splitTicks').innerHTML = ticks;
+    let week = '';
+    for (let i = 0; i < 7; i++) {
+      week += i < m.train ? '<div class="day bahn"><svg><use href="#i-bahn"/></svg></div>'
+        : i < state.days ? '<div class="day auto"><svg><use href="#i-auto"/></svg></div>'
+        : '<div class="day frei"></div>';
+    }
+    $('week').innerHTML = week;
+    const free = 7 - state.days, bits = [];
+    if (m.train) bits.push(m.train + ' × Bahn');
+    if (m.car) bits.push(m.car + ' × Auto');
+    if (free) bits.push(free + ' × ohne Arbeitsweg');
+    $('weekNote').textContent = 'Deine Woche: ' + bits.join(' · ');
+    $('sumAuto').textContent = num(state.verbrauch, 0, 2) + ' l · ' + eur(state.preis) + '/l';
+    $('sumTicket').textContent = state.sowieso ? 'habe ich sowieso' : eur(state.ticket) + ' im Monat';
+    $('sumZeit').textContent = 'Auto ' + nf0.format(state.minAuto) + ' min · Bahn ' + nf0.format(state.minBahn) + ' min';
+    doc.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.period === state.period)));
+    $('f-sowieso').checked = state.sowieso;
+    const def = isDefault();
+    $('introText').textContent = def ? 'Beispielwerte.' : 'Deine Werte.';
+    $('jumpBtn').textContent = def ? 'Eigene Werte eintragen' : 'Werte anpassen';
+  }
+  function writeFields() {
+    doc.querySelectorAll('input[data-key]').forEach(inp => { inp.value = fieldText(inp.dataset.key); inp.classList.remove('bad'); });
+  }
+
+  /* ---------- Grafiken ---------- */
+  const FONT = getComputedStyle(doc.body).fontFamily || 'sans-serif';
+  const mctx = (function () { try { return doc.createElement('canvas').getContext('2d'); } catch (e) { return null; } })();
+  function textW(t, size, weight) {
+    if (!mctx) return t.length * size * 0.58;
+    mctx.font = (weight || 500) + ' ' + size + 'px ' + FONT;
+    return mctx.measureText(t).width;
+  }
+  function niceScale(top) {
+    top = Math.max(top, 10);
+    const raw = top / 4, pow = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / pow;
+    const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
+    return { max: Math.ceil(top / step - 1e-9) * step, step: step };
+  }
+  const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const chartWidth = host => Math.max(240, Math.floor(host.getBoundingClientRect().width) || 320);
+
+  function tipFill(tip, title, rows) {
+    tip.textContent = '';
+    const t = doc.createElement('div'); t.className = 't'; t.textContent = title; tip.appendChild(t);
+    rows.forEach(r => {
+      const d = doc.createElement('div'); d.className = 'r';
+      if (r.key) { const k = doc.createElement('i'); k.className = r.key; d.appendChild(k); }
+      const b = doc.createElement('b'); b.textContent = r.value; d.appendChild(b);
+      const n = doc.createElement('span'); n.textContent = r.name; d.appendChild(n);
+      tip.appendChild(d);
+    });
+  }
+  function tipPlace(host, tip, x, y) {
+    tip.classList.add('on');
+    const hw = host.clientWidth, w = tip.offsetWidth;
+    tip.style.left = clamp(x, w / 2 + 2, hw - w / 2 - 2) + 'px';
+    tip.style.top = y + 'px';
+  }
+
+  /* Liniengrafik: Kosten nur Auto / nur Bahn je nach Bürotagen pro Woche */
+  function drawBreakEven(m) {
+    const host = $('chartBE'), plot = host.firstElementChild, tip = host.lastElementChild;
+    const W = chartWidth(host), H = 232, mL = 40, mR = 44, mT = 30, mB = 42, pw = W - mL - mR, ph = H - mT - mB;
+    const autoAt = d => d * m.f * m.carDay, bahnAt = d => m.ticketP + d * m.f * m.feedDay;
+    const sc = niceScale(Math.max(autoAt(7), bahnAt(7)));
+    const X = d => mL + d / 7 * pw, Y = v => mT + ph - v / sc.max * ph;
+    const P = (d, v) => fx(X(d)) + ',' + fx(Y(v));
+    const tf = Number.isInteger(sc.step) ? nf0 : nf1;
+    let s = '';
+
+    for (let i = 0; i * sc.step <= sc.max + 1e-9; i++) {
+      const v = i * sc.step, y = fx(Y(v));
+      s += '<line class="' + (i === 0 ? 'base' : 'grid') + '" x1="' + mL + '" y1="' + y + '" x2="' + (mL + pw) + '" y2="' + y + '"/>';
+      s += '<text class="tick" x="' + (mL - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + tf.format(v) + '</text>';
+    }
+    for (let d = 0; d <= 7; d++) {
+      s += '<text class="tick' + (d === m.days ? ' tick-on' : '') + '" x="' + fx(X(d)) + '" y="' + (mT + ph + 18) + '" text-anchor="middle">' + d + '</text>';
+    }
+    s += '<text class="axis-title" x="' + fx(mL + pw / 2) + '" y="' + (H - 5) + '" text-anchor="middle">Bürotage pro Woche</text>';
+
+    const be = m.beWeek, crosses = be !== null && be > 1e-6 && be < 7 - 1e-6;
+    if (crosses) {
+      s += '<polygon class="wash-auto" points="' + P(0, 0) + ' ' + P(0, bahnAt(0)) + ' ' + P(be, bahnAt(be)) + '"/>';
+      s += '<polygon class="wash-bahn" points="' + P(be, bahnAt(be)) + ' ' + P(7, autoAt(7)) + ' ' + P(7, bahnAt(7)) + '"/>';
+    } else {
+      s += '<polygon class="' + (autoAt(7) > bahnAt(7) ? 'wash-bahn' : 'wash-auto') + '" points="' + P(0, 0) + ' ' + P(7, autoAt(7)) + ' ' + P(7, bahnAt(7)) + ' ' + P(0, bahnAt(0)) + '"/>';
+    }
+    s += '<path class="l-auto" d="M' + P(0, 0) + ' L' + P(7, autoAt(7)) + '"/>';
+    s += '<path class="l-bahn" d="M' + P(0, bahnAt(0)) + ' L' + P(7, bahnAt(7)) + '"/>';
+
+    // Namen an den Linienenden
+    let yA = Y(autoAt(7)) + 4, yB = Y(bahnAt(7)) + 4;
+    if (Math.abs(yA - yB) < 14) { const mid = (yA + yB) / 2; if (yA <= yB) { yA = mid - 7; yB = mid + 7; } else { yA = mid + 7; yB = mid - 7; } }
+    s += '<text class="lbl" x="' + (mL + pw + 7) + '" y="' + fx(yA) + '">Auto</text><text class="lbl" x="' + (mL + pw + 7) + '" y="' + fx(yB) + '">Bahn</text>';
+
+    // deine Bürotage
+    const xr = X(m.days), ya = Y(autoAt(m.days)), yb = Y(bahnAt(m.days));
+    const bahnCheaper = autoAt(m.days) > bahnAt(m.days);
+    s += '<line class="ref" x1="' + fx(xr) + '" y1="' + (mT - 8) + '" x2="' + fx(xr) + '" y2="' + (mT + ph) + '"/>';
+    const refText = m.days === 1 ? 'dein 1 Tag' : 'deine ' + m.days + ' Tage';
+    const rw = textW(refText, 12, 700);
+    s += '<text class="lbl" x="' + fx(clamp(xr, rw / 2 + 2, W - rw / 2 - 2)) + '" y="' + (mT - 13) + '" text-anchor="middle">' + refText + '</text>';
+    if (m.D > 0 && Math.abs(ya - yb) > 1) s += '<line class="gapbar ' + (bahnCheaper ? 'g-bahn' : 'g-auto') + '" x1="' + fx(xr) + '" y1="' + fx(ya) + '" x2="' + fx(xr) + '" y2="' + fx(yb) + '"/>';
+
+    // Frei stehende Beschriftungen nur dort, wo sie weder Linien noch Markierungen noch andere Texte treffen
+    const taken = [
+      { x: mL + pw + 5, y: yA - 12, w: mR, h: 16 }, { x: mL + pw + 5, y: yB - 12, w: mR, h: 16 },
+      { x: xr - 4, y: mT - 8, w: 8, h: ph + 8 }
+    ];
+    const dayAt = x => (x - mL) / pw * 7;
+    const crossesLine = (fn, c) => {
+      const d1 = clamp(dayAt(c.x), 0, 7), d2 = clamp(dayAt(c.x + c.w), 0, 7);
+      if (d2 <= d1) return false;
+      const y1 = Y(fn(d1)), y2 = Y(fn(d2));
+      return Math.min(y1, y2) - 3 < c.y + c.h && Math.max(y1, y2) + 3 > c.y;
+    };
+    const fits = (c, xMax) => c.x >= mL + 2 && c.x + c.w <= xMax && c.y >= mT - 2 && c.y + c.h <= mT + ph - 1 &&
+      !taken.some(o => overlaps(c, o)) && !crossesLine(autoAt, c) && !crossesLine(bahnAt, c);
+    let labels = '';
+
+    // Gleichstand
+    const ringShown = be !== null && be > 1e-6 && be <= 7 + 1e-6;
+    const bx = ringShown ? X(be) : 0, by = ringShown ? Y(bahnAt(be)) : 0;
+    if (ringShown) {
+      s += '<circle class="ring" cx="' + fx(bx) + '" cy="' + fx(by) + '" r="5"/>';
+      taken.push({ x: bx - 8, y: by - 8, w: 16, h: 16 });
+    }
+    // Unterschied an deinen Bürotagen, als Zahl neben dem Balken
+    if (m.D > 0 && Math.abs(ya - yb) >= 20) {
+      const t = eur(Math.abs(autoAt(m.days) - bahnAt(m.days))), w = textW(t, 12, 700) + 6, my = (ya + yb) / 2;
+      const right = { x: xr + 9, y: my - 9, w: w, h: 18, a: 'start', tx: xr + 10 };
+      const left = { x: xr - 9 - w, y: my - 9, w: w, h: 18, a: 'end', tx: xr - 10 };
+      const pick = (bahnCheaper ? [right, left] : [left, right]).find(c => fits(c, W - 2));
+      if (pick) {
+        labels += '<text class="lbl halo" x="' + fx(pick.tx) + '" y="' + fx(my + 4) + '" text-anchor="' + pick.a + '">' + t + '</text>';
+        taken.push(pick);
+      }
+    }
+    if (ringShown) {
+      const l2 = 'bei ' + nf1.format(be) + (isOne(be) ? ' Tag' : ' Tagen');
+      const w = Math.max(textW('Gleichstand', 11.5, 700), textW(l2, 11.5, 500)) + 6;
+      const pick = [
+        { x: bx - 10 - w, y: by - 36, w: w, h: 30, a: 'end', tx: bx - 10, ty: by - 24 },
+        { x: bx + 10, y: by + 8, w: w, h: 30, a: 'start', tx: bx + 10, ty: by + 20 }
+      ].find(c => fits(c, mL + pw - 2));
+      if (pick) {
+        labels += '<text class="lbl-s halo" x="' + fx(pick.tx) + '" y="' + fx(pick.ty) + '" text-anchor="' + pick.a + '"><tspan font-weight="700">Gleichstand</tspan><tspan x="' + fx(pick.tx) + '" dy="13.5">' + l2 + '</tspan></text>';
+      }
+    }
+    if (m.D > 0) s += '<circle class="dot d-auto" cx="' + fx(xr) + '" cy="' + fx(ya) + '" r="4.5"/><circle class="dot d-bahn" cx="' + fx(xr) + '" cy="' + fx(yb) + '" r="4.5"/>';
+    s += labels;
+    s += '<g class="cross" style="display:none"><line class="crossline" y1="' + mT + '" y2="' + (mT + ph) + '"/><circle class="dot d-auto" r="4.5"/><circle class="dot d-bahn" r="4.5"/></g>';
+
+    const label = 'Liniengrafik: Kosten pro ' + perWord() + ' für nur Auto und nur Bahn bei 0 bis 7 Bürotagen pro Woche. ' + capBE(m).join(' ');
+    plot.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" tabindex="0" aria-label="' + label + '">' + s + '</svg>';
+    tip.classList.remove('on');
+
+    const svg = plot.firstElementChild, cross = svg.querySelector('.cross');
+    const cl = cross.children[0], ca = cross.children[1], cb = cross.children[2];
+    let cur = null, timer = 0;
+    const show = d => {
+      cur = d; clearTimeout(timer);
+      const x = fx(X(d)), y1 = fx(Y(autoAt(d))), y2 = fx(Y(bahnAt(d)));
+      cross.style.display = '';
+      cl.setAttribute('x1', x); cl.setAttribute('x2', x);
+      ca.setAttribute('cx', x); ca.setAttribute('cy', y1);
+      cb.setAttribute('cx', x); cb.setAttribute('cy', y2);
+      const dd = autoAt(d) - bahnAt(d);
+      const rows = [{ key: 'k-auto', value: eur(autoAt(d)), name: 'nur Auto' }, { key: 'k-bahn', value: eur(bahnAt(d)), name: d === 0 ? 'nur Bahn (Ticket)' : 'nur Bahn' }];
+      if (Math.abs(dd) >= 0.005) rows.push({ value: eur(Math.abs(dd)), name: dd > 0 ? 'Bahn günstiger' : 'Auto günstiger' });
+      tipFill(tip, d + (d === 1 ? ' Bürotag' : ' Bürotage') + ' pro Woche', rows);
+      const k = svg.getBoundingClientRect().width / W;
+      tipPlace(host, tip, x * k, Math.min(y1, y2) * k);
+    };
+    const hide = () => { cur = null; cross.style.display = 'none'; tip.classList.remove('on'); };
+    const idxAt = e => { const r = svg.getBoundingClientRect(); return clamp(Math.round(((e.clientX - r.left) * (W / r.width) - mL) / pw * 7), 0, 7); };
+    svg.addEventListener('pointermove', e => show(idxAt(e)));
+    svg.addEventListener('pointerdown', e => show(idxAt(e)));
+    svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); else { clearTimeout(timer); timer = setTimeout(hide, 2600); } });
+    svg.addEventListener('focus', () => { if (svg.matches(':focus-visible')) show(cur === null ? m.days : cur); });
+    svg.addEventListener('blur', hide);
+    svg.addEventListener('keydown', e => {
+      const base = cur === null ? m.days : cur;
+      if (e.key === 'ArrowRight') { show(clamp(base + 1, 0, 7)); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { show(clamp(base - 1, 0, 7)); e.preventDefault(); }
+      else if (e.key === 'Home') { show(0); e.preventDefault(); }
+      else if (e.key === 'End') { show(7); e.preventDefault(); }
+      else if (e.key === 'Escape') hide();
+    });
+
+    // Legende, Bildunterschrift, Tabelle
+    $('subBE').textContent = 'Kosten pro ' + perWord() + ' in €, je nach Bürotagen pro Woche';
+    const capBox = $('capBE'); capBox.textContent = '';
+    capBE(m).forEach((line, i) => {
+      const row = doc.createElement('div'); row.className = 'capline';
+      const key = doc.createElement('i');
+      key.className = i === 0 ? (ringShown ? 'key-ring' : 'key-none') : 'key-gap ' + (bahnCheaper ? 'kb' : 'ka');
+      const text = doc.createElement('span'); text.textContent = line;
+      row.appendChild(key); row.appendChild(text); capBox.appendChild(row);
+    });
+    let rowsHtml = '';
+    for (let d = 0; d <= 7; d++) {
+      rowsHtml += '<tr' + (d === m.days ? ' class="on"' : '') + '><td>' + d + '</td><td>' + nf2.format(autoAt(d)) + '</td><td>' + nf2.format(bahnAt(d)) + '</td></tr>';
+    }
+    $('tableBE').innerHTML = '<table><caption>Kosten pro ' + perWord() + ' in €</caption><thead><tr><th scope="col">Bürotage pro Woche</th><th scope="col">Nur Auto</th><th scope="col">Nur Bahn</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+  }
+  function capBE(m) {
+    const out = [];
+    if (m.beWeek === null) out.push(m.ticketP <= 0.005 && Math.abs(m.gap) <= 0.005
+      ? 'Die Linien liegen übereinander: Auto und Bahn kosten gleich viel.'
+      : 'Die Linien treffen sich nicht: Mit diesen Werten bleibt das Auto günstiger.');
+    else if (m.beWeek <= 1e-6) out.push('Die Bahn ist ab dem ersten Bürotag günstiger.');
+    else if (m.beWeek > 7) out.push('Die Linien treffen sich erst jenseits von 7 Bürotagen pro Woche.');
+    else out.push('Gleichstand bei ' + nf1.format(m.beWeek) + (isOne(m.beWeek) ? ' Bürotag' : ' Bürotagen') + ' pro Woche.');
+    if (m.D > 0) {
+      const d = m.auto.total - m.bahn.total;
+      const days = m.days === 1 ? 'deinem einen Bürotag' : 'deinen ' + m.days + ' Bürotagen';
+      if (!(m.beWeek === null && Math.abs(d) < 0.005)) out.push(Math.abs(d) < 0.005 ? 'Bei ' + days + ' kosten beide gleich viel.' : 'Bei ' + days + ' ist ' + (d > 0 ? 'die Bahn ' : 'das Auto ') + eur(Math.abs(d)) + ' günstiger.');
+    }
+    return out;
+  }
+
+  /* Säulengrafik: alle Aufteilungen deiner Bürotage auf Bahn und Auto */
+  function drawMix(m) {
+    const host = $('chartMix'), plot = host.firstElementChild, tip = host.lastElementChild;
+    const N = m.days;
+    tip.classList.remove('on');
+    if (m.D <= 0) {
+      plot.innerHTML = '<p class="empty">Stell mindestens einen Bürotag pro Woche ein. Dann erscheinen hier alle möglichen Aufteilungen.</p>';
+      $('subMix').textContent = 'Kosten pro ' + perWord() + ' in €';
+      $('keysMix').textContent = ''; $('capMix').textContent = ''; $('tableMix').innerHTML = '';
+      $('tableMixWrap').hidden = true;
+      return;
+    }
+    $('tableMixWrap').hidden = false;
+    const W = chartWidth(host), H = 240, mL = 50, mR = 6, mT = 32, mB = 56, pw = W - mL - mR, ph = H - mT - mB;
+    const cols = []; for (let k = 0; k <= N; k++) cols.push(m.parts(k, N - k));
+    const totals = cols.map(c => c.total);
+    const sc = niceScale(Math.max.apply(null, totals));
+    const minV = Math.min.apply(null, totals), kBest = totals.findIndex(t => Math.abs(t - minV) < 0.005);
+    const ties = totals.filter(t => Math.abs(t - minV) < 0.005).length;
+    const band = pw / (N + 1), bw = Math.min(24, Math.max(12, band * 0.5));
+    const Y = v => mT + ph - v / sc.max * ph, y0 = mT + ph;
+    const tf = Number.isInteger(sc.step) ? nf0 : nf1;
+    const r1 = y0 + 19, r2 = y0 + 38;
+    const name = k => k === N ? 'nur Bahn' : k === 0 ? 'nur Auto' : k + ' × Bahn + ' + (N - k) + ' × Auto';
+    let s = '';
+
+    for (let i = 0; i * sc.step <= sc.max + 1e-9; i++) {
+      const v = i * sc.step, y = fx(Y(v));
+      s += '<line class="' + (i === 0 ? 'base' : 'grid') + '" x1="' + mL + '" y1="' + y + '" x2="' + (mL + pw) + '" y2="' + y + '"/>';
+      s += '<text class="tick" x="' + (mL - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + tf.format(v) + '</text>';
+    }
+    s += '<rect class="f-bahn" x="0" y="' + (r1 - 9) + '" width="9" height="9" rx="2.5"/><text class="tick" x="14" y="' + r1 + '">Bahn</text>';
+    s += '<rect class="f-auto" x="0" y="' + (r2 - 9) + '" width="9" height="9" rx="2.5"/><text class="tick" x="14" y="' + r2 + '">Auto</text>';
+
+    const labelW = Math.max.apply(null, totals.map(t => textW(nf0.format(t) + ' €', 12, 700)));
+    const labelAll = band >= labelW + 6;
+    const tops = totals.map(t => Y(t));
+    const valueLabel = (k, sel) => {
+      const cx = mL + band * (k + 0.5), size = sel ? 12 : 11.5, weight = sel ? 700 : 500;
+      let txt = nf0.format(totals[k]) + ' €', w = textW(txt, size, weight);
+      if (w > band + 4) { txt = nf0.format(totals[k]); w = textW(txt, size, weight); }
+      let y = tops[k] - 7;
+      for (let j = 0; j <= N; j++) {
+        if (j === k) continue;
+        const cj = mL + band * (j + 0.5);
+        if (cj + bw / 2 > cx - w / 2 - 3 && cj - bw / 2 < cx + w / 2 + 3) y = Math.min(y, tops[j] - 7);
+      }
+      const x = clamp(cx, mL + w / 2, W - w / 2 - 1);
+      return '<text class="' + (sel ? 'lbl halo-sel' : 'lbl-s halo') + '" x="' + fx(x) + '" y="' + fx(Math.max(y, mT - 12)) + '" text-anchor="middle">' + txt + '</text>';
+    };
+    const capPath = (x, y, w, h) => { const r = Math.min(4, h, w / 2); return 'M' + fx(x) + ',' + fx(y + h) + ' V' + fx(y + r) + ' Q' + fx(x) + ',' + fx(y) + ' ' + fx(x + r) + ',' + fx(y) + ' H' + fx(x + w - r) + ' Q' + fx(x + w) + ',' + fx(y) + ' ' + fx(x + w) + ',' + fx(y + r) + ' V' + fx(y + h) + ' Z'; };
+    let back = '', marks = '', texts = '', hits = '';
+    cols.forEach((p, k) => {
+      const cx = mL + band * (k + 0.5), x0 = cx - bw / 2, sel = k === m.train;
+      if (sel) back = '<rect class="selband" x="' + fx(cx - band / 2 + 1) + '" y="' + (mT - 26) + '" width="' + fx(band - 2) + '" height="' + (H - mT + 24) + '" rx="9"/>';
+      const hb = p.bahn / sc.max * ph, ha = p.auto / sc.max * ph, both = hb > 0.5 && ha > 0.5;
+      if (hb > 0.5) marks += both
+        ? '<rect class="f-bahn" x="' + fx(x0) + '" y="' + fx(y0 - hb) + '" width="' + fx(bw) + '" height="' + fx(hb) + '"/>'
+        : '<path class="f-bahn" d="' + capPath(x0, y0 - hb, bw, hb) + '"/>';
+      if (ha > 0.5) marks += '<path class="f-auto" d="' + capPath(x0, y0 - hb - ha, bw, Math.max(1.5, ha - (both ? 2 : 0))) + '"/>';
+      const showLabel = labelAll || sel || (k === kBest && ties === 1 && Math.abs(k - m.train) * band >= labelW + 6);
+      if (showLabel) texts += valueLabel(k, sel);
+      texts += '<text class="tick' + (sel ? ' tick-on' : '') + '" x="' + fx(cx) + '" y="' + r1 + '" text-anchor="middle">' + k + '×</text>';
+      texts += '<text class="tick' + (sel ? ' tick-on' : '') + '" x="' + fx(cx) + '" y="' + r2 + '" text-anchor="middle">' + (N - k) + '×</text>';
+      hits += '<rect class="hit" data-k="' + k + '" x="' + fx(cx - band / 2 + 1) + '" y="' + (mT - 26) + '" width="' + fx(band - 2) + '" height="' + (H - mT + 24) + '" rx="9" tabindex="0" role="button" aria-label="' +
+        name(k) + ': ' + eur(p.total) + ' pro ' + perWord() + (sel ? ', ausgewählt' : ', übernehmen') + '"/>';
+    });
+    const focusK = doc.activeElement && doc.activeElement.classList && doc.activeElement.classList.contains('hit') && host.contains(doc.activeElement) ? doc.activeElement.getAttribute('data-k') : null;
+    plot.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="group" aria-label="Säulengrafik: Kosten pro ' + perWord() + ' für jede Aufteilung deiner ' + N + ' Bürotage auf Bahn und Auto">' + back + s + marks + texts + hits + '</svg>';
+
+    const svg = plot.firstElementChild;
+    let timer = 0;
+    const show = k => {
+      clearTimeout(timer);
+      const p = cols[k], cx = mL + band * (k + 0.5), top = Y(p.total);
+      tipFill(tip, name(k), [{ value: eur(p.total), name: 'pro ' + perWord() }, { key: 'k-bahn', value: eur(p.bahn), name: 'Bahn' }, { key: 'k-auto', value: eur(p.auto), name: 'Auto' }]);
+      const sk = svg.getBoundingClientRect().width / W;
+      tipPlace(host, tip, cx * sk, (top - 16) * sk);
+    };
+    const hide = () => tip.classList.remove('on');
+    const pickCol = k => { state.share = N > 0 ? k / N : state.share; commit(); };
+    svg.querySelectorAll('.hit').forEach(h => {
+      const k = Number(h.getAttribute('data-k'));
+      h.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(k); });
+      h.addEventListener('pointerleave', hide);
+      h.addEventListener('focus', () => { if (h.matches(':focus-visible')) show(k); });
+      h.addEventListener('blur', hide);
+      h.addEventListener('click', () => pickCol(k));
+      h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickCol(k); } });
+    });
+    if (focusK !== null) { const again = svg.querySelector('.hit[data-k="' + focusK + '"]'); if (again) again.focus(); }
+
+    $('subMix').textContent = (N === 1 ? 'Dein Bürotag pro Woche, mit Bahn oder Auto.' : 'Deine ' + N + ' Bürotage pro Woche, unterschiedlich aufgeteilt.') + ' Kosten pro ' + perWord() + ' in €.';
+    $('keysMix').textContent = 'Grau hinterlegt: deine Aufteilung. Tippe auf eine Säule, um sie zu ändern.';
+    const cap = [];
+    const swap = m.gap * m.f;                       // ein Tag pro Woche Auto statt Bahn, solange das Ticket bleibt
+    const ticketDrops = kBest === 0 && swap > 0.005 && m.ticketP > 0.005;
+    if (ties > 1) cap.push('Mehrere Aufteilungen liegen mit ' + eur(minV) + ' gleichauf.');
+    else cap.push('Am günstigsten: ' + name(kBest) + ' mit ' + eur(minV) + (ticketDrops ? ', weil dann das Ticket entfällt.' : '.'));
+    if (N >= 2 && Math.abs(swap) >= 0.005) {
+      if (swap < 0) cap.push('Jeder Tag pro Woche, den du statt der Bahn das Auto nimmst, spart ' + perIn() + ' ' + eur(-swap) + '.');
+      else if (ticketDrops) cap.push('Solange du das Ticket brauchst, kostet jeder wöchentliche Autotag ' + perIn() + ' ' + eur(swap) + ' mehr als ein Bahntag.');
+      else cap.push('Jeder Tag pro Woche, den du statt der Bahn das Auto nimmst, kostet ' + perIn() + ' ' + eur(swap) + ' mehr.');
+    }
+    $('capMix').textContent = cap.join(' ');
+    $('tableMix').innerHTML = '<table><caption>Kosten pro ' + perWord() + ' in €</caption><thead><tr><th scope="col">Aufteilung</th><th scope="col">Bahn</th><th scope="col">Auto</th><th scope="col">Gesamt</th></tr></thead><tbody>' +
+      cols.map((p, k) => '<tr' + (k === m.train ? ' class="on"' : '') + '><td>' + k + '× Bahn · ' + (N - k) + '× Auto</td><td>' + nf2.format(p.bahn) + '</td><td>' + nf2.format(p.auto) + '</td><td>' + nf2.format(p.total) + '</td></tr>').join('') + '</tbody></table>';
+  }
+
+  /* ---------- Ablauf ---------- */
+  function render() {
+    const m = model(state);
+    renderHero(m); renderRows(m); renderHint(m); renderTime(m); renderHow(m);
+    renderSticky(m); renderControls(m);
+    drawBreakEven(m); drawMix(m);
+  }
+  function commit() { save(); render(); }
+
+  doc.querySelectorAll('input[data-key]').forEach(inp => {
+    const key = inp.dataset.key;
+    inp.addEventListener('input', () => {
+      const v = parseNum(inp.value);
+      if (Number.isFinite(v)) { state[key] = clamp(v, FIELDS[key].min, FIELDS[key].max); inp.classList.remove('bad'); commit(); }
+      else inp.classList.toggle('bad', inp.value.trim() !== '');
+    });
+    inp.addEventListener('blur', () => { inp.value = fieldText(key); inp.classList.remove('bad'); });
+    inp.addEventListener('focus', () => { setTimeout(() => { try { inp.select(); } catch (e) { /* egal */ } }, 0); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+  });
+  $('f-days').addEventListener('input', e => { state.days = clamp(Math.round(Number(e.target.value)), 0, 7); commit(); });
+  $('f-split').addEventListener('input', e => { if (state.days > 0) { state.share = clamp(Number(e.target.value) / state.days, 0, 1); commit(); } });
+  $('f-sowieso').addEventListener('change', e => { state.sowieso = e.target.checked; commit(); });
+  doc.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { state.period = b.dataset.period; commit(); }));
+  $('resetBtn').addEventListener('click', () => {
+    state = Object.assign({}, DEFAULTS);
+    try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* ohne Speicher weiter */ }
+    writeFields(); render();
+  });
+  $('jumpBtn').addEventListener('click', () => {
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('eingaben').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  });
+  doc.addEventListener('pointerdown', e => {
+    doc.querySelectorAll('.chart').forEach(c => { if (!c.contains(e.target)) c.lastElementChild.classList.remove('on'); });
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => {
+      const e = es[es.length - 1];
+      $('stickybar').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0);
+    }, { threshold: 0 }).observe($('hero'));
+  }
+  if ('ResizeObserver' in window) {
+    let lastW = 0, raf = 0;
+    new ResizeObserver(() => {
+      const w = chartWidth($('chartBE'));
+      if (w === lastW) return;
+      lastW = w; cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { const m = model(state); drawBreakEven(m); drawMix(m); });
+    }).observe($('chartBE'));
+  }
+
+  writeFields();
+  render();
+  requestAnimationFrame(() => requestAnimationFrame(() => doc.body.classList.add('ready')));
+})();
+</script>
+</body>
+</html>

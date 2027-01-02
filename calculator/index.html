@@ -18,10 +18,17 @@ svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:rou
 h1{font-size:clamp(36px,9vw,54px);letter-spacing:-.055em;margin:8vh 0 4px}
 p,small{color:#566062;margin:0;line-height:1.45}
 section{margin-top:42px;border-top:1px solid #dfe4e4}
-section a{padding:20px 0;border-bottom:1px solid #dfe4e4;gap:16px}
+.row{display:flex;align-items:center;border-bottom:1px solid #dfe4e4;background:white}
+.row.moving{position:relative;z-index:1;box-shadow:0 6px 22px #0002;border-radius:12px}
+.row button{padding:0;width:44px;height:52px;flex:none;border:none;background:none;cursor:grab;color:#68717b;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.row button svg{pointer-events:none}
+.row button:hover,.moving button{background:#eff1f2;color:black;border-radius:10px}
+.moving button{cursor:grabbing}
+#sortInfo{margin:16px 0 28px;font-size:13px}
+section a{padding:19px 0;flex:1;gap:14px;min-width:0;overflow-wrap:anywhere}
 section a:is(:hover,:active){background:#f6f8f8}
-section svg:first-child{width:54px;padding:13px;border-radius:50%;background:#101111;color:white}
-section svg:last-child{margin-left:auto;width:19px}
+section a svg{width:54px;padding:13px;border-radius:50%;background:#101111;color:white}
+@media(max-width:370px){section a{gap:9px}section a svg{width:42px;padding:9px}strong{font-size:17px}}
 strong{font-size:19px;letter-spacing:-.03em}
 small{display:block;margin-top:3px}
 #status{margin-top:32px}
@@ -38,12 +45,29 @@ iframe{flex:1;min-height:0;width:100%;border:0}
 <h1>Calculator</h1>
 <p>Rechner und Hilfstools für den Alltag</p>
 <section aria-label="Rechner">
+<div class="row">
 <a href="#spritrechner" data-file="spritrechner.html.txt">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h14M4 21V5q0-2 2-2h6q2 0 2 2v16M4 10h10m0 3h1q2 0 2 2v2a2 2 0 0 0 4 0V8l-4-4m1 1v3q0 2 3 2"/></svg>
 <span><strong>Spritrechner</strong><small>Fahrtkosten gesamt und pro Person</small></span>
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
 </a>
+<button type="button" aria-describedby="sortInfo"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.3" d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>
+</div>
+<div class="row">
+<a href="#pendlerrechner" data-file="pendlerrechner.html.txt">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M12 3v8M8 18l-3 3m11-3 3 3M9 14.5h.1m5.9 0h.1"/></svg>
+<span><strong>Pendlerrechner</strong><small>Kosten und Fahrzeit für Auto und Bahn</small></span>
+</a>
+<button type="button" aria-describedby="sortInfo"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.3" d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>
+</div>
+<div class="row">
+<a href="#pace-rechner" data-file="pace-rechner.html.txt">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-4"/></svg>
+<span><strong>Pace-Rechner</strong><small>Tempo, Strecke und Zeit beim Gehen, Wandern und Laufen</small></span>
+</a>
+<button type="button" aria-describedby="sortInfo"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.3" d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>
+</div>
 </section>
+<p id="sortInfo" aria-live="polite"></p>
 </div>
 </main>
 <script src="../shared/config.js"></script>
@@ -52,7 +76,80 @@ iframe{flex:1;min-height:0;width:100%;border:0}
 const menu=document.querySelector('#menu'), notice=document.querySelector('#status'),
  main=document.querySelector('main'), back=document.querySelector('#back');
 let client, revision=0, owner;
+const list=menu.querySelector('section'), feedback=document.querySelector('#sortInfo');
+const rows=[...list.children], orderKey=()=> 'calculator.order.v1.'+owner;
+const rowId=row=>row.querySelector('a').hash;
+const nameOf=row=>row.querySelector('strong').textContent;
+let drag=null;
+function restoreOrder(){
+ let saved=[];
+ try{const a=JSON.parse(localStorage.getItem(orderKey()));if(Array.isArray(a))saved=a}catch{}
+ const byId=new Map(rows.map(row=>[rowId(row),row]));
+ for(const id of saved){
+  if(byId.has(id)){list.append(byId.get(id));byId.delete(id)}
+ }
+ for(const row of byId.values())list.append(row);
+ feedback.textContent='Zum Sortieren am Griff ziehen.';
+}
+function saveOrder(row){
+ const order=[...list.children].map(rowId);
+ feedback.textContent=nameOf(row)+' auf Platz '+(order.indexOf(rowId(row))+1)+'.';
+ try{localStorage.setItem(orderKey(),JSON.stringify(order))}
+ catch{feedback.textContent='Reihenfolge konnte nicht gespeichert werden.'}
+}
+function moveRow(row,index){
+ const others=[...list.children].filter(r=>r!==row);
+ list.insertBefore(row,others[index]||null);
+}
+function finishDrag(commit){
+ if(!drag)return;
+ const {row,from,to,id}=drag;
+ drag=null;
+ if(list.hasPointerCapture(id))list.releasePointerCapture(id);
+ for(const item of rows)item.style.transform='';
+ row.classList.remove('moving');
+ if(commit&&from!==to){moveRow(row,to);saveOrder(row)}
+}
+for(const row of rows){
+ const handle=row.querySelector('button');
+ handle.setAttribute('aria-label',nameOf(row)+' verschieben');
+ handle.title='Ziehen oder Pfeiltasten verwenden';
+ handle.onkeydown=e=>{
+  if(drag||!['ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();
+  const next=[...list.children].indexOf(row)+(e.key==='ArrowUp'?-1:1);
+  if(next<0||next>=rows.length)return;
+  moveRow(row,next);handle.focus();saveOrder(row);
+ };
+ handle.onpointerdown=e=>{
+  if(drag||e.button!==0||!e.isPrimary)return;
+  const items=[...list.children],from=items.indexOf(row);
+  const boxes=items.map(item=>item.getBoundingClientRect());
+  list.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,row,items,boxes,from,to:from,y:e.clientY+scrollY};
+  row.classList.add('moving');
+ };
+}
+list.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const {items,boxes,row,from,y}=drag;
+ const base=boxes[from],last=boxes[boxes.length-1];
+ const dy=Math.max(boxes[0].top-base.top,Math.min(last.bottom-base.bottom,e.clientY+scrollY-y));
+ const center=base.top+base.height/2+dy;
+ const to=boxes.findIndex(box=>center<box.bottom);
+ drag.to=to;
+ items.forEach((item,i)=>{
+  const offset=i===from?dy:i>from&&i<=to?-base.height:i<from&&i>=to?base.height:0;
+  item.style.transform='translateY('+offset+'px)';
+ });
+};
+list.onpointerup=e=>{if(drag?.id===e.pointerId)finishDrag(true)};
+list.onpointercancel=list.onlostpointercapture=e=>{if(drag?.id===e.pointerId)finishDrag(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape')finishDrag(false)});
+addEventListener('blur',()=>finishDrag(false));
+addEventListener('resize',()=>finishDrag(false));
 function reset(message){
+ finishDrag(false);
  revision++;
  document.querySelector('iframe')?.remove();
  document.body.classList.remove('play');
@@ -76,7 +173,7 @@ async function render(){
   if(error)throw error;
   if(!data)return reset('Für Calculator fehlt dir die Freigabe.');
   const tool=[...menu.querySelectorAll('a[data-file]')].find(a=>a.hash===location.hash);
-  if(!tool){notice.hidden=true;menu.hidden=false;return}
+  if(!tool){restoreOrder();notice.hidden=true;menu.hidden=false;return}
   back.href='./';
   back.querySelector('span').textContent='Calculator';
   notice.textContent='Rechner wird geladen …';
