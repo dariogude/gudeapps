@@ -1136,6 +1136,11 @@
   .plan-table .col-person { width: 17%; }
   .info-cell, .activity-cell { overflow-wrap: anywhere; }
   .activity-cell { position: relative; }
+  .sport-figure { display: inline-block; width: 21px; height: 21px; vertical-align: middle; }
+  #activity-options .sport-figure { width: 25px; height: 25px; margin-right: 5px; }
+  @media (max-width: 659px) {
+    .activity-cell .sport-figure { width: 27px; height: 27px; }
+  }
   .activity-cell button {
     display: block; width: 100%; padding: 12px 8px; border: 0;
     font: 13px/1.4 Georgia, serif; text-align: left; color: var(--ink);
@@ -3412,26 +3417,86 @@ document.addEventListener('visibilitychange',refreshKitchenReminders);
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshKitchenReminders();});
 
 const people = ['Anna', 'Dario'];
-const sports = new Map([
-  ['Tanzen',    { Anna: '💃🏼', Dario: '🕺🏻' }],
-  ['Fitness',   { Anna: '🏋🏼‍♀️', Dario: '🏋🏻‍♂️' }],
-  ['Wandern',   { Anna: '🚶🏼‍♀️', Dario: '🚶🏻‍♂️' }],
-  ['Schwimmen', { Anna: '🏊🏼‍♀️', Dario: '🏊🏻‍♂️' }],
-  ['Laufen',    { Anna: '🏃🏼‍♀️', Dario: '🏃🏻‍♂️' }],
-  ['Radfahren', { Anna: '🚵🏼‍♀️', Dario: '🚵🏻‍♂️' }]
-]);
-function activityIcon(label, person) {
-  return sports.get(label)?.[person] || label.match(/\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/u)?.[0] || '🖊️';
+const sports = new Set(['Tanzen','Fitness','Wandern','Schwimmen','Laufen','Radfahren']);
+
+// Keep colours independent of the platform emoji font.
+function sportFigure(label, person) {
+  const anna = person === 'Anna';
+  const skin = anna ? '#f6c2a0' : '#ffdbc2';
+  const hair = anna ? '#ac693e' : '#18171b';
+  const top = anna ? '#d42f65' : '#2061a1';
+  const ink = '#21334c';
+  const line = (d, color, width) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+  const shape = (d, color) => `<path d="${d}" fill="${color}"/>`;
+  const head = (x,y) => `<g transform="translate(${x} ${y})">
+    ${anna ? shape('M-4 -4 Q-12 -7 -12 4 Q-9 2 -6 5 L-3 1Z',hair) : ''}
+    <circle r="6.8" fill="${skin}" stroke="#c48263" stroke-width=".7"/>
+    ${shape('M-6 3 Q-10 -7 -1 -8 Q5 -9 7 -3 Q3 -2 0 -4 L-4 0 L-4 3Z',hair)}
+    <circle cx="3.3" cy=".2" r="1" fill="#332523"/>
+    ${line('M2 3.6 Q3 4.3 4 3.5','#ae6054',.9)}</g>`;
+  let art;
+  switch (label) {
+    case 'Tanzen':
+      art = line('M21 27 L14 43 H10 M24 27 L35 38 L39 35',anna ? skin : ink,5)
+        + line('M10 44 H15 M36 39 L40 35',ink,3)
+        + line('M20 17 L11 22 L5 12 M26 17 L35 14 L40 4',skin,4.7)
+        + shape('M15 16 Q22 12 29 16 L26 26 H18Z',top)
+        + (anna ? shape('M18 24 Q13 31 5 31 Q18 43 39 33 L26 24Z','#d72153')
+          : shape('M18 15 H26 L23 23Z','#f3f9ff'))
+        + head(22,9);
+      break;
+    case 'Fitness':
+      art = line('M23 32 L14 36 L12 44 M25 32 L34 36 L36 44',ink,5.5)
+        + line('M20 23 L12 19 L10 7 M28 23 L36 19 L38 7',skin,5)
+        + line('M3 7 H45','#516174',3)
+        + line('M5 3 V11 M43 3 V11',ink,6)
+        + shape('M15 22 Q24 18 33 22 L29 34 H19Z',top) + head(24,16);
+      break;
+    case 'Wandern':
+      art = line('M21 28 L12 43 H9 M22 28 L32 34 L34 43 H37',ink,5)
+        + line('M10 44 H15 M34 44 H39','#895237',4)
+        + line('M13 17 L10 26','#347853',10)
+        + line('M24 17 L21 28',top,12)
+        + line('M39 17 L36 45','#604d39',2.4)
+        + line('M25 18 L31 25 L39 21',skin,4.7) + head(27,9);
+      break;
+    case 'Schwimmen':
+      art = line('M4 30 L23 26 L34 26',top,9)
+        + line('M21 27 L13 13 L25 6 M33 26 L45 31',skin,5.5)
+        + head(32,18) + line('M30 18 L38 17',ink,3)
+        + shape('M0 29 Q6 24 12 29 T24 29 T36 29 T48 29 V40 Q42 35 36 40 T24 40 T12 40 T0 40Z','#279fd4')
+        + line('M2 35 Q7 31 12 35 T24 35 T36 35 T46 35','#acebff',2.4);
+      break;
+    case 'Laufen':
+      art = line('M22 27 L14 36 L5 31 M22 27 L34 31 L29 43',ink,5.5)
+        + line('M4 33 L6 28 M29 44 H35',top,3.8)
+        + line('M24 17 L14 15 L7 22 M26 18 L35 24 L42 16',skin,5)
+        + line('M26 17 L21 27',top,11) + head(30,9);
+      break;
+    case 'Radfahren':
+      art = '<g fill="none" stroke="#283549" stroke-width="3"><circle cx="10" cy="35" r="8"/><circle cx="38" cy="35" r="8"/></g>'
+        + line('M10 35 L17 23 L23 35 H10 M23 35 L33 23 H17 M38 35 L32 19 H37','#17867b',2.8)
+        + line('M17 23 L26 28 L22 36',ink,5)
+        + line('M17 22 L26 15',top,10)
+        + line('M26 15 L31 22 L38 20',skin,4)
+        + head(31,9);
+      break;
+  }
+  return `<svg class="sport-figure" viewBox="0 0 48 48" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`;
+}
+function customIcon(label) {
+  return label.match(/\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/u)?.[0] || '🖊️';
 }
 function activityCell(day, key, person, holiday) {
   const value = day?.activities?.[person] || '';
   const label = value || holiday || '';
-  const icon = value ? activityIcon(value, person) : holiday ? '📅' : '';
+  const icon = value && !sports.has(value) ? customIcon(value) : '';
   const text = label.replace(icon, '').trim();
+  const symbol = sports.has(value) ? sportFigure(value, person) : escapeHtml(icon);
   const caption = escapeHtml(person + ', ' + key + ' – ' + (label || 'Aktivität wählen'));
   return `<td class="activity-cell"><button aria-label="${caption}" title="${caption}"
     onclick="openActivity('${key}','${person}')">${label ?
-      `<span class="activity-label ${value ? '' : 'info-holiday'}">${escapeHtml(text)} </span>${!value ? '<span class="initial">📅</span>' : escapeHtml(icon)}`
+      `<span class="activity-label ${value ? '' : 'info-holiday'}">${escapeHtml(text)} </span>${!value ? '<span class="initial">📅</span>' : symbol}`
       : '<span class="info-placeholder">+</span>'}</button></td>`;
 }
 
@@ -3455,10 +3520,10 @@ function openActivity(key, person) {
   const options = document.getElementById('activity-options');
   options.replaceChildren();
   for (const choice of [...sports.keys(), 'custom', ...(current ? ['remove'] : [])]) {
-    const icon = choice === 'remove' ? '−' : activityIcon(choice, person);
+    const icon = sports.has(choice) ? sportFigure(choice, person) : choice === 'remove' ? '−' : '🖊️';
     const button = document.createElement('button');
     button.value = choice;
-    button.textContent = icon + '  ' + (choice === 'custom' ? 'Sonstige …' : choice === 'remove' ? 'Aktivität entfernen' : choice);
+    button.innerHTML = icon + '  ' + (choice === 'custom' ? 'Sonstige …' : choice === 'remove' ? 'Aktivität entfernen' : choice);
     if (choice === 'remove') button.className = 'remove-activity';
     button.onclick = () => {
       activityDraft.choice = choice;
