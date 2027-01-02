@@ -9,7 +9,7 @@
 <link rel="icon" href="../icons/icon-192.png">
 <style>
 body{margin:0;font:16px/1.5 system-ui;color:#44232A;background:#FFF1F1}
-main{max-width:420px;padding:24px;margin:12vh auto}a{color:#A51F32}
+main{max-width:450px;padding:24px;margin:12vh auto}a{color:#A51F32}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 #syncNotice{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom,0px));left:8px;right:8px;max-width:480px;margin:auto;background:#24334c;color:white;padding:10px 12px;border-radius:12px;z-index:3;font-size:13px;box-shadow:0 2px 12px #0003}
 #syncNotice[data-kind="conflict"],#syncNotice[data-kind="error"]{background:#902e23}
@@ -65,7 +65,22 @@ function bridge(saved,initialStatus){
    #gude-cloud .check,#gude-cloud .alert{display:none}
    #gude-cloud[data-kind="ok"] .check{display:block}
    #gude-cloud[data-kind="error"] .alert,#gude-cloud[data-kind="conflict"] .alert{display:block}
-   @media(max-width:380px){.topbar:has(#gude-cloud){gap:6px}.topbar:has(#gude-cloud) #topctx .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+   .topbar #topctx .btn{background:#fff;color:#8b192b;border-color:transparent;white-space:nowrap}
+   .topbar #topctx .btn:active{background:#ffe5ea}
+   .topbar .focusbar .prog,.topbar .focus-label{color:#fff}
+   .topbar .focusbar .track{height:8px;border-radius:4px;background:#671020;box-shadow:0 0 0 1px #ffbac4}
+   .topbar .focusbar .fill{background:#fff;border-radius:4px}
+   @media(max-width:420px){
+    .topbar:has(#gude-cloud){gap:4px;padding-inline:6px}
+    .topbar .brand{font-size:18px}
+    .topbar #topctx .btn{padding-inline:7px;gap:4px;font-size:14px}
+   }
+   @media(max-width:360px){
+    .topbar:has(#gude-cloud){gap:2px}
+    .topbar .brand{font-size:16px}
+    .topbar .gude-home,.topbar .gude-fullscreen{width:40px}
+    .topbar #topctx .btn{padding-inline:4px}
+   }
   `;document.head.append(style);
   badge=document.createElement('span');badge.id='gude-cloud';badge.setAttribute('role','status');badge.setAttribute('aria-live','polite');
   badge.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" stroke="#fff" stroke-width="1" d="M8.2 23a6 6 0 0 1-.9-11.9 7.7 7.7 0 0 1 14.8 1.7A5.2 5.2 0 0 1 21.3 23Z"/><path class="check" d="m10.4 17.4 2.4 2.4 5-5" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="alert" d="M14 13.5v4m0 2v.1" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>';
