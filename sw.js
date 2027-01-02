@@ -4,7 +4,7 @@
    - Supabase und alle fremden Adressen: nie abfangen
    Neue App: Ordner in PRECACHE ergänzen und CACHE hochzählen (dann sofort offline verfügbar). */
 importScripts('./shared/push-core-v1.js');
-const CACHE = 'gude-apps-v27';
+const CACHE = 'gude-apps-v28';
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest',
   './shared/push-core-v1.js', './shared/notifications-v1.js', './shared/notifications-v1.css',
@@ -14,7 +14,7 @@ const PRECACHE = [
   './listen/logos/aldi.webp', './listen/logos/dm.webp', './listen/logos/edeka.webp', './listen/logos/lidl.webp', './listen/logos/metro.webp', './listen/logos/netto.webp', './listen/logos/rewe.webp',
   './kroatisch/', './kroatisch/trainer.html.txt', './kroatisch/aufbau.json',
   './vokabeln/', './vokabeln/trainer.html.txt', './vokabeln/aufbau.json',
-  './calculator/', './calculator/pendlerrechner.html.txt', './calculator/pace-rechner.html.txt', './calculator/spritrechner.html.txt', './calculator/octavia.webp', './calculator/polo.webp', './calculator/sonstiges.webp',
+  './calculator/', './calculator/altersvorsorgedepot.html.txt', './calculator/pendlerrechner.html.txt', './calculator/pace-rechner.html.txt', './calculator/spritrechner.html.txt', './calculator/octavia.webp', './calculator/polo.webp', './calculator/sonstiges.webp',
   './WWM/WWM.html', './kochbuch/', './fitness/', './listen/', './spiele/', './spiele/flip7.html.txt', './spiele/counter.html.txt', './spiele/qwirkle.html.txt', './spiele/cascadia.html.txt', './spiele/kopfnuss.html.txt', './spiele/maulwurf.html.txt', './spiele/zaubermaler.html.txt'
 ];
 self.addEventListener('install', e => {
